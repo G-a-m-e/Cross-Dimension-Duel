@@ -4,9 +4,7 @@
 
 <h1 align="center">超时空对战 · Cross-Dimension Duel <code>V2.1</code></h1>
 
-[![Play on itch.io](https://static.itch.io/images/badge-color.svg)](https://larryzpl.itch.io/cross-dimension-duel)
-
-**▶️ [Play in your browser on itch.io](https://larryzpl.itch.io/cross-dimension-duel) · 点这里直接在浏览器里玩**
+**▶️ [Play in your browser](https://larryzpl123.github.io/Cross-Dimension-Duel/) · 点这里直接在浏览器里玩**
 
 A dependency-free, build-free **ball-battle auto-simulator** in the style of the viral WeChat/Bilibili "little ball" fight videos — except every ball is a **simplified skill kit of a web-novel protagonist**. Balls bounce around an arena, use their abilities, and fight until one side is left standing.
 
