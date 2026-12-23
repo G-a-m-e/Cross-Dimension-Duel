@@ -454,6 +454,7 @@ function startBattle(){
     ? L('WASD 移动 · J 放技能 · 空格暂停 · 1/2/4/8 倍速','WASD move · J skill · Space pause · 1/2/4/8 speed')
     : L('空格暂停 · 数字键 1/2/4/8 切倍速','Space pause · keys 1/2/4/8 speed');
   running=true; paused=false; lastT=performance.now();
+  recSync();
   cancelAnimationFrame(animId);
   animId=requestAnimationFrame(loop);
 }
@@ -517,14 +518,14 @@ function loop(t){
   if(outroT>0){
     // 倍速下这张卡也缩短，但最多按 2 倍缩——8 倍速下再按 8 倍缩就一闪而过看不清了
     outroT -= dt*Math.min(speedMul,2);
-    draw();
+    draw(); recFrame();
     if(outroT<=0){ const go=outroNext; outroNext=null; outroInfo=null; if(go) go(); }
     else animId=requestAnimationFrame(loop);
     return;
   }
   // 倍速 = 每帧多跑几个物理子步（不拉大单步，避免穿模）
   if(!paused){ for(let i=0;i<speedMul && running;i++) update(dt); }
-  draw();
+  draw(); recFrame();
   animId=requestAnimationFrame(loop);
 }
 
@@ -1164,7 +1165,7 @@ function showResult(winner){
              nm(id)+': '+stat(id).games+' games / '+(wr!==null?(wr*100).toFixed(0)+'%':'—')+' WR');
   }).join('　·　');
 }
-$('#pause').onclick=()=>{ paused=!paused; $('#pause').textContent=paused?L('继续','Resume'):L('暂停','Pause'); };
+$('#pause').onclick=()=>{ paused=!paused; $('#pause').textContent=paused?L('继续','Resume'):L('暂停','Pause'); recSync(); };
 function setSpeed(m){ speedMul=m; $('#speed').textContent=L('倍速 ×','Speed ×')+m; }
 $('#speed').onclick=()=>setSpeed(speedMul===1?2:speedMul===2?4:speedMul===4?8:1);
 $('#back').onclick=()=>backToSelect();
@@ -1180,6 +1181,7 @@ $('#dlbracket').onclick=()=>{
   a.click();
 };
 function backToSelect(){
+  recStop(0);                              // 锦标赛中途退出：已录的部分照样存盘
   running=false; cancelAnimationFrame(animId); keyState={}; players={1:null,2:null};
   tour=null; introT=0; outroT=0; outroInfo=null; outroNext=null;
   floaters=[]; hideBracket(); hudHidden=false; $('#hud').style.display='flex';
@@ -1285,6 +1287,7 @@ function tourStart(mode){
            log:[], byes:{}, total:ids.length };
     if(r.bye) tour.byes[1]=r.bye;
     recMode=true; $('#recmode').checked=true;
+    if(autoRec) recStart();
     tourNextMatch();
   };
   if(m==='random') run(); else ensureMatrix(run);
@@ -1323,11 +1326,91 @@ function tourFinish(champId){
   lastBracket = { log:tour.log.slice(), byes:Object.assign({},tour.byes),
                   champ:champ, total:tour.total, mode:tour.mode };
   tour=null;
+  recStop(500);                            // 最后一帧多留半秒再收尾，免得视频戛然而止
   $('#battle').style.display='none'; $('#result').style.display='flex';
   $('#winnerText').textContent='🏆 '+nm(champ)+L(' 夺冠',' is the champion');
   $('#statLine').textContent=L('锦标赛结束','Tournament complete');
   showBracket();
 }
+
+/* =====================================================================
+   锦标赛自动录像：不用屏幕录制，直接把画布录成一个视频文件
+   —— 另开一块高清离屏画布，每帧用 draw() 重画一遍（和 saveShot 同一个做法：
+      是真的按高分辨率重画，不是把 400px 的小画布拉大），
+      再交给 captureStream + MediaRecorder 编码。
+   —— 只录画布，所以下面那排 HUD 按钮不会进视频。
+   —— 录的是"你看到的画面"：开 8 倍速，录出来就是 8 倍速。
+   ===================================================================== */
+const AUTOREC_KEY='ctdz_autorec';
+const REC_OK = !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream);
+let autoRec = REC_OK && (()=>{ try{ return localStorage.getItem(AUTOREC_KEY)==='1'; }catch(e){ return false; } })();
+let rec=null;           // 正在录时：{mr, cv, ctx, chunks}
+
+// 优先 mp4(H.264)：视频号/抖音/剪辑软件都直接认；浏览器不支持再退到 webm
+function recMime(){
+  const c=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  for(const m of c){ try{ if(MediaRecorder.isTypeSupported(m)) return m; }catch(e){} }
+  return '';
+}
+function recStart(){
+  if(rec || !REC_OK) return;
+  // 输出尺寸：短边放大到 1080，长边不超过 1920；宽高取偶数（H.264 的硬要求）
+  const k=Math.min(1080/Math.min(W,H), 1920/Math.max(W,H));
+  const c=document.createElement('canvas');
+  c.width=Math.floor(W*k/2)*2; c.height=Math.floor(H*k/2)*2;
+  const opt={ videoBitsPerSecond:8e6 }, mime=recMime();
+  if(mime) opt.mimeType=mime;
+  let mr;
+  try{ mr=new MediaRecorder(c.captureStream(60), opt); }
+  catch(e){ console.warn('auto-record unavailable:', e); return; }
+  const r={ mr:mr, cv:c, ctx:c.getContext('2d'), chunks:[] };
+  mr.ondataavailable=e=>{ if(e.data && e.data.size) r.chunks.push(e.data); };
+  mr.onstop=()=>{
+    mr.stream.getTracks().forEach(t=>t.stop());
+    if(!r.chunks.length) return;
+    const type=mr.mimeType||mime||'video/webm';
+    const url=URL.createObjectURL(new Blob(r.chunks,{type:type}));
+    const a=document.createElement('a');
+    a.download='tournament-'+Date.now()+(type.indexOf('mp4')>=0?'.mp4':'.webm');
+    a.href=url; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 60000);
+  };
+  mr.start(1000);
+  rec=r;
+  const d=$('#recdot'); if(d) d.style.display='';
+}
+// 主循环每出一帧就调一次：把同一帧按录像分辨率再画一遍
+function recFrame(){
+  if(!rec) return;
+  try{
+    rec.ctx.setTransform(rec.cv.width/W,0,0,rec.cv.height/H,0,0);
+    ctx=rec.ctx;                          // 同 saveShot：暂时把全局 ctx 指向录像画布
+    draw();
+  } finally { ctx=screenCtx; }
+}
+// 游戏暂停 / 标签页切到后台时录像也停表，否则视频里会多出一段定格
+function recSync(){
+  if(!rec) return;
+  const hold = paused || document.hidden;
+  try{
+    if(hold && rec.mr.state==='recording') rec.mr.pause();
+    else if(!hold && rec.mr.state==='paused') rec.mr.resume();
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', recSync);
+// 收尾并存盘。tailMs：最后一帧再多留多久
+function recStop(tailMs){
+  if(!rec) return;
+  const r=rec; rec=null;
+  const d=$('#recdot'); if(d) d.style.display='none';
+  setTimeout(()=>{ try{ if(r.mr.state==='paused') r.mr.resume(); if(r.mr.state!=='inactive') r.mr.stop(); }catch(e){} }, tailMs||0);
+}
+(()=>{
+  const box=$('#autorec'); if(!box) return;
+  box.checked=autoRec;
+  if(!REC_OK){ box.disabled=true; box.parentNode.title='MediaRecorder / captureStream not supported in this browser'; }
+  box.onchange=e=>{ autoRec=e.target.checked; try{ localStorage.setItem(AUTOREC_KEY, autoRec?'1':'0'); }catch(err){} };
+})();
 
 /* =====================================================================
    对阵树：锦标赛结束后画一张完整赛程总览

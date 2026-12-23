@@ -2,7 +2,7 @@ registerSkill('cellRanged', {
   ai:'kite',                  
   init:(s)=>s.fireCD,
   cd:(f,s)=>({t:f.sk.t, total:s.fireCD}),
-  badges:(s,L,T)=>[L('远程'+s.bulletDmg,'Ranged '+s.bulletDmg), L('受伤即分裂','Splits when hit'), L('同类融合','Cells fuse')],
+  badges:(s,L,T)=>[L('远程'+s.bulletDmg,'Ranged '+s.bulletDmg), L('每掉20%血分裂','Splits per 20% HP lost'), L('最多5个细胞','Up to 5 cells')],
   tick(f, dt, s){              
     f.sk.t-=dt;
     if(f.sk.t<=0){
@@ -20,6 +20,6 @@ registerHero({ id:'drcell', color:'#3b5bdb', emblem:'cell', name:'细胞博士',
     mechanic:'mitosis',                                        // 机制写在 mechanics/mitosis.js
     mechParams:{ splitFrac:0.20, maxSplits:4, cap:8, dieHp:2, repel:150 },
     skill:{type:'cellRanged', fireCD:0.9, bulletDmg:8, bulletSpeed:470},
-    desc:'细胞博士：100血、5远程伤害。受到任何伤害都不扣血，而是立刻有丝分裂——母子血量各变为原来的1/3（每次分裂总血量净损失20%）并互相弹开；血量<1的细胞会死亡。两个细胞相撞则融合血量（封顶100）。越挨打越多，但越分越脆，最终被分死。',
+    desc:'细胞博士：280血、8远程伤害。会正常掉血；整个菌落每累计掉初始血量的20%，血最多的那个细胞就对半分裂成两个（血量守恒）并互相弹开，最多分裂4次、同时5个细胞。群攻一次打中多个，清得快；单体攻击只能一个个点掉。',
     i18n:{name:'Dr. Cell', src:'Original by Harry',
-    desc:'100 HP, 5 ranged damage. Any incoming damage deals no HP loss — instead it instantly undergoes mitosis: mother and daughter each drop to 1/3 of the HP (20% of total HP is lost per split) and repel apart; a cell below 1 HP dies. Two cells that touch fuse their HP (capped at 200). The more it is hit, the more it splits — but the frailer each cell becomes, until they split themselves to death.'} });
+    desc:'280 HP, 8 ranged damage. Takes damage normally; every time the colony has lost another 20% of its starting HP, its healthiest cell splits into two (HP is conserved) and the pair repel apart — up to 4 splits, 5 cells at once. AoE hits several cells and clears them fast; single-target attackers have to pick them off one by one.'} });
