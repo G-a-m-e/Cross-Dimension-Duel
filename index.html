@@ -73,6 +73,9 @@
   /* ---------- 战斗界面 ---------- */
   #battle{display:none;flex-direction:column;align-items:center;gap:10px}
   #arena{background:#090b10;border-radius:14px;border:1px solid var(--line);touch-action:none}
+  /* 窗口装不下时整块画布等比例缩小（只缩不放）：canvas 自带宽高比，宽高都 auto + max 限制即等比。
+     140px = 标题 + HUD 按钮栏 + 间距；画布内部分辨率不变，只是显示尺寸变小 */
+  #arena{max-width:100%;width:auto;height:auto;max-height:max(220px, calc(100vh - 140px));max-height:max(220px, calc(100dvh - 140px))}
   #hud{display:flex;gap:10px;align-items:center}
   #result{display:none;flex-direction:column;align-items:center;gap:10px;
     background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:6px}
@@ -143,6 +146,7 @@
         <option value="random" data-zh="纯随机抽签" data-en="Random draw"></option>
         <option value="seed" data-zh="强弱分区（前期易碾压）" data-en="Seeded (early blowouts)"></option>
       </select>
+      <label class="toggle"><input type="checkbox" id="autorec"> <span data-zh="锦标赛自动录视频（打完自动存文件）" data-en="Auto-record tournament (saves a video when done)"></span></label>
       <label class="toggle"><input type="checkbox" id="pvpmode"> <span data-zh="本地PvP双人（左WASD+J / 右方向键+/）" data-en="Local PvP (L: WASD+J / R: arrows + / )"></span></label>
       <button id="clearL" data-zh="清空左" data-en="Clear L"></button>
       <button id="clearR" data-zh="清空右" data-en="Clear R"></button>
@@ -171,6 +175,7 @@
       <button id="pause" data-zh="暂停" data-en="Pause"></button>
       <button id="speed">倍速 ×1</button>
       <button id="back" data-zh="返回选人" data-en="Back"></button>
+      <span id="recdot" style="display:none;color:#ff5d6c;font-size:12px;font-weight:700">● REC</span>
       <span class="muted" id="speedhint">空格暂停 · 数字键1/2/4/8切倍速</span>
     </div>
   </div>

@@ -4,9 +4,7 @@
 
 <h1 align="center">超时空对战 · Cross-Dimension Duel <code>V2.1</code></h1>
 
-[![Play on itch.io](https://static.itch.io/images/badge-color.svg)](https://larryzpl.itch.io/cross-dimension-duel)
-
-**▶️ [Play in your browser on itch.io](https://larryzpl.itch.io/cross-dimension-duel) · 点这里直接在浏览器里玩**
+**▶️ [Play in your browser](https://larryzpl123.github.io/Cross-Dimension-Duel/) · 点这里直接在浏览器里玩**
 
 A dependency-free, build-free **ball-battle auto-simulator** in the style of the viral WeChat/Bilibili "little ball" fight videos — except every ball is a **simplified skill kit of a web-novel protagonist**. Balls bounce around an arena, use their abilities, and fight until one side is left standing.
 
@@ -41,8 +39,8 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 
 ## ✨ Features / 功能
 
-- **26 heroes, 26 distinct mechanics** — contact ram, sword volley, AoE lotus, melee sweep, self-heal, bind/DoT-spread, charge one-shot, self-shield + falling-peak stun, revolver + divination dodge, life-drain, chain lightning, execute, self-nova + scaling growth, summons, blink-strike + revive, whole-field rewind, and **mitosis** (a community-contributed pluggable mechanic).
-- **Tournament mode (🏆)** — a 26-hero single-elimination bracket that runs itself: 5 rounds, 25 matches, 2 byes. Default seeding uses the counter-matchup matrix to make every pairing as close to 50/50 as possible. When it ends, a **full bracket** is drawn on the result screen (losers struck through, byes marked, champion highlighted) and can be exported as a 2× PNG.
+- **32 heroes, 32 distinct mechanics** — contact ram, sword volley, AoE lotus, melee sweep, self-heal, bind/DoT-spread, charge one-shot, self-shield + falling-peak stun, revolver + divination dodge, life-drain, chain lightning, execute, self-nova + scaling growth, summons, blink-strike + revive, whole-field rewind, skill-sealing silence, a 13-arrow limited quiver, a black-hole pull, random pills, HP-cost strikes, a telegraphed full-arena slash, and **mitosis** (a community-contributed pluggable mechanic).
+- **Tournament mode (🏆)** — a 32-hero single-elimination bracket that runs itself: 5 rounds, 31 matches, no byes. Default seeding uses the counter-matchup matrix to make every pairing as close to 50/50 as possible. When it ends, a **full bracket** is drawn on the result screen (losers struck through, byes marked, champion highlighted) and can be exported as a 2× PNG. Tick **Auto-record tournament** next to the 🏆 button and the whole run is captured straight from the canvas into a video file (short side 1080 px; MP4 where the browser can encode it, otherwise WebM) that downloads when the champion is crowned — no screen recorder needed.
 - **Skill cooldown UI** — a ring around your controlled hero fills as the skill charges; green + "READY" when castable, with a seconds countdown.
 - **Team builder & NvN mix** — build each side from any mix of heroes (repeats and different heroes allowed), 1v1 up to large team fights.
 - **Control mode & local PvP** — drive a hero yourself (WASD + J), or **1v1 two-player local PvP** on one keyboard (P1 WASD+J / P2 arrows + /). Skills respect cooldown and are manual-only; basic attacks (e.g. Klein's revolver) stay automatic.
@@ -58,6 +56,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 - **Segmented HP bars** (one notch = 20 HP), shield bars, **1×–8× speed**, pause, and a 60s timeout rule so no match stalls forever.
 - **Win-rate tracking** — stores only match count + wins (compact). Copy / export / import as JSON.
 - **Light / dark theme** — sun/moon toggle (top-right), remembered like the language setting.
+- **Fits the window** — when the window is too short or narrow, the arena scales down proportionally so the whole field and the buttons stay on screen.
 - **8 maps** with distinct shapes: rectangles, a circle, a diamond, cross-shaped corridors, plus hazard zones and an electrified boundary.
 
 ---
@@ -104,7 +103,13 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 方寒 Fang Han | 永生 Immortality | Eternal — max HP keeps growing all match |
 | 李越 Li Yue | 超时空穿越 Cross-Time Traveller | Time rewind — snaps HP & position back 4 seconds |
 | 古月方源 Fang Yuan | 蛊真人 Reverend Insanity | Spring Autumn Cicada — rewinds the WHOLE field 5→4→3→2→1s (5 uses), **reviving anyone who died in that window**; his own +5%/s growth is never undone |
-| 细胞博士 Dr. Cell | 原创·哈利 Original by Harry | Mitosis — takes no HP damage; every hit splits it into two frailer cells, same-type cells fuse on contact. A community-contributed hero + the first **pluggable mechanic** |
+| 细胞博士 Dr. Cell | 原创·哈利 Original by Harry | Mitosis — takes damage normally; every time the colony has lost another 20% of its starting HP, its healthiest cell splits into two (HP is conserved), up to 4 splits / 5 cells. AoE clears the colony fast; single-target attackers have to pick the cells off one by one. A community-contributed hero + the first **pluggable mechanic** |
+| 孟浩 Meng Hao | 我欲封天 I Shall Seal the Heavens | Seal — a hit silences the target for 1s: it cannot use its skill, only move and ram |
+| 宁缺 Ning Que | 将夜 Nightfall | Thirteen arrows — only 13 for the whole match; straight, non-homing, blocked by obstacles, and they hit harder the farther they fly. Out of arrows = weak ram only |
+| 林动 Lin Dong | 武动乾坤 Wu Dong Qian Kun | Devour — opens a black hole under the nearest enemy that drags enemies toward its centre and damages them over time |
+| 白小纯 Bai Xiaochun | 一念永恒 A Will Eternal | Alchemy — eats a random pill every 2s: heal / haste / power, or the furnace backfires (AoE around him, and he loses HP too) |
+| 李火旺 Li Huowang | 道诡异仙 Dao of the Bizarre Immortal | Pain for power — every strike costs 7% of his own current HP; the lower his HP, the harder the strike |
+| 陈平安 Chen Ping'an | 剑来 Sword of Coming | Sky-splitting sword — a telegraphed slash (the line turns red when it locks) that cuts from him to the far edge of the arena, ignoring obstacles |
 
 Adding a hero = one new file in `characters/` + **one line in `manifest.js`** (never touch `index.html`). See **Project structure** below.
 加角色 = `characters/` 里加一个文件 + **在 `manifest.js` 里加一行**（不用动 index.html），详见下方「项目结构」。
@@ -127,12 +132,12 @@ Per-unit fine-tuning fields: `speedMul`, `hpMul`, `contactCD`, `critChance` / `c
 
 ## 🗺️ Roadmap / 路线图
 
-**V2 (done):** 26 heroes / 26 mechanics · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · EN/中 i18n · strength test lab.
+**V2 (done):** 32 heroes / 32 mechanics · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · EN/中 i18n · strength test lab.
 
 **V3 (next):**
 1. **Online multiplayer PvP** — needs a server + net-sync; a separate project.
 2. NvN / mixed-team balance pass (current tuning targets 1v1).
-3. Polish: hero enable/disable UI (26 is a long list), skill SFX.
+3. Polish: hero enable/disable UI (32 is a long list), skill SFX.
 
 📄 **[`tech_debrief.md`](tech_debrief.md)** — retrospective on four design calls I got wrong, and what caught each one (geometry bug disguised as an AI bug · balance that had fitted itself to that bug · a metric that measured the wrong thing · reasoning that got "fun" backwards).
 📄 **[`技术复盘.md`](技术复盘.md)** — 同一篇复盘的中文版。

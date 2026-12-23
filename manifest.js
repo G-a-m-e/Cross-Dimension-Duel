@@ -29,5 +29,6 @@ window.GAME = {
     'wanglin', 'guchensha', 'luli', 'liqiye', 'shiyu', 'zhangyan', 'suming',
     'jiangnan', 'fanghan', 'liyue', 'fangyuan',
     'drcell',        // 哈利加的：细胞博士
+    'menghao', 'ningque', 'lindong', 'baixiaochun', 'lihuowang', 'chenpingan',
   ],
 };

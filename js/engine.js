@@ -399,6 +399,8 @@ class Fighter{
     // 被动状态：缠绕(slow/dot)、石化(stun)、护盾(shield)
     this.slowT=0; this.slowMul=1; this.dotT=0; this.dot=0; this.stunT=0; this.entTag=false; this.dodgeT=0;
     this.markT=0; this.markMul=1; this.counterT=0; this.auraBuff=0; this.erode=0;  // 标记/反震/光环/时光侵蚀
+    this.silT=0;                         // 封印（沉默）：期间技能停摆，仍可移动和撞击
+    this.aiOverride=null;                // 技能可在对局中临时改写 AI 原型（如宁缺射完箭后改为贴身）
     const st = c.skill;
     if(st.type==='shield'){ this.maxShield=st.shieldAmt; this.shield=st.shieldAmt; }
     else { this.maxShield=0; this.shield=0; }
@@ -454,6 +456,7 @@ function startBattle(){
     ? L('WASD 移动 · J 放技能 · 空格暂停 · 1/2/4/8 倍速','WASD move · J skill · Space pause · 1/2/4/8 speed')
     : L('空格暂停 · 数字键 1/2/4/8 切倍速','Space pause · keys 1/2/4/8 speed');
   running=true; paused=false; lastT=performance.now();
+  recSync();
   cancelAnimationFrame(animId);
   animId=requestAnimationFrame(loop);
 }
@@ -517,14 +520,14 @@ function loop(t){
   if(outroT>0){
     // 倍速下这张卡也缩短，但最多按 2 倍缩——8 倍速下再按 8 倍缩就一闪而过看不清了
     outroT -= dt*Math.min(speedMul,2);
-    draw();
+    draw(); recFrame();
     if(outroT<=0){ const go=outroNext; outroNext=null; outroInfo=null; if(go) go(); }
     else animId=requestAnimationFrame(loop);
     return;
   }
   // 倍速 = 每帧多跑几个物理子步（不拉大单步，避免穿模）
   if(!paused){ for(let i=0;i<speedMul && running;i++) update(dt); }
-  draw();
+  draw(); recFrame();
   animId=requestAnimationFrame(loop);
 }
 
@@ -591,6 +594,7 @@ function update(dt){
     if(f.dodgeT>0) f.dodgeT-=dt;                  // 占卜闪避窗口
     if(f.markT>0) f.markT-=dt;                    // 魔印增伤
     if(f.counterT>0) f.counterT-=dt;              // 反震窗口
+    if(f.silT>0) f.silT-=dt;                      // 封印
     f.auraBuff=0;                                 // 光环每帧重算（由江南的 tick 填）
     if(f.dotT>0){ f.dotT-=dt; hurt(f, f.dot*dt); }// 缠绕持续伤害
     // 叶凡·越战越强：伤害随时间成长（同时提升撞击）
@@ -654,8 +658,8 @@ function update(dt){
   }
   // 机制在碰撞循环里登记的新单位，此刻统一并入战场（避免边遍历边改 fighters）
   if(pendingSpawns.length){ for(const u of pendingSpawns) fighters.push(u); pendingSpawns=[]; }
-  // --- 技能（石化时无法施放）---
-  for(const f of fighters){ if(f.alive() && f.stunT<=0) tickSkill(f, dt); }
+  // --- 技能（石化 / 被封印时无法施放）---
+  for(const f of fighters){ if(f.alive() && f.stunT<=0 && f.silT<=0) tickSkill(f, dt); }
   // 少数机制在持有者阵亡后仍需每帧运行（春秋蝉要持续记录全场快照，
   // 否则他一死快照就停更，回溯深度会变成"退回我死的那一刻"而不是规定的 n 秒）
   for(const f of fighters){
@@ -695,7 +699,7 @@ function steer(vx,vy,tx,ty,speed,rate,dt){
 function aiHeading(f, e, dt){
   const vx=e.x-f.x, vy=e.y-f.y, d=Math.hypot(vx,vy)||1;
   const ux=vx/d, uy=vy/d, tx=-uy*f.strafe, ty=ux*f.strafe;   // 指向敌人 / 切向绕圈
-  let ai = f.c.ai || (SKILLS[f.c.skill.type]||{}).ai || 'chase';
+  let ai = f.aiOverride || f.c.ai || (SKILLS[f.c.skill.type]||{}).ai || 'chase';
   if(ai==='phase'){                                // 韩立：半血逃+回血，回满55%再战
     if(f.fleeing){ if(f.hp >= f.maxHp*0.55) f.fleeing=false; }
     else if(f.hp < f.maxHp*0.5) f.fleeing=true;
@@ -1022,6 +1026,11 @@ function draw(){
     // 石化：灰岩覆盖
     if(f.stunT>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283);
       ctx.fillStyle='rgba(140,140,155,.6)'; ctx.fill(); }
+    // 被封印：金色锁环 + 一道斜杠（技能停摆）
+    if(f.silT>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r+6,0,6.283);
+      ctx.setLineDash([2,4]); ctx.strokeStyle='rgba(255,215,120,.95)'; ctx.lineWidth=3; ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(f.x-f.r*.7,f.y-f.r*.7); ctx.lineTo(f.x+f.r*.7,f.y+f.r*.7);
+      ctx.strokeStyle='rgba(255,215,120,.85)'; ctx.lineWidth=3; ctx.stroke(); }
     // 占卜闪避：紫色虚影光环
     if(f.dodgeT>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r+4,0,6.283);
       ctx.setLineDash([3,5]); ctx.strokeStyle='rgba(190,130,255,.85)'; ctx.lineWidth=2.5; ctx.stroke(); ctx.setLineDash([]); }
@@ -1164,7 +1173,7 @@ function showResult(winner){
              nm(id)+': '+stat(id).games+' games / '+(wr!==null?(wr*100).toFixed(0)+'%':'—')+' WR');
   }).join('　·　');
 }
-$('#pause').onclick=()=>{ paused=!paused; $('#pause').textContent=paused?L('继续','Resume'):L('暂停','Pause'); };
+$('#pause').onclick=()=>{ paused=!paused; $('#pause').textContent=paused?L('继续','Resume'):L('暂停','Pause'); recSync(); };
 function setSpeed(m){ speedMul=m; $('#speed').textContent=L('倍速 ×','Speed ×')+m; }
 $('#speed').onclick=()=>setSpeed(speedMul===1?2:speedMul===2?4:speedMul===4?8:1);
 $('#back').onclick=()=>backToSelect();
@@ -1180,6 +1189,7 @@ $('#dlbracket').onclick=()=>{
   a.click();
 };
 function backToSelect(){
+  recStop(0);                              // 锦标赛中途退出：已录的部分照样存盘
   running=false; cancelAnimationFrame(animId); keyState={}; players={1:null,2:null};
   tour=null; introT=0; outroT=0; outroInfo=null; outroNext=null;
   floaters=[]; hideBracket(); hudHidden=false; $('#hud').style.display='flex';
@@ -1285,6 +1295,7 @@ function tourStart(mode){
            log:[], byes:{}, total:ids.length };
     if(r.bye) tour.byes[1]=r.bye;
     recMode=true; $('#recmode').checked=true;
+    if(autoRec) recStart();
     tourNextMatch();
   };
   if(m==='random') run(); else ensureMatrix(run);
@@ -1323,11 +1334,91 @@ function tourFinish(champId){
   lastBracket = { log:tour.log.slice(), byes:Object.assign({},tour.byes),
                   champ:champ, total:tour.total, mode:tour.mode };
   tour=null;
+  recStop(500);                            // 最后一帧多留半秒再收尾，免得视频戛然而止
   $('#battle').style.display='none'; $('#result').style.display='flex';
   $('#winnerText').textContent='🏆 '+nm(champ)+L(' 夺冠',' is the champion');
   $('#statLine').textContent=L('锦标赛结束','Tournament complete');
   showBracket();
 }
+
+/* =====================================================================
+   锦标赛自动录像：不用屏幕录制，直接把画布录成一个视频文件
+   —— 另开一块高清离屏画布，每帧用 draw() 重画一遍（和 saveShot 同一个做法：
+      是真的按高分辨率重画，不是把 400px 的小画布拉大），
+      再交给 captureStream + MediaRecorder 编码。
+   —— 只录画布，所以下面那排 HUD 按钮不会进视频。
+   —— 录的是"你看到的画面"：开 8 倍速，录出来就是 8 倍速。
+   ===================================================================== */
+const AUTOREC_KEY='ctdz_autorec';
+const REC_OK = !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream);
+let autoRec = REC_OK && (()=>{ try{ return localStorage.getItem(AUTOREC_KEY)==='1'; }catch(e){ return false; } })();
+let rec=null;           // 正在录时：{mr, cv, ctx, chunks}
+
+// 优先 mp4(H.264)：视频号/抖音/剪辑软件都直接认；浏览器不支持再退到 webm
+function recMime(){
+  const c=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  for(const m of c){ try{ if(MediaRecorder.isTypeSupported(m)) return m; }catch(e){} }
+  return '';
+}
+function recStart(){
+  if(rec || !REC_OK) return;
+  // 输出尺寸：短边放大到 1080，长边不超过 1920；宽高取偶数（H.264 的硬要求）
+  const k=Math.min(1080/Math.min(W,H), 1920/Math.max(W,H));
+  const c=document.createElement('canvas');
+  c.width=Math.floor(W*k/2)*2; c.height=Math.floor(H*k/2)*2;
+  const opt={ videoBitsPerSecond:8e6 }, mime=recMime();
+  if(mime) opt.mimeType=mime;
+  let mr;
+  try{ mr=new MediaRecorder(c.captureStream(60), opt); }
+  catch(e){ console.warn('auto-record unavailable:', e); return; }
+  const r={ mr:mr, cv:c, ctx:c.getContext('2d'), chunks:[] };
+  mr.ondataavailable=e=>{ if(e.data && e.data.size) r.chunks.push(e.data); };
+  mr.onstop=()=>{
+    mr.stream.getTracks().forEach(t=>t.stop());
+    if(!r.chunks.length) return;
+    const type=mr.mimeType||mime||'video/webm';
+    const url=URL.createObjectURL(new Blob(r.chunks,{type:type}));
+    const a=document.createElement('a');
+    a.download='tournament-'+Date.now()+(type.indexOf('mp4')>=0?'.mp4':'.webm');
+    a.href=url; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 60000);
+  };
+  mr.start(1000);
+  rec=r;
+  const d=$('#recdot'); if(d) d.style.display='';
+}
+// 主循环每出一帧就调一次：把同一帧按录像分辨率再画一遍
+function recFrame(){
+  if(!rec) return;
+  try{
+    rec.ctx.setTransform(rec.cv.width/W,0,0,rec.cv.height/H,0,0);
+    ctx=rec.ctx;                          // 同 saveShot：暂时把全局 ctx 指向录像画布
+    draw();
+  } finally { ctx=screenCtx; }
+}
+// 游戏暂停 / 标签页切到后台时录像也停表，否则视频里会多出一段定格
+function recSync(){
+  if(!rec) return;
+  const hold = paused || document.hidden;
+  try{
+    if(hold && rec.mr.state==='recording') rec.mr.pause();
+    else if(!hold && rec.mr.state==='paused') rec.mr.resume();
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', recSync);
+// 收尾并存盘。tailMs：最后一帧再多留多久
+function recStop(tailMs){
+  if(!rec) return;
+  const r=rec; rec=null;
+  const d=$('#recdot'); if(d) d.style.display='none';
+  setTimeout(()=>{ try{ if(r.mr.state==='paused') r.mr.resume(); if(r.mr.state!=='inactive') r.mr.stop(); }catch(e){} }, tailMs||0);
+}
+(()=>{
+  const box=$('#autorec'); if(!box) return;
+  box.checked=autoRec;
+  if(!REC_OK){ box.disabled=true; box.parentNode.title='MediaRecorder / captureStream not supported in this browser'; }
+  box.onchange=e=>{ autoRec=e.target.checked; try{ localStorage.setItem(AUTOREC_KEY, autoRec?'1':'0'); }catch(err){} };
+})();
 
 /* =====================================================================
    对阵树：锦标赛结束后画一张完整赛程总览
