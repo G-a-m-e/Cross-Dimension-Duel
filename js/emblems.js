@@ -105,6 +105,31 @@ const EMBLEMS = {
   cell(c,r){ for(const s of [-1,1]){
     c.beginPath(); c.arc(s*r*.42,0,r*.55,0,6.283); c.stroke();   // 细胞膜
     c.beginPath(); c.arc(s*r*.42,0,r*.2,0,6.283); c.fill(); } }, // 细胞核
+  // 孟浩：封印符——方框里一个叉
+  seal(c,r){ c.beginPath(); c.rect(-r*.75,-r*.75,r*1.5,r*1.5); c.stroke();
+    c.beginPath(); c.moveTo(-r*.45,-r*.45); c.lineTo(r*.45,r*.45);
+    c.moveTo(r*.45,-r*.45); c.lineTo(-r*.45,r*.45); c.stroke(); },
+  // 宁缺：弓与箭
+  bow(c,r){ c.beginPath(); c.arc(-r*.25,0,r*.9,-Math.PI/2.6,Math.PI/2.6); c.stroke();
+    c.beginPath(); c.moveTo(-r*.85,0); c.lineTo(r*.95,0); c.stroke();
+    c.beginPath(); c.moveTo(r*.95,0); c.lineTo(r*.55,-r*.28); c.lineTo(r*.55,r*.28); c.closePath(); c.fill(); },
+  // 林动：吞噬漩涡
+  vortex(c,r){ for(let k=0;k<3;k++){ const a0=k*2.094; c.beginPath();
+      for(let i=0;i<=10;i++){ const t=i/10, a=a0+t*2.6, rr=r*(0.15+0.85*t);
+        i? c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr) : c.moveTo(Math.cos(a)*rr,Math.sin(a)*rr); }
+      c.stroke(); } },
+  // 白小纯：丹炉
+  cauldron(c,r){ c.beginPath(); c.arc(0,r*.05,r*.68,0,Math.PI); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(-r*.9,r*.05); c.lineTo(r*.9,r*.05); c.stroke();
+    c.beginPath(); c.moveTo(-r*.4,r*.6); c.lineTo(-r*.55,r*.95); c.moveTo(r*.4,r*.6); c.lineTo(r*.55,r*.95); c.stroke();
+    c.beginPath(); c.arc(0,-r*.5,r*.22,0,6.283); c.fill(); },
+  // 李火旺：三道伤痕
+  scar(c,r){ for(const k of [-1,0,1]){ c.beginPath();
+      c.moveTo(k*r*.5-r*.25,-r*.85); c.lineTo(k*r*.5+r*.25,r*.85); c.stroke(); } },
+  // 陈平安：养剑葫
+  gourd(c,r){ c.beginPath(); c.arc(0,r*.38,r*.56,0,6.283); c.fill();
+    c.beginPath(); c.arc(0,-r*.38,r*.36,0,6.283); c.fill();
+    c.beginPath(); c.moveTo(0,-r*.7); c.lineTo(0,-r); c.stroke(); },
   // 召唤物通用：小圆点
   dot(c,r){ c.beginPath(); c.arc(0,0,r*.5,0,6.283); c.fill(); },
 };

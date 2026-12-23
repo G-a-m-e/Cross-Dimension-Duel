@@ -399,6 +399,8 @@ class Fighter{
     // 被动状态：缠绕(slow/dot)、石化(stun)、护盾(shield)
     this.slowT=0; this.slowMul=1; this.dotT=0; this.dot=0; this.stunT=0; this.entTag=false; this.dodgeT=0;
     this.markT=0; this.markMul=1; this.counterT=0; this.auraBuff=0; this.erode=0;  // 标记/反震/光环/时光侵蚀
+    this.silT=0;                         // 封印（沉默）：期间技能停摆，仍可移动和撞击
+    this.aiOverride=null;                // 技能可在对局中临时改写 AI 原型（如宁缺射完箭后改为贴身）
     const st = c.skill;
     if(st.type==='shield'){ this.maxShield=st.shieldAmt; this.shield=st.shieldAmt; }
     else { this.maxShield=0; this.shield=0; }
@@ -592,6 +594,7 @@ function update(dt){
     if(f.dodgeT>0) f.dodgeT-=dt;                  // 占卜闪避窗口
     if(f.markT>0) f.markT-=dt;                    // 魔印增伤
     if(f.counterT>0) f.counterT-=dt;              // 反震窗口
+    if(f.silT>0) f.silT-=dt;                      // 封印
     f.auraBuff=0;                                 // 光环每帧重算（由江南的 tick 填）
     if(f.dotT>0){ f.dotT-=dt; hurt(f, f.dot*dt); }// 缠绕持续伤害
     // 叶凡·越战越强：伤害随时间成长（同时提升撞击）
@@ -655,8 +658,8 @@ function update(dt){
   }
   // 机制在碰撞循环里登记的新单位，此刻统一并入战场（避免边遍历边改 fighters）
   if(pendingSpawns.length){ for(const u of pendingSpawns) fighters.push(u); pendingSpawns=[]; }
-  // --- 技能（石化时无法施放）---
-  for(const f of fighters){ if(f.alive() && f.stunT<=0) tickSkill(f, dt); }
+  // --- 技能（石化 / 被封印时无法施放）---
+  for(const f of fighters){ if(f.alive() && f.stunT<=0 && f.silT<=0) tickSkill(f, dt); }
   // 少数机制在持有者阵亡后仍需每帧运行（春秋蝉要持续记录全场快照，
   // 否则他一死快照就停更，回溯深度会变成"退回我死的那一刻"而不是规定的 n 秒）
   for(const f of fighters){
@@ -696,7 +699,7 @@ function steer(vx,vy,tx,ty,speed,rate,dt){
 function aiHeading(f, e, dt){
   const vx=e.x-f.x, vy=e.y-f.y, d=Math.hypot(vx,vy)||1;
   const ux=vx/d, uy=vy/d, tx=-uy*f.strafe, ty=ux*f.strafe;   // 指向敌人 / 切向绕圈
-  let ai = f.c.ai || (SKILLS[f.c.skill.type]||{}).ai || 'chase';
+  let ai = f.aiOverride || f.c.ai || (SKILLS[f.c.skill.type]||{}).ai || 'chase';
   if(ai==='phase'){                                // 韩立：半血逃+回血，回满55%再战
     if(f.fleeing){ if(f.hp >= f.maxHp*0.55) f.fleeing=false; }
     else if(f.hp < f.maxHp*0.5) f.fleeing=true;
@@ -1023,6 +1026,11 @@ function draw(){
     // 石化：灰岩覆盖
     if(f.stunT>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283);
       ctx.fillStyle='rgba(140,140,155,.6)'; ctx.fill(); }
+    // 被封印：金色锁环 + 一道斜杠（技能停摆）
+    if(f.silT>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r+6,0,6.283);
+      ctx.setLineDash([2,4]); ctx.strokeStyle='rgba(255,215,120,.95)'; ctx.lineWidth=3; ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(f.x-f.r*.7,f.y-f.r*.7); ctx.lineTo(f.x+f.r*.7,f.y+f.r*.7);
+      ctx.strokeStyle='rgba(255,215,120,.85)'; ctx.lineWidth=3; ctx.stroke(); }
     // 占卜闪避：紫色虚影光环
     if(f.dodgeT>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r+4,0,6.283);
       ctx.setLineDash([3,5]); ctx.strokeStyle='rgba(190,130,255,.85)'; ctx.lineWidth=2.5; ctx.stroke(); ctx.setLineDash([]); }
