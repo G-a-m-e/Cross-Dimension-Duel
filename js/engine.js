@@ -186,7 +186,7 @@ $('#pvpmode').onchange = (e)=>{ pvpMode=e.target.checked; if(pvpMode){ controlMo
 $('#clearL').onclick = ()=>{ teams.L=[]; renderTeam('L'); renderList('L'); refreshStart(); };
 $('#clearR').onclick = ()=>{ teams.R=[]; renderTeam('R'); renderList('R'); refreshStart(); };
 $('#resetstats').onclick = ()=>{ if(confirm(L('清空所有胜率数据？','Clear all win-rate data?'))){ STATS={}; saveStats(); renderList('L'); renderList('R'); } };
-$('#start').onclick = startBattle;
+$('#start').onclick = ()=>startMatch();
 
 // ---- 强度测试台交互 ----
 let lastTest=null;   // 存最近一次结果供导出
@@ -1182,6 +1182,7 @@ function drawRecOverlay(){
    ===================================================================== */
 function showResult(winner){
   if(tour){ tourAdvance(lastWinSide); return; }   // 锦标赛：无缝进下一场
+  recStop(500); turboStop(0.5);                   // 普通对局录像：最后一帧多留半秒再存盘
   hideBracket();                                  // 普通对局：别把上一次的对阵树留在结算页
   $('#battle').style.display='none';
   $('#result').style.display='flex';
@@ -1197,7 +1198,7 @@ $('#pause').onclick=()=>{ paused=!paused; $('#pause').textContent=paused?L('继�
 function setSpeed(m){ speedMul=m; $('#speed').textContent=L('倍速 ×','Speed ×')+m; }
 $('#speed').onclick=()=>setSpeed(speedMul===1?2:speedMul===2?4:speedMul===4?8:1);
 $('#back').onclick=()=>backToSelect();
-$('#rematch').onclick=()=>startBattle();
+$('#rematch').onclick=()=>startMatch();
 $('#rechoose').onclick=()=>backToSelect();
 // 导出对阵树：离屏 2 倍重画，直接得到一张能发的高清图，不用手动截屏
 $('#dlbracket').onclick=()=>{
@@ -1209,7 +1210,7 @@ $('#dlbracket').onclick=()=>{
   a.click();
 };
 function backToSelect(){
-  recStop(0); turboStop(0);                // 锦标赛中途退出：已录的部分照样存盘
+  recStop(0); turboStop(0);                // 中途退出：已录的部分照样存盘
   running=false; cancelAnimationFrame(animId); keyState={}; players={1:null,2:null};
   tour=null; introT=0; outroT=0; outroInfo=null; outroNext=null;
   floaters=[]; hideBracket(); hudHidden=false; $('#hud').style.display='flex';
@@ -1321,13 +1322,7 @@ function tourStart(mode){
            log:[], byes:{}, total:ids.length };
     if(r.bye) tour.byes[1]=r.bye;
     recMode=true; $('#recmode').checked=true;
-    if(autoRec && turboRec && TURBO_OK){
-      // 极速录制：编码器要异步确认配置；不支持就退回实时录制
-      turboStart().then(ok=>{ if(!tour) return; if(!ok) recStart(); tourNextMatch(); if(ok) turboLoop(); });
-      return;
-    }
-    if(autoRec) recStart();
-    tourNextMatch();
+    recBegin('tournament', isTurbo=>{ if(!tour){ recStop(0); turboStop(0); return; } tourNextMatch(); if(isTurbo) turboLoop(); });
   };
   if(m==='random') run(); else ensureMatrix(run);
 }
@@ -1380,6 +1375,23 @@ function tourFinish(champId){
    —— 只录画布，所以下面那排 HUD 按钮不会进视频。
    —— 录的是"你看到的画面"：开 8 倍速，录出来就是 8 倍速。
    ===================================================================== */
+/* 录像对所有对局生效（单场 1v1 / NvN / 锦标赛），由选人界面的「自动录视频」勾选框控制。
+   recBegin 负责按设置起录，然后调 go(isTurbo)：isTurbo=true 时调用方要自己接着跑 turboLoop()。 */
+let recKind='match';    // 存盘文件名前缀：match（单场）/ tournament（锦标赛）
+function recBegin(kind, go){
+  recKind=kind;
+  if(!autoRec){ go(false); return; }
+  // 有人在操控（操控模式 / 本地 PvP）时必须按真实时间跑，不能用极速
+  if(turboRec && TURBO_OK && !controlMode && !pvpMode){
+    turboStart().then(ok=>{ if(!ok) recStart(); go(ok); });   // 编码器不支持就退回实时录制
+    return;
+  }
+  recStart(); go(false);
+}
+// 开一场普通对局（开始对战 / 再战）
+function startMatch(){
+  recBegin('match', isTurbo=>{ startBattle(); if(isTurbo) turboLoop(); });
+}
 const AUTOREC_KEY='ctdz_autorec';
 const REC_OK = !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream);
 let autoRec = REC_OK && (()=>{ try{ return localStorage.getItem(AUTOREC_KEY)==='1'; }catch(e){ return false; } })();
@@ -1402,7 +1414,7 @@ function recStart(){
   let mr;
   try{ mr=new MediaRecorder(c.captureStream(60), opt); }
   catch(e){ console.warn('auto-record unavailable:', e); return; }
-  const r={ mr:mr, cv:c, ctx:c.getContext('2d'), chunks:[] };
+  const r={ mr:mr, cv:c, ctx:c.getContext('2d'), chunks:[], kind:recKind };
   mr.ondataavailable=e=>{ if(e.data && e.data.size) r.chunks.push(e.data); };
   mr.onstop=()=>{
     mr.stream.getTracks().forEach(t=>t.stop());
@@ -1410,7 +1422,7 @@ function recStart(){
     const type=mr.mimeType||mime||'video/webm';
     const url=URL.createObjectURL(new Blob(r.chunks,{type:type}));
     const a=document.createElement('a');
-    a.download='tournament-'+Date.now()+(type.indexOf('mp4')>=0?'.mp4':'.webm');
+    a.download=r.kind+'-'+Date.now()+(type.indexOf('mp4')>=0?'.mp4':'.webm');
     a.href=url; a.click();
     setTimeout(()=>URL.revokeObjectURL(url), 60000);
   };
@@ -1475,7 +1487,7 @@ async function turboStart(){
   if(!cfg) return false;
   const c=document.createElement('canvas'); c.width=w; c.height=h;
   const T={ cv:c, ctx:c.getContext('2d'), fps:TURBO_FPS, frames:0, samples:[], desc:null,
-            freezeT:0, freezeFn:null, err:null, t0:performance.now() };
+            freezeT:0, freezeFn:null, err:null, t0:performance.now(), kind:recKind };
   try{
     T.enc=new VideoEncoder({
       output:(chunk, meta)=>{
@@ -1505,7 +1517,8 @@ function turboFrame(){
   if(T.frames%6===0){                                  // 屏幕上每 6 帧刷新一次，让你看得到进度
     draw();
     const d=$('#recdot');
-    if(d && tour) d.textContent=L('● 极速录制 第','● TURBO REC match ')+tour.matchN+'/'+(tour.total-1)+L('场','');
+    if(d) d.textContent = tour ? L('● 极速录制 第','● TURBO REC match ')+tour.matchN+'/'+(tour.total-1)+L('场','')
+                               : L('● 极速录制','● TURBO REC');
   }
 }
 function turboPush(T){
@@ -1556,7 +1569,7 @@ function turboStop(tailSec){
     const blob=turboMux(T);
     if(blob){
       const url=URL.createObjectURL(blob), a=document.createElement('a');
-      a.download='tournament-'+Date.now()+'.mp4'; a.href=url; a.click();
+      a.download=T.kind+'-'+Date.now()+'.mp4'; a.href=url; a.click();
       setTimeout(()=>URL.revokeObjectURL(url), 60000);
     }
   }).catch(e=>console.warn('turbo-record save failed:', e))
