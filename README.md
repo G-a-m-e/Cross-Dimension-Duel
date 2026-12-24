@@ -57,6 +57,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 - **Win-rate tracking**: stores only match count + wins (compact). Copy / export / import as JSON.
 - **Movement AI picked by results**: eleven movement styles (chase, kite, hit-and-run, stall, orbit, cautious, flank, dive, bait, hold-centre, guard), plus one fixed rule: against a charge-up executioner, a hero with nobody to hide behind goes all in. `js/aipick.js` records, for each hero, the style that measured best across all matchups; heroes not listed keep their default.
 - **Tournament draw weighting**: with more than 32 heroes enabled, earlier sets are favoured by default (each hero is twice as likely to be drawn as one from the next set); a checkbox makes the draw even.
+- **Online rooms (watch the same match)**: one player creates a room and gets a 4-letter code, the other joins; the host picks the left team and the map, the guest picks the right team, and both devices then play out the identical auto-battle. Nothing is streamed: only the teams, the map and a random seed are exchanged, and each side simulates with the same seed at a fixed timestep. Both players should use the same browser engine and game version; results are cross-checked at the end.
 - **Hero filter**: chips above the hero lists filter by set and by role (melee, ranged, summoner, scaling, control, tank).
 - **Underdog buff (1v1 only)**: some matchups are hard counters where one side never wins. `js/matchup.js` lists every 1v1 pairing whose measured win rate was under 20% and gives the weaker side an HP and damage multiplier, the smallest one that lifts it past 20% (capped at ×2.5). The buff is shown on the intro card and next to the health bar as "Last Stand ×N".
 - **Background music**: an original 150 BPM synth track generated live with the Web Audio API (no audio files), toggled from the top bar. It plays on the select screen and during live matches; recordings are video-only.
@@ -205,6 +206,7 @@ manifest.js         ← 唯一要改的清单：列出所有机制/地图/角色
 js/engine.js        ← 引擎：物理 / 循环 / 渲染 / AI / 伤害 / UI / 插件钩子
 js/emblems.js       ← 角色图腾（纯 Canvas 矢量，零素材）
 js/balance.js       ← 平衡微调表：角色 id → 血量倍率（强度测试自动收敛得到）
+js/online.js        ← 联机房间：同步队伍、地图和随机种子，两边各自算出同一场
 js/tags.js          ← 角色分类标签（选人界面的筛选用）
 js/aipick.js        ← 走位选择表：角色 id → 实测胜率最高的走位
 js/matchup.js       ← 逆风补偿表：1v1 里被完克的一方的血量和伤害倍率（自动测出来的）

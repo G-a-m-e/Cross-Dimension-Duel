@@ -101,6 +101,7 @@ function cSrc(c){  return LANG==='en'&&c.i18n? c.i18n.src  : c.src;  }
 function cDesc(c){ return LANG==='en'&&c.i18n? c.i18n.desc : c.desc; }
 function applyLang(){
   if(window.BGM) BGM.label();
+  ONLINE.render();
   renderFilters();
   document.querySelectorAll('[data-zh]').forEach(el=>{
     const s = LANG==='en'? el.getAttribute('data-en') : el.getAttribute('data-zh');
@@ -214,6 +215,7 @@ function refreshStart(){
   const label=s=> teams[s].length? L(teams[s].length+'人', teams[s].length+' unit'+(teams[s].length>1?'s':'')) : '';
   $('#lpick').textContent=label('L'); $('#rpick').textContent=label('R');
   $('#start').disabled = !(teams.L.length && teams.R.length);
+  ONLINE.sync();                                  // 联机时：把自己这边的队伍发出去，别人那边的不让改
 }
 $('#lsearch').oninput = ()=>renderList('L');
 $('#rsearch').oninput = ()=>renderList('R');
@@ -224,7 +226,7 @@ $('#pvpmode').onchange = (e)=>{ pvpMode=e.target.checked; if(pvpMode){ controlMo
 $('#clearL').onclick = ()=>{ teams.L=[]; renderTeam('L'); renderList('L'); refreshStart(); };
 $('#clearR').onclick = ()=>{ teams.R=[]; renderTeam('R'); renderList('R'); refreshStart(); };
 $('#resetstats').onclick = ()=>{ if(confirm(L('清空所有胜率数据？','Clear all win-rate data?'))){ STATS={}; saveStats(); renderList('L'); renderList('R'); } };
-$('#start').onclick = ()=>startMatch();
+$('#start').onclick = ()=> ONLINE.me ? ONLINE.hostStart() : startMatch();
 
 // ---- 强度测试台交互 ----
 let lastTest=null;   // 存最近一次结果供导出
@@ -679,7 +681,12 @@ function loop(t){
     return;
   }
   // 倍速 = 每帧多跑几个物理子步（不拉大单步，避免穿模）
-  if(!paused){ for(let i=0;i<speedMul && running;i++) update(dt); }
+  if(!paused){
+    if(ONLINE.sim){                                   // 联机对战：固定步长 + 带种子的随机数，两边才能算出同一场。倍速只是多走几步，不影响结果
+      ONLINE.acc+=dt*speedMul; let n=0;
+      while(ONLINE.acc>=1/60 && running && n<20){ update(1/60); ONLINE.acc-=1/60; n++; }
+    } else for(let i=0;i<speedMul && running;i++) update(dt);
+  }
   draw(); recFrame();
   animId=requestAnimationFrame(loop);
 }
@@ -1511,6 +1518,7 @@ function showOutro(info, dur, next){
   if(!turbo){ lastT=performance.now(); cancelAnimationFrame(animId); animId=requestAnimationFrame(loop); }
 }
 function showResult(winner){
+  ONLINE.done(winner);
   if(tour){ tourAdvance(lastWinSide); return; }   // 锦标赛：无缝进下一场
   if(rec || turbo){
     // 正在录像：结算页是网页元素、录不进去，所以先在画布上放一张「谁赢了」的卡，录完这张再收尾
@@ -2223,7 +2231,8 @@ function renderMaps(){
     const b=document.createElement('button');
     b.textContent=mName(m);
     if(curMap && curMap.id===m.id) b.className='primary';
-    b.onclick=()=>{ applyMap(m); renderMaps(); };
+    b.onclick=()=>{ if(ONLINE.me && ONLINE.role()!=='host') return;     // 联机时地图由房主选
+      applyMap(m); renderMaps(); if(ONLINE.me){ ONLINE.remote.L=null; ONLINE.sync(); } };
     box.appendChild(b);
   });
   const d=$('#mapdesc');
@@ -2241,4 +2250,13 @@ function boot(){
   renderMaps();
   renderTeam('L'); renderTeam('R'); renderList('L'); renderList('R'); refreshStart();
   applyLang();   // 按保存的语言初始化界面
+}
+
+// ---- 联机对战的确定性：开局和每一步模拟都用带种子的随机数、固定 1/60 秒的步长 ----
+// 包在最外面，这样实时循环、极速录制、重赛走的都是同一条路，两边算出来的才会一样
+{ const _sb=startBattle, _up=update;
+  startBattle=function(){ if(!ONLINE.sim) return _sb.apply(this, arguments);
+    ONLINE.seeded=ONLINE.rng(ONLINE.seed); ONLINE.acc=0; ONLINE.useSeeded(); try{ return _sb.apply(this, arguments); } finally { ONLINE.useNative(); } };
+  update=function(dt){ if(!ONLINE.sim) return _up(dt);
+    ONLINE.useSeeded(); try{ return _up(1/60); } finally { ONLINE.useNative(); } };
 }
