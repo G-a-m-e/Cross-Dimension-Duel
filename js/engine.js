@@ -427,13 +427,31 @@ class Fighter{
   }
 }
 
+// 出生点：人少时和以前一样站成一列；一列站不下（上下会叠在一起）就自动分成多列错开。
+// 返回 n 个 [x,y]。maxR = 这一队里最大的半径。
+function spawnSpots(n, side, maxR){
+  const need=2*maxR+24, out=[];          // 球的直径 + 头顶血条和脚下名字的位置
+  const base = side==='L' ? W*0.22 : W*0.78, gapX=2*maxR+6;
+  const lo = side==='L' ? maxR+4 : W/2+maxR+4, hi = side==='L' ? W/2-maxR-4 : W-maxR-4;   // 不越过中线、不贴墙
+  const maxCols=Math.max(1, Math.min(4, Math.floor((hi-lo)/gapX)+1));    // 半场横向最多放得下几列（窄地图只有 1 列）
+  let cols=1;
+  while(cols<maxCols && H/(Math.ceil(n/cols)+1) < need) cols++;
+  for(let i=0;i<n;i++){
+    const c=i%cols, row=Math.floor(i/cols), inCol=Math.ceil((n-c)/cols);    // 这一列一共站几个
+    let x=base+(c-(cols-1)/2)*gapX;
+    if(hi>lo) x=Math.max(lo, Math.min(hi, x));
+    out.push([x, H*(row+1)/(inCol+1)]);
+  }
+  return out;
+}
 function startBattle(){
   fighters=[]; projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; battleT=0;
-  const spawn=(ids, side, x)=>{ ids.forEach((id,i)=>{
-    const c=ROSTER.find(cc=>cc.id===id), yy=H*(i+1)/(ids.length+1);
-    fighters.push(new Fighter(c, side, x, yy)); }); };
-  spawn(teams.L,'L', W*0.22);
-  spawn(teams.R,'R', W*0.78);
+  const spawn=(ids, side)=>{
+    const cs=ids.map(id=>ROSTER.find(cc=>cc.id===id));
+    const spots=spawnSpots(cs.length, side, Math.max(0, ...cs.map(c=>tier('size', c.size))));
+    cs.forEach((c,i)=>{ fighters.push(new Fighter(c, side, spots[i][0], spots[i][1])); }); };
+  spawn(teams.L,'L');
+  spawn(teams.R,'R');
   players={1:null,2:null};
   if(controlMode||pvpMode){ const p=fighters.find(f=>f.team==='L'); if(p){ p.player=true; p.pnum=1; players[1]=p; } }
   if(pvpMode){ const p=fighters.find(f=>f.team==='R'); if(p){ p.player=true; p.pnum=2; players[2]=p; } }
@@ -1239,6 +1257,7 @@ document.addEventListener('keyup',e=>{ const k=e.key.toLowerCase(); if(MOVE_KEYS
    锦标赛：全角色单败淘汰，自动一场接一场跑完 —— 一期视频就是一个赛季
    ===================================================================== */
 let tour=null;          // {round, queue, next, matchN, mode}
+const TOUR_SIZE=32;     // 锦标赛参赛人数上限（角色总数超过它时随机抽这么多人）
 let matchupWR=null;     // 克制矩阵：matchupWR[a][b] = a 打 b 的胜率(0~1)
 let matrixReps=0;       // 该矩阵每对跑了多少局（样本量，决定分辨率）
 let strengthRank=null;  // 综合强度排序（强→弱）
@@ -1290,7 +1309,12 @@ function makePairs(list, mode){
 function tourStart(mode){
   const m = mode || ($('#tourmode')? $('#tourmode').value : 'close');
   const run=()=>{
-    const ids=ROSTER.map(c=>c.id);
+    // 参赛名额固定 TOUR_SIZE 人：角色比这多时每届随机抽，保证签表永远是满的（5 轮、没有轮空）
+    let ids=ROSTER.map(c=>c.id);
+    if(ids.length>TOUR_SIZE){
+      for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
+      ids=ids.slice(0,TOUR_SIZE);
+    }
     const r=makePairs(ids, m);
     // log: 每场比赛一条 {round,a,b,w}；byes: 每轮轮空的人。结束后靠这两样重建对阵树
     tour={ round:1, mode:m, pairs:r.pairs, idx:0, next:r.bye?[r.bye]:[], matchN:0,
