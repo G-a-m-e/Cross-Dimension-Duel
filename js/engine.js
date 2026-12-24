@@ -27,7 +27,7 @@ const TURN_RADIUS = 34;    // 允许的最大转弯半径(px)：转向率按 速
    ===================================================================== */
 const ROSTER=[];            // 由 characters/*.js 注册
 const SKILLS={};             // 技能注册表：type -> {ai,init,state,cd,badges,tick,draw}
-const MECH={};               // 机制注册表：name -> {init,onHurt,onAllyTouch,draw}（见 mechanics/*.js）
+const MECH={};               // 机制注册表：name -> {init,onHurt,onAllyTouch,draw,snap,restore}（见 mechanics/*.js）
 const MAPS=[];               // 地图注册表
 let pendingSpawns=[];        // 机制在碰撞循环中要新增的单位，循环结束后统一并入 fighters（避免边遍历边改数组）
 function registerHero(h){ ROSTER.push(h); }
@@ -514,6 +514,7 @@ function runStrengthTestAsync(REP, ts, onProgress, onDone){
 }
 
 function loop(t){
+  if(turbo) return;                      // 极速录制时由 turboLoop 驱动，不走实时帧循环
   if(!running && outroT<=0) return;
   let dt=(t-lastT)/1000; lastT=t; dt=Math.min(dt,0.033);
   // 一局刚打完：战斗已停，但还要继续出帧把"某某获胜"卡画出来
@@ -864,7 +865,8 @@ function checkEnd(){
   else { winner=L('双方同归于尽','Mutual destruction'); wIds=[]; lIds=[...teams.L,...teams.R]; }
   recordResult(wIds, lIds);
   // 定格半秒看清最后一击；倍速下同样缩短（和结算卡一样最多按 2 倍缩）
-  setTimeout(showResult.bind(null,winner), 500/Math.min(speedMul,2));
+  if(turbo){ turbo.freezeT=0.5; turbo.freezeFn=showResult.bind(null,winner); }   // 极速录制：定格也按游戏内时间走
+  else setTimeout(showResult.bind(null,winner), 500/Math.min(speedMul,2));
 }
 
 /* =====================================================================
@@ -1189,7 +1191,7 @@ $('#dlbracket').onclick=()=>{
   a.click();
 };
 function backToSelect(){
-  recStop(0);                              // 锦标赛中途退出：已录的部分照样存盘
+  recStop(0); turboStop(0);                // 锦标赛中途退出：已录的部分照样存盘
   running=false; cancelAnimationFrame(animId); keyState={}; players={1:null,2:null};
   tour=null; introT=0; outroT=0; outroInfo=null; outroNext=null;
   floaters=[]; hideBracket(); hudHidden=false; $('#hud').style.display='flex';
@@ -1295,6 +1297,11 @@ function tourStart(mode){
            log:[], byes:{}, total:ids.length };
     if(r.bye) tour.byes[1]=r.bye;
     recMode=true; $('#recmode').checked=true;
+    if(autoRec && turboRec && TURBO_OK){
+      // 极速录制：编码器要异步确认配置；不支持就退回实时录制
+      turboStart().then(ok=>{ if(!tour) return; if(!ok) recStart(); tourNextMatch(); if(ok) turboLoop(); });
+      return;
+    }
     if(autoRec) recStart();
     tourNextMatch();
   };
@@ -1334,7 +1341,7 @@ function tourFinish(champId){
   lastBracket = { log:tour.log.slice(), byes:Object.assign({},tour.byes),
                   champ:champ, total:tour.total, mode:tour.mode };
   tour=null;
-  recStop(500);                            // 最后一帧多留半秒再收尾，免得视频戛然而止
+  recStop(500); turboStop(0.5);            // 最后一帧多留半秒再收尾，免得视频戛然而止
   $('#battle').style.display='none'; $('#result').style.display='flex';
   $('#winnerText').textContent='🏆 '+nm(champ)+L(' 夺冠',' is the champion');
   $('#statLine').textContent=L('锦标赛结束','Tournament complete');
@@ -1418,6 +1425,172 @@ function recStop(tailMs){
   box.checked=autoRec;
   if(!REC_OK){ box.disabled=true; box.parentNode.title='MediaRecorder / captureStream not supported in this browser'; }
   box.onchange=e=>{ autoRec=e.target.checked; try{ localStorage.setItem(AUTOREC_KEY, autoRec?'1':'0'); }catch(err){} };
+})();
+
+/* =====================================================================
+   极速录制：不按真实时间跑，而是「算一帧 → 画一帧 → 编码一帧」尽快往前推，
+   每帧固定代表 1/60 秒的游戏时间，所以出来的视频仍是正常 1 倍速、帧间隔绝对均匀。
+   用 WebCodecs 的 VideoEncoder 编 H.264，再自己封成标准 MP4（零依赖，见 turboMux）。
+   浏览器没有 VideoEncoder 时这个选项不可用，自动退回上面的实时录制。
+   ===================================================================== */
+const TURBO_KEY='ctdz_turborec';
+const TURBO_OK = !!(window.VideoEncoder && window.VideoFrame);
+let turboRec = TURBO_OK && (()=>{ try{ return localStorage.getItem(TURBO_KEY)==='1'; }catch(e){ return false; } })();
+let turbo=null;         // 正在极速录制时：{enc, cv, ctx, fps, frames, samples, desc, freezeT, freezeFn, err}
+const TURBO_FPS=60;
+
+async function turboStart(){
+  if(turbo || !TURBO_OK) return false;
+  const k=Math.min(1080/Math.min(W,H), 1920/Math.max(W,H));          // 和实时录制同一套输出尺寸
+  const w=Math.floor(W*k/2)*2, h=Math.floor(H*k/2)*2;
+  let cfg=null;
+  for(const codec of ['avc1.64002a','avc1.640032','avc1.640033','avc1.4d002a','avc1.4d0033','avc1.42002a','avc1.420033']){
+    const c={ codec:codec, width:w, height:h, bitrate:8e6, framerate:TURBO_FPS, avc:{format:'avc'} };
+    try{ const r=await VideoEncoder.isConfigSupported(c); if(r && r.supported){ cfg=c; break; } }catch(e){}
+  }
+  if(!cfg) return false;
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const T={ cv:c, ctx:c.getContext('2d'), fps:TURBO_FPS, frames:0, samples:[], desc:null,
+            freezeT:0, freezeFn:null, err:null, t0:performance.now() };
+  try{
+    T.enc=new VideoEncoder({
+      output:(chunk, meta)=>{
+        if(meta && meta.decoderConfig && meta.decoderConfig.description){
+          const d=meta.decoderConfig.description;
+          T.desc=new Uint8Array(d.buffer ? d.buffer.slice(d.byteOffset, d.byteOffset+d.byteLength) : d.slice(0));
+        }
+        const buf=new Uint8Array(chunk.byteLength); chunk.copyTo(buf);
+        T.samples.push({ data:buf, key:chunk.type==='key', ts:chunk.timestamp });
+      },
+      error:(e)=>{ T.err=e; console.warn('turbo-record encoder error:', e); }
+    });
+    T.enc.configure(cfg);
+  }catch(e){ console.warn('turbo-record unavailable:', e); return false; }
+  turbo=T;
+  const d=$('#recdot'); if(d){ d.style.display=''; d.textContent=L('● 极速录制','● TURBO REC'); }
+  return true;
+}
+// 把当前这一帧画到录像画布并送进编码器
+function turboFrame(){
+  const T=turbo; if(!T || T.err) return;
+  try{
+    T.ctx.setTransform(T.cv.width/W,0,0,T.cv.height/H,0,0);
+    ctx=T.ctx; draw();
+  } finally { ctx=screenCtx; }
+  turboPush(T);
+  if(T.frames%6===0){                                  // 屏幕上每 6 帧刷新一次，让你看得到进度
+    draw();
+    const d=$('#recdot');
+    if(d && tour) d.textContent=L('● 极速录制 第','● TURBO REC match ')+tour.matchN+'/'+(tour.total-1)+L('场','');
+  }
+}
+function turboPush(T){
+  const us=1e6/T.fps;
+  const vf=new VideoFrame(T.cv, { timestamp:Math.round(T.frames*us), duration:Math.round(us) });
+  try{ T.enc.encode(vf, { keyFrame: T.frames%(T.fps*2)===0 }); } finally { vf.close(); }   // 每 2 秒一个关键帧，方便拖进度条
+  T.frames++;
+}
+// 让出主线程一下（界面能刷新、按钮能点）。用 MessageChannel 而不是 setTimeout：标签页在后台时不会被限速
+const turboYield=(()=>{ let ch=null, q=[];
+  return ()=>new Promise(r=>{ if(!ch){ ch=new MessageChannel(); ch.port1.onmessage=()=>{ const f=q.shift(); if(f) f(); }; }
+    q.push(r); ch.port2.postMessage(0); }); })();
+// 极速主循环：和 loop() 走同样的三个阶段（对战 / 定格 / 结算卡），只是时间由帧数决定
+async function turboLoop(){
+  const T=turbo; if(!T) return;
+  const dt=1/T.fps; let n=0;
+  while(turbo===T && !T.err){
+    if(paused){ await new Promise(r=>setTimeout(r,100)); continue; }
+    if(outroT>0){
+      outroT-=dt; turboFrame();
+      if(outroT<=0){ const go=outroNext; outroNext=null; outroInfo=null; if(go) go(); }
+    } else if(T.freezeT>0){
+      T.freezeT-=dt; turboFrame();
+      if(T.freezeT<=0){ const fn=T.freezeFn; T.freezeFn=null; if(fn) fn(); }
+    } else if(running){
+      update(dt); turboFrame();
+    } else break;                                      // 冠军已产生，或被中途打断
+    // 编码器跟不上时等它一下，否则待编码的帧会在内存里越堆越多
+    while(turbo===T && !T.err && T.enc.encodeQueueSize>6) await turboYield();
+    if(++n%3===0) await turboYield();
+  }
+  if(turbo===T && T.err){                              // 编码器中途出错：停止录制，比赛改回实时继续跑
+    turboStop(0);
+    if(tour || running || outroT>0){ lastT=performance.now(); cancelAnimationFrame(animId); animId=requestAnimationFrame(loop); }
+  }
+}
+// 收尾：补尾帧 → 等编码器吐完 → 封装 MP4 → 下载
+function turboStop(tailSec){
+  const T=turbo; if(!T) return;
+  turbo=null;
+  const d=$('#recdot');
+  if(T.freezeFn){ const fn=T.freezeFn; T.freezeFn=null; setTimeout(fn,0); }   // 被打断时别把结算流程吞掉
+  if(T.err || !T.frames){ if(d){ d.style.display='none'; d.textContent='● REC'; } try{ T.enc.close(); }catch(e){} return; }
+  try{ for(let i=0;i<Math.round((tailSec||0)*T.fps);i++) turboPush(T); }catch(e){}
+  if(d) d.textContent=L('● 正在保存视频…','● Saving video…');
+  T.enc.flush().then(()=>{
+    try{ T.enc.close(); }catch(e){}
+    const blob=turboMux(T);
+    if(blob){
+      const url=URL.createObjectURL(blob), a=document.createElement('a');
+      a.download='tournament-'+Date.now()+'.mp4'; a.href=url; a.click();
+      setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    }
+  }).catch(e=>console.warn('turbo-record save failed:', e))
+    .then(()=>{ if(d && !rec && !turbo){ d.style.display='none'; d.textContent='● REC'; } });
+}
+/* 最小 MP4 封装器：单条 H.264 视频轨，moov 在前（faststart），所有帧放在一个 chunk 里。
+   只写播放必需的 box：ftyp / moov(mvhd, trak(tkhd, mdia(mdhd, hdlr, minf(vmhd, dinf, stbl)))) / mdat */
+function turboMux(T){
+  const S=T.samples, n=S.length;
+  if(!n || !T.desc) return null;
+  const u32=v=>new Uint8Array([(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255]);
+  const u16=v=>new Uint8Array([(v>>>8)&255,v&255]);
+  const zeros=k=>new Uint8Array(k);
+  const str=t=>new Uint8Array([...t].map(ch=>ch.charCodeAt(0)));
+  const cat=arr=>{ let len=0; for(const a of arr) len+=a.length; const o=new Uint8Array(len); let p=0;
+    for(const a of arr){ o.set(a,p); p+=a.length; } return o; };
+  const box=(type, ...parts)=>{ const body=cat(parts); return cat([u32(body.length+8), str(type), body]); };
+  const full=(type, ver, flags, ...parts)=>box(type, new Uint8Array([ver,(flags>>16)&255,(flags>>8)&255,flags&255]), ...parts);
+  const TS=T.fps*100, DELTA=100, dur=n*DELTA;          // 时间刻度：每帧 100 个单位
+  const w=T.cv.width, h=T.cv.height;
+  const matrix=cat([u32(0x10000),u32(0),u32(0), u32(0),u32(0x10000),u32(0), u32(0),u32(0),u32(0x40000000)]);
+  // 编码器若做了帧重排（B 帧），解码顺序和显示顺序不同，需要 ctts；没有重排就不写
+  const us=1e6/T.fps; let reorder=false, minOff=0;
+  const offs=S.map((s,i)=>{ const o=Math.round(s.ts/us)-i; if(o!==0) reorder=true; if(o<minOff) minOff=o; return o; });
+  const stbl=[
+    full('stsd',0,0, u32(1),
+      box('avc1', zeros(6), u16(1), zeros(16), u16(w), u16(h), u32(0x00480000), u32(0x00480000), zeros(4), u16(1),
+          zeros(32), u16(0x0018), u16(0xFFFF), box('avcC', T.desc))),
+    full('stts',0,0, u32(1), u32(n), u32(DELTA)),
+    full('stss',0,0, ...(()=>{ const ks=[]; S.forEach((s,i)=>{ if(s.key) ks.push(u32(i+1)); }); return [u32(ks.length), ...ks]; })()),
+    full('stsc',0,0, u32(1), u32(1), u32(n), u32(1)),
+    full('stsz',0,0, u32(0), u32(n), cat(S.map(s=>u32(s.data.length)))),
+  ];
+  if(reorder) stbl.push(full('ctts',0,0, u32(n), cat(offs.map(o=>cat([u32(1), u32((o-minOff)*DELTA)])))));
+  const ftyp=box('ftyp', str('isom'), u32(0x200), str('isom'), str('iso2'), str('avc1'), str('mp41'));
+  const build=(chunkOffset)=>box('moov',
+    full('mvhd',0,0, u32(0),u32(0), u32(TS), u32(dur), u32(0x10000), u16(0x0100), zeros(10), matrix, zeros(24), u32(2)),
+    box('trak',
+      full('tkhd',0,7, u32(0),u32(0), u32(1), u32(0), u32(dur), zeros(8), u16(0),u16(0),u16(0),u16(0), matrix, u32(w<<16), u32(h<<16)),
+      box('mdia',
+        full('mdhd',0,0, u32(0),u32(0), u32(TS), u32(dur), u16(0x55c4), u16(0)),
+        full('hdlr',0,0, u32(0), str('vide'), zeros(12), str('VideoHandler'), zeros(1)),
+        box('minf',
+          full('vmhd',0,1, zeros(8)),
+          box('dinf', full('dref',0,0, u32(1), full('url ',0,1))),
+          box('stbl', ...stbl, full('stco',0,0, u32(1), u32(chunkOffset)))))));
+  let total=0; for(const s of S) total+=s.data.length;
+  if(total+8 > 0xFFFFFFF0) return null;                // 超过 4GB 的情况不处理（8Mbps 下要录一个多小时）
+  const moov=build(ftyp.length + build(0).length + 8); // moov 长度与偏移值无关，先量长度再填真实偏移
+  return new Blob([ftyp, moov, u32(total+8), str('mdat'), ...S.map(s=>s.data)], {type:'video/mp4'});
+}
+(()=>{
+  const box=$('#turborec'); if(!box) return;
+  box.checked=turboRec;
+  if(!TURBO_OK){ box.disabled=true; box.parentNode.title='VideoEncoder (WebCodecs) not supported in this browser'; }
+  box.onchange=e=>{ turboRec=e.target.checked; try{ localStorage.setItem(TURBO_KEY, turboRec?'1':'0'); }catch(err){}
+    // 极速录制是自动录制的一种方式：勾它就顺手把自动录制也打开
+    const a=$('#autorec'); if(turboRec && a && !a.checked && !a.disabled){ a.checked=true; a.onchange({target:a}); } };
 })();
 
 /* =====================================================================
