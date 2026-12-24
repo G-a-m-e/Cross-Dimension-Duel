@@ -56,6 +56,9 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 - **Segmented HP bars** (one notch = 20 HP), shield bars, **1×–8× speed**, pause, and a 60s timeout rule so no match stalls forever.
 - **Win-rate tracking**: stores only match count + wins (compact). Copy / export / import as JSON.
 - **Movement AI picked by results**: eleven movement styles (chase, kite, hit-and-run, stall, orbit, cautious, flank, dive, bait, hold-centre, guard), plus one fixed rule: against a charge-up executioner, a hero with nobody to hide behind goes all in. `js/aipick.js` records, for each hero, the style that measured best across all matchups; heroes not listed keep their default.
+- **Free for all**: tick it and every hero picked on either side fights alone, up to 10 at once, on any map; the last one standing wins and the result page lists the full ranking. Works with keyboard control and local two-player too.
+- **Online brawl**: 2 to 10 players in one room, one hero each, everyone for themselves. Picks stay hidden until the match starts. Rooms can be public (listed, and joined by Quick match) or private (5-letter code only). Two modes: auto-battle, or every player controls their own hero. The server never simulates anything: it hands out one random seed and, in control mode, relays everyone's input on a fixed beat, so each device computes the same match. Players who leave mid-match are taken over by the AI.
+- **Same result in every browser**: during online matches the trigonometry is computed by the game's own code (`js/dmath.js`), because browsers disagree on the last digits of sin / cos / atan2. Checked on Chromium, Firefox and WebKit.
 - **Custom heroes**: the Custom heroes button opens a designer. Pick any built-in hero's mechanic as a template, then change the name, colour, emblem, size, speed, HP, the mechanic's numbers (each within half to double the template's value), the AI playstyle (twelve movement styles, with a button that tries them all and keeps the best), a few general traits (one revive, control immunity, dodge, damage reduction, regeneration, reflect, a cap on single-hit damage, crit chance) and the description. Auto-balance plays it against every built-in hero and tunes its HP multiplier towards a 50% win rate. Heroes are saved in the browser, can be downloaded as a `.hero.json` file and imported from one. A hero file is data only: it names a template and numbers, every field is checked on import, and nothing in it is executed. Custom heroes stay out of tournaments unless ticked in, and in online rooms their definitions travel with the team so the other side can run the same match.
 - **Phones and touch screens**: on a narrow screen the two team lists stack and open one at a time, the Start button stays pinned to the bottom, and control mode gets an on-screen stick and a skill button (two sets, one at each end of the phone, for local PvP).
 - **Map hazards are avoided**: on Searing Bounds the AI keeps off the electrified walls and circles inside them; on Lava Pit it routes around the lava pools instead of walking through, steps out if pushed in, and only cuts across when a fight has dragged past 30 seconds.
@@ -194,9 +197,8 @@ Per-unit fine-tuning fields: `speedMul`, `hpMul`, `contactCD`, `critChance` / `c
 **V2 (done):** 81 heroes / 81 mechanics in three sets · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · EN/中 i18n · strength test lab.
 
 **V3 (next):**
-1. **Online multiplayer PvP**: needs a server + net-sync; a separate project.
-2. NvN / mixed-team balance pass (current tuning targets 1v1).
-3. Polish: skill SFX.
+1. NvN / mixed-team balance pass (current tuning targets 1v1).
+2. Polish: skill SFX.
 
 📄 **[`tech_debrief.md`](tech_debrief.md)**: retrospective on four design calls I got wrong, and what caught each one (geometry bug disguised as an AI bug · balance that had fitted itself to that bug · a metric that measured the wrong thing · reasoning that got "fun" backwards).
 📄 **[`技术复盘.md`](技术复盘.md)**: 同一篇复盘的中文版。
@@ -212,6 +214,9 @@ js/engine.js        ← 引擎：物理 / 循环 / 渲染 / AI / 伤害 / UI / �
 js/emblems.js       ← 角色图腾（纯 Canvas 矢量，零素材）
 js/balance.js       ← 平衡微调表：角色 id → 血量倍率（强度测试自动收敛得到）
 js/online.js        ← 联机房间：同步队伍、地图和随机种子，两边各自算出同一场
+js/rooms.js         ← 联机大乱斗：2 到 10 人的房间、公开列表、快速匹配
+js/dmath.js         ← 联机专用的三角函数：保证各家浏览器算得一模一样
+js/winrates.js      ← 提前打好的胜率表（锦标赛排签用），自动生成
 js/touch.js         ← 手机 / 触屏：选人界面折叠、操控模式的摇杆和技能键
 js/fx.js            ← 战斗特效：每个角色的装束、出手、命中、爆炸（只画，不影响胜负）
 js/custom.js        ← 自制角色：设计器、本机保存、导出 / 导入文件（只有数据，不执行代码）

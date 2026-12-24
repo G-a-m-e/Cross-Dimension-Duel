@@ -65,9 +65,10 @@ const FX=(function(){
     else disc(c,p.x,p.y,p.size*(1-u*0.6),rgba(p.col,al)); }
 
   /* ---------- 出手特效：k 是样式，p 从 0 走到 1 ---------- */
-  const DUR={ nuke:0.55, rift:0.42, rune:0.42, drain:0.4, chain:0.3, sky:0.45, dash:0.35, bigslash:0.38 };
+  const DUR={ muzzle:0.12, nuke:0.55, rift:0.42, rune:0.42, drain:0.4, chain:0.3, sky:0.45, dash:0.35, bigslash:0.38 };
   const ease=p=>1-(1-p)*(1-p);
   const STRIKE={
+    muzzle(c,s,p,al){ for(let i=-1;i<=1;i++) flame(c,s.x0,s.y0,s.a+i*0.55,(i?9:16)*(1-p),3.5*(1-p),'255,190,90',al); },
     slash(c,s,p,al){ const q=ease(p); crescent(c,s.x1-cos(s.a)*20,s.y1-sin(s.a)*20,s.a+(s.flip?-1:1)*(0.55-q*1.1),30+q*6,2.1,13*(1-p*0.6),s.col,al); line(c,s.x1-cos(s.a+1.2)*26*q,s.y1-sin(s.a+1.2)*26*q,s.x1+cos(s.a+1.2)*26*q,s.y1+sin(s.a+1.2)*26*q,rgba('255,255,255',al*0.8),1.6); },
     bigslash(c,s,p,al){ const q=ease(p), m=0.25+q*0.75, x=s.x0+(s.x1-s.x0)*m, y=s.y0+(s.y1-s.y0)*m; beam(c,s.x0,s.y0,x,y,s.col,al*0.45,7); crescent(c,x-cos(s.a)*34,y-sin(s.a)*34,s.a,48,2.3,24*(1-p*0.4),s.col,al); crescent(c,x-cos(s.a)*50,y-sin(s.a)*50,s.a,42,1.8,14,s.col,al*0.5); },
     knife(c,s,p,al){ const q=ease(min(1,p*1.8)); for(const g of [0.75,-0.75]){ const L=24*q; line(c,s.x1-cos(s.a+g)*L,s.y1-sin(s.a+g)*L,s.x1+cos(s.a+g)*L,s.y1+sin(s.a+g)*L,rgba(s.col,al*0.45),6); line(c,s.x1-cos(s.a+g)*L,s.y1-sin(s.a+g)*L,s.x1+cos(s.a+g)*L,s.y1+sin(s.a+g)*L,rgba('255,255,255',al),2); } },
@@ -229,7 +230,7 @@ const FX=(function(){
     soulDevour(c,f,s,a){ hand(f,a,f.r*2,(x,y,d,L)=>at(c,x,y,d,()=>{ line(c,-L*0.4,0,L*0.45,0,'rgba(20,14,18,.95)',6); line(c,-L*0.4,0,L*0.45,0,'rgba(105,72,82,1)',3.5); disc(c,L*0.5,0,5.5,'rgba(215,60,95,1)'); disc(c,L*0.5-1,-1,2,'rgba(255,205,215,1)'); })); },
     runeMines(c,f,s,a){ hand(f,a,f.r*2,(x,y,d,L)=>at(c,x,y,d,()=>{ line(c,-L*0.45,0,L*0.28,0,'rgba(150,98,56,1)',4); poly(c,[[L*0.28,-5],[L*0.6,0],[L*0.28,5]],'rgba(45,38,42,1)','rgba(255,195,110,1)',1.3); })); },
     rapidCast(c,f,s,a){ hand(f,a,f.r*1.5,(x,y,d,L)=>at(c,x,y,d,()=>{ line(c,-L*0.45,0,L*0.45,0,'rgba(120,85,150,1)',3); star(c,L*0.5,0,6,'225,195,255',1,T()*3,4); })); },
-    snipe(c,f,s,a){ gun(c,f,a,f.r*1.5,'70,72,84'); }, revolver(c,f,s,a){ gun(c,f,a,f.r*0.75,'95,88,120'); }, turretShot(c,f,s,a){ gun(c,f,a,f.r*0.9,'150,120,60'); },
+    snipe(c,f,s,a){ const p=held(f,a+0.5,-2); rifle(c,p[0],p[1],a,f.r/27); }, revolver(c,f,s,a){ const p=held(f,a+0.45,6); revolver(c,p[0],p[1],a,f.r/21); }, turretShot(c,f,s,a){ gun(c,f,a,f.r*0.9,'150,120,60'); },
     slasher(c,f,s,a){ const p=held(f,a+0.7,4); at(c,p[0],p[1],a,()=>{ line(c,-9,0,0,0,'rgba(60,44,36,.98)',4.5); poly(c,[[0,-3],[16,-2],[21,2],[0,3]],'rgba(232,238,246,.98)','rgba(60,66,80,.95)',1.1); }); },
     thirteenArrows(c,f,s,a){ const p=held(f,a,3); at(c,p[0],p[1],a,()=>{ c.strokeStyle='rgba(165,120,70,.98)'; c.lineWidth=3; c.beginPath(); c.arc(-9,0,19,-1.15,1.15); c.stroke(); const x=-9+19*cos(1.15), y=19*sin(1.15); c.strokeStyle='rgba(240,240,230,.9)'; c.lineWidth=1.2; c.beginPath(); c.moveTo(x,-y); c.lineTo(x-6,0); c.lineTo(x,y); c.stroke(); if(f.sk.left>0) line(c,x-6,0,15,0,'rgba(245,238,210,.95)',2); }); },
     painChain(c,f,s,a){ const p=held(f,a+0.75,3); at(c,p[0],p[1],a+0.4,()=>{ line(c,-11,0,11,0,'rgba(115,78,48,.98)',3.5); poly(c,[[5,-2],[3,-11],[14,-10],[13,-1]],'rgba(215,222,232,.98)','rgba(50,56,70,.95)',1.2); }); },
@@ -242,6 +243,19 @@ const FX=(function(){
     minion(c,f){ ring(c,f.x,f.y-f.r-4,f.r*0.6,'rgba(120,255,225,.85)',2); wing(c,f,'90,225,200',.5,f.r*1.6,0.15*sin(T()*9)); }, paperman(c,f){ slip(c,f.x,f.y,0.12*sin(T()*8),f.r*2.3,f.r*2.7,.9,'70,130,60'); } };
 
   function gun(c,f,a,L,col){ at(c,f.x,f.y,a,()=>{ poly(c,[[f.r*0.55,-3.6],[f.r+L,-2.6],[f.r+L,2.6],[f.r*0.55,3.6]],rgba(col,.98),'rgba(15,17,24,.95)',1.3); poly(c,[[f.r+L-5,-4.2],[f.r+L,-4.2],[f.r+L,4.2],[f.r+L-5,4.2]],rgba(col,.98),'rgba(15,17,24,.95)',1.2); }); }
+  // 左轮：侧面画。枪口朝左时上下翻过来，握把永远朝下
+  function revolver(c,x,y,a,k){ at(c,x,y,a,()=>{ c.scale(k,cos(a)<0?-k:k); const st='92,98,116', dk='rgba(18,20,28,.95)';
+    poly(c,[[-6,0],[-1,1],[-3,12],[-10,11]],'rgba(122,78,46,1)',dk,1);                                   // 木握把
+    c.strokeStyle=rgba(st,1); c.lineWidth=1.4; c.beginPath(); c.arc(1.5,3.2,2.8,0,PI); c.stroke();          // 扳机护圈
+    poly(c,[[-7,-4],[8,-4],[8,1.5],[-6,1.5]],rgba(st,1),dk,1);                                             // 枪身
+    poly(c,[[8,-4],[19,-4],[19,-1],[8,-1]],rgba('150,158,178',1),dk,1); line(c,17.5,-4,17.5,-5.8,rgba(st,1),1.4);     // 短枪管、准星
+    c.fillStyle='rgba(168,176,196,1)'; c.strokeStyle=dk; c.lineWidth=1; c.beginPath(); c.ellipse(2.5,-1.2,4.2,3.9,0,0,TAU); c.fill(); c.stroke(); for(let i=-1;i<2;i++) line(c,-0.6,-1.2+i*2.2,5.6,-1.2+i*2.2,'rgba(60,64,80,.9)',0.9);    // 转轮
+    line(c,-6,-4,-8.5,-7.5,rgba(st,1),2); }); }                                                          // 击锤
+  // 狙击枪：枪托、瞄准镜、细长枪管
+  function rifle(c,x,y,a,k){ at(c,x,y,a,()=>{ c.scale(k,cos(a)<0?-k:k); const dk='rgba(18,20,28,.95)', bd='rgba(74,82,70,1)';
+    poly(c,[[-20,-2],[-8,-2.5],[-8,2],[-13,3],[-20,7]],bd,dk,1); poly(c,[[-8,-3],[14,-3],[16,1.5],[-8,2.5]],bd,dk,1); poly(c,[[-6,2],[-2,2],[-4,9],[-8,8]],bd,dk,1);
+    poly(c,[[2,2],[6,2],[5.5,7.5],[2,7.5]],'rgba(45,48,58,1)',dk,0.9); line(c,14,-1.4,42,-1.4,'rgba(120,128,146,1)',2); line(c,40,-1.4,45,-1.4,'rgba(60,66,82,1)',3.4);
+    poly(c,[[-4,-8],[9,-8],[9,-5],[-4,-5]],'rgba(38,42,54,1)',dk,1); disc(c,9,-6.5,1.8,'rgba(255,110,110,1)'); line(c,0,-5,0,-3,dk,1.4); line(c,6,-5,6,-3,dk,1.4); }); }
   function vine(c,x0,y0,x1,y1,al,sd){ const dx=x1-x0, dy=y1-y0, d=Math.hypot(dx,dy)||1, n=max(4,Math.round(d/9)); c.strokeStyle=rgba('70,135,225',al); c.lineWidth=3; c.beginPath(); const P=[]; for(let i=0;i<=n;i++){ const u=i/n, j=sin(u*8+T()*4+sd)*min(7,d*0.12)*sin(u*PI); P.push([x0+dx*u-dy/d*j,y0+dy*u+dx/d*j]); i?c.lineTo(P[i][0],P[i][1]):c.moveTo(P[i][0],P[i][1]); } c.stroke();
     const g=Math.atan2(dy,dx); for(let i=2;i<P.length;i+=3) at(c,P[i][0],P[i][1],g+(i%2?0.9:-0.9),()=>{ c.fillStyle=rgba('150,205,255',al); c.beginPath(); c.ellipse(5,0,5,2.3,0,0,TAU); c.fill(); }); }
   function dragon(c,P,w,al){ if(P.length<2) return; c.lineCap='round'; for(let i=1;i<P.length;i++){ const u=i/(P.length-1); line(c,P[i-1][0],P[i-1][1],P[i][0],P[i][1],rgba('70,25,110',al),w*(0.35+u*0.9)); line(c,P[i-1][0],P[i-1][1],P[i][0],P[i][1],rgba('185,110,240',al*0.8),w*(0.12+u*0.35)); } c.lineCap='butt';
@@ -260,6 +274,7 @@ const FX=(function(){
       if(ty==='blink') strike(kind,b.x,b.y,f.x,f.y,col); else strike(kind,f.x,f.y,b.x,b.y,col,ex); }
     o.beam=k.beam;
     if(k.ray && k.ray!==o.ray) strike(ty==='groupChat'?'bigslash':'beam',f.x,f.y,k.ray.x,k.ray.y,ty==='groupChat'?'255,150,80':'255,235,170'); o.ray=k.ray;
+    if(ty==='revolver'){ if(o.kt!==undefined && k.t>o.kt+0.1){ const g=o.a+0.45, q=f.r/21, x=f.x+cos(g)*(f.r+5)+cos(o.a)*20*q, y=f.y+sin(g)*(f.r+5)+sin(o.a)*20*q; strike('muzzle',x,y,x+cos(o.a)*9,y+sin(o.a)*9,'255,190,90'); } o.kt=k.t; }
     if(ty==='snipe'){ if(k.shot && k.shot!==o.shot){ strike('tracer',f.x,f.y,k.shot.x,k.shot.y,'255,235,200'); } o.shot=k.shot; }
     if(ty==='prophet'){ if(k.ctr && k.ctr!==o.ctr) strike('knife',f.x,f.y,k.ctr.x,k.ctr.y,'150,235,255'); o.ctr=k.ctr; }
     if(ty==='skySplit'){ if(k.flash && k.flash!==o.flash){ strike('sky',k.flash.x,k.flash.y,k.flash.x+cos(Math.atan2(k.flash.ey-k.flash.y,k.flash.ex-k.flash.x))*1100,k.flash.y+sin(Math.atan2(k.flash.ey-k.flash.y,k.flash.ex-k.flash.x))*1100,'255,228,150',{w:s.width}); } o.flash=k.flash; }
