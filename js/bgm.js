@@ -1,0 +1,116 @@
+// js/bgm.js  对战背景音乐：用 Web Audio 现场合成，不带任何音频文件
+// 150 BPM，A 小调。结构：4 小节前奏 → A 段 8 小节（琶音 + 主题）→ B 段 8 小节（高八度旋律）→ 回到 A 段循环
+// 只在实时对战时播放；极速录制和强度测试是离线跑的，不出声。开关记在 localStorage。
+(function(){
+  const KEY='ctdz_music';
+  let on=(()=>{ try{ return localStorage.getItem(KEY)!=='0'; }catch(e){ return true; } })();
+  let ac=null, master=null, noiseBuf=null, timer=null, nextT=0, step=0;
+  const BPM=150, S16=60/BPM/4;
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+
+  // 和弦：[低音根音, 和弦音...]（MIDI 音高）
+  const Am=[45,57,60,64], F=[41,57,60,65], C=[48,55,60,64], G=[43,55,59,62], Dm=[50,57,62,65], E=[40,56,59,64];
+  const INTRO=[Am,Am,F,G], A=[Am,F,C,G,Am,F,C,G], B=[Dm,F,G,E,Dm,F,G,E];
+  // 旋律：每小节 8 个八分音符，0 = 不发新音
+  const MEL_A=[
+    [69,0,0,72,76,0,74,0],[72,0,0,69,0,0,0,0],[67,0,0,72,76,0,79,0],[74,0,0,71,0,0,0,0],
+    [81,0,0,79,76,0,72,0],[69,0,72,0,77,0,76,0],[76,0,0,79,84,0,83,0],[83,0,81,0,79,0,74,0]];
+  const MEL_B=[
+    [74,0,77,76,74,0,69,0],[72,0,69,0,77,0,76,74],[74,0,71,74,79,0,77,0],[76,0,80,0,83,0,0,0],
+    [81,0,77,0,74,77,81,0],[84,0,81,0,77,0,81,0],[83,0,79,0,74,79,83,0],[80,0,83,0,88,0,0,0]];
+  const TOTAL=(4+8+8)*16, LOOP_FROM=4*16;
+
+  function env(g, t, a, peak, d){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+a+d); }
+  function tone(type, f, t, dur, peak, cutoff, detune){
+    const o=ac.createOscillator(), g=ac.createGain(), lp=ac.createBiquadFilter();
+    o.type=type; o.frequency.setValueAtTime(f,t); if(detune) o.detune.setValueAtTime(detune,t);
+    lp.type='lowpass'; lp.frequency.setValueAtTime(cutoff,t); lp.frequency.exponentialRampToValueAtTime(Math.max(200,cutoff*0.35),t+dur);
+    env(g,t,0.006,peak,dur); o.connect(lp); lp.connect(g); g.connect(master); o.start(t); o.stop(t+dur+0.05);
+  }
+  function kick(t){
+    const o=ac.createOscillator(), g=ac.createGain();
+    o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(42,t+0.11);
+    env(g,t,0.003,0.9,0.16); o.connect(g); g.connect(master); o.start(t); o.stop(t+0.22);
+  }
+  function noise(t, dur, peak, type, freq){
+    const s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+    s.buffer=noiseBuf; f.type=type; f.frequency.value=freq; env(g,t,0.002,peak,dur);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t+dur+0.05);
+  }
+  function playStep(n, t){
+    const bar=Math.floor(n/16), s=n%16, e=s/2;
+    let sec, ch, mel=null, bi;
+    if(bar<4){ sec='I'; bi=bar; ch=INTRO[bi]; }
+    else if(bar<12){ sec='A'; bi=bar-4; ch=A[bi]; mel=MEL_A[bi]; }
+    else { sec='B'; bi=bar-12; ch=B[bi]; mel=MEL_B[bi]; }
+    const last=(bi%4===3);
+    // 鼓：四拍底鼓，二四拍军鼓，反拍踩镲；每四小节最后半拍军鼓滚奏
+    if(s%4===0 && !(sec==='I' && bar===0 && s>0 && s<8)) kick(t);
+    if(sec!=='I' || bar>=2){ if(s===4||s===12) noise(t,0.13,0.42,'bandpass',1900); }
+    if(sec!=='I' || bar>=1){ if(s%4===2) noise(t,0.045,0.16,'highpass',7500); else if(sec==='B' && s%2===1) noise(t,0.025,0.07,'highpass',9000); }
+    if(last && s>=12) noise(t,0.07,0.2+0.07*(s-12),'bandpass',2300);
+    // 贝斯：八分音符推进，带八度跳
+    if(s%2===0){ const pat=[0,0,12,0,0,12,0,7][e]; tone('sawtooth', hz(ch[0]+pat), t, S16*1.7, 0.30, 620); }
+    // 琶音：十六分音符，前奏后半段渐入
+    if(sec!=='I' || bar>=2){
+      const seq=[1,2,3,2,1,2,3,2, 3,2,1,2,3,2,1,3], oct=(s>=8 && sec==='B')?12:0;
+      tone('square', hz(ch[seq[s]]+12+oct), t, S16*0.85, sec==='I'?0.05:0.075, 2600);
+    }
+    // 铺底：每小节一个长和弦（B 段更亮）
+    if(s===0 && sec!=='I'){ for(let i=1;i<4;i++) tone('sawtooth', hz(ch[i]), t, S16*15.5, 0.035, sec==='B'?1700:1100, i*4-6); }
+    // 主旋律：两个错开音高的锯齿波叠在一起
+    if(mel && s%2===0 && mel[e]){
+      let len=1; while(e+len<8 && !mel[e+len]) len++;
+      const d=S16*2*len*0.92, m=mel[e];
+      tone('sawtooth', hz(m), t, d, 0.11, 3400, -7); tone('sawtooth', hz(m), t, d, 0.11, 3400, 7);
+      tone('square', hz(m-12), t, d, 0.03, 1500);
+    }
+  }
+  function tick(){
+    if(!ac) return;
+    if((typeof turbo!=='undefined' && turbo) || (typeof headless!=='undefined' && headless)){ stop(); return; }
+    while(nextT < ac.currentTime+0.14){
+      playStep(step, nextT); nextT+=S16;
+      step++; if(step>=TOTAL) step=LOOP_FROM;
+    }
+  }
+  function start(){
+    if(!on || timer) return;
+    if((typeof turbo!=='undefined' && turbo) || (typeof headless!=='undefined' && headless)) return;
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    try{
+      if(!ac){
+        ac=new AC();
+        const comp=ac.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=5; comp.attack.value=0.004; comp.release.value=0.16;
+        master=ac.createGain(); master.gain.value=0.0001; master.connect(comp); comp.connect(ac.destination);
+        noiseBuf=ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+      }
+      if(ac.state==='suspended') ac.resume();
+      master.gain.cancelScheduledValues(ac.currentTime);
+      master.gain.setValueAtTime(0.0001, ac.currentTime); master.gain.exponentialRampToValueAtTime(0.6, ac.currentTime+0.25);
+      step=0; nextT=ac.currentTime+0.08; timer=setInterval(tick, 25); tick();
+    }catch(e){ timer=null; }
+  }
+  function stop(){
+    if(timer){ clearInterval(timer); timer=null; }
+    if(ac && master){ try{ master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(Math.max(0.0001,master.gain.value), ac.currentTime);
+      master.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime+0.3); }catch(e){} }
+  }
+  function label(){
+    const b=document.getElementById('music'); if(!b) return;
+    const zh=(typeof LANG==='undefined' || LANG==='zh');
+    b.textContent = zh ? (on?'音乐 开':'音乐 关') : (on?'Music on':'Music off');
+    b.style.opacity = on ? '' : '.55';
+  }
+  function toggle(){
+    on=!on; try{ localStorage.setItem(KEY, on?'1':'0'); }catch(e){}
+    label();
+    if(!on) stop(); else if(typeof running!=='undefined' && running) start();
+  }
+  window.BGM={ start, stop, toggle, label, isOn:()=>on, isPlaying:()=>!!timer, node:()=>master };
+
+  // 引擎在 startBattle / backToSelect / applyLang 里调用 BGM.start / stop / label
+  const btn=document.getElementById('music'); if(btn) btn.onclick=toggle;
+  label();
+})();

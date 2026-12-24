@@ -55,6 +55,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 
 - **Segmented HP bars** (one notch = 20 HP), shield bars, **1×–8× speed**, pause, and a 60s timeout rule so no match stalls forever.
 - **Win-rate tracking**: stores only match count + wins (compact). Copy / export / import as JSON.
+- **Background music**: an original 150 BPM synth track generated live with the Web Audio API (no audio files), toggled from the top bar. It plays during live matches only; recordings are video-only.
 - **Light / dark theme**: one icon (top-right) that shows the current state; dark by default, remembered once changed. The language follows the system language on first visit and is remembered once switched.
 - **Fits the window**: when the window is too short or narrow, the arena scales down proportionally so the whole field and the buttons stay on screen.
 - **8 maps** with distinct shapes: rectangles, a circle, a diamond, cross-shaped corridors, plus hazard zones and an electrified boundary.
@@ -173,6 +174,8 @@ index.html          ← 冻结不动：只有 HTML/CSS + 引擎标签 + manifest
 manifest.js         ← 唯一要改的清单：列出所有机制/地图/角色的文件名
 js/engine.js        ← 引擎：物理 / 循环 / 渲染 / AI / 伤害 / UI / 插件钩子
 js/emblems.js       ← 角色图腾（纯 Canvas 矢量，零素材）
+js/balance.js       ← 平衡微调表：角色 id → 血量倍率（强度测试自动收敛得到）
+js/bgm.js           ← 背景音乐：Web Audio 现场合成，零音频文件
 mechanics/*.js      ← 可插拔机制（如 mitosis 细胞分裂），用引擎钩子实现，不改引擎
 characters/*.js     ← 一个角色一个文件（数据 + 英文翻译 + 自己的技能实现）
 maps/*.js           ← 一张地图一个文件 × 8

@@ -7,14 +7,19 @@ registerSkill('paperman', {
   state:()=>({mine:[], clouds:[], atk:0}),
   cd:(f,s)=>({t:f.sk.t, total:s.cd}),
   badges:(s,L,T)=>[L('纸人替身','Paper decoys'), L('被打掉散毒','Poison on death')],
-  tick(f, dt, s){
+  // 纸人碎掉放毒雾、毒雾伤人放在 tickAlways：他被封印或石化时已经放出去的东西照常生效。他一倒下毒雾就散
+  tickAlways(f, dt, s){
     const k=f.sk;
+    if(!f.alive()){ k.clouds=[]; return; }
     // 纸人被打掉（或到时间）就地散一团毒雾
     for(const u of k.mine){ if(!u.alive() && !u.burst){ u.burst=true; k.clouds.push({x:u.x,y:u.y,t:s.cloudT}); } }
     k.mine=k.mine.filter(u=>!u.burst);
     for(const c of k.clouds){ c.t-=dt;
       for(const e of f.enemies()) if(Math.hypot(e.x-c.x,e.y-c.y) < s.cloudR+e.r) hurt(e, s.poison*f.dmgMult*dt); }
     k.clouds=k.clouds.filter(c=>c.t>0);
+  },
+  tick(f, dt, s){
+    const k=f.sk;
     if(k.beam){ k.beam.t-=dt; if(k.beam.t<=0) k.beam=null; }
     k.atk-=dt;
     if(k.atk<=0){                                               // 本体的普攻：远远丢一发，伤害很低

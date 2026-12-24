@@ -5,11 +5,16 @@ registerSkill('swordArray', {
   state:()=>({zones:[]}),
   cd:(f,s)=>({t:f.sk.t, total:s.cd}),
   badges:(s,L,T)=>[L('剑阵'+s.dur+'秒','Array '+s.dur+'s'), L('最多'+s.max+'片','Up to '+s.max)],
-  tick(f, dt, s){
-    const k=f.sk;
+  // 已经布下的剑阵放在 tickAlways：他被封印或石化时剑阵照常伤人。他一倒下剑阵就散
+  tickAlways(f, dt, s){
+    const k=f.sk; if(!k.zones.length) return;
+    if(!f.alive()){ k.zones=[]; return; }
     for(const z of k.zones){ z.t-=dt;
       for(const e of f.enemies()) if(Math.hypot(e.x-z.x,e.y-z.y) < s.radius+e.r) hurt(e, s.dps*f.dmgMult*dt); }
     k.zones=k.zones.filter(z=>z.t>0);
+  },
+  tick(f, dt, s){
+    const k=f.sk;
     k.t-=dt;
     if(k.t<=0){
       const tg=f.nearestEnemy();

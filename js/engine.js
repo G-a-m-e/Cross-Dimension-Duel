@@ -100,6 +100,7 @@ function cShort(c){ return LANG==='en'&&c.i18n ? (c.i18n.short||c.i18n.name) : (
 function cSrc(c){  return LANG==='en'&&c.i18n? c.i18n.src  : c.src;  }
 function cDesc(c){ return LANG==='en'&&c.i18n? c.i18n.desc : c.desc; }
 function applyLang(){
+  if(window.BGM) BGM.label();
   document.querySelectorAll('[data-zh]').forEach(el=>{
     const s = LANG==='en'? el.getAttribute('data-en') : el.getAttribute('data-zh');
     if(el.tagName==='INPUT') el.placeholder=s;
@@ -389,12 +390,20 @@ const MATCH_MAX=60;   // 单局上限(秒)，防止双护盾流等无限僵持
 
 function tier(kind, key){ return M[kind][key]; }
 
+// 每个角色固定的一点走位个性（由 id 算出，每局都一样，不影响平衡测试的可重复性）：
+// 同一类 AI 的角色速度、转向、拉扯距离、绕行幅度各差一点，不然同屏几个人动作完全同步
+function moveStyle(id){
+  let h=2166136261; for(let i=0;i<id.length;i++){ h^=id.charCodeAt(i); h=Math.imul(h,16777619); }
+  const u=k=>{ h^=h<<13; h^=h>>>17; h^=h<<5; return ((h>>>0)%1000)/999; };
+  return { speed:0.95+0.10*u(), seek:0.85+0.30*u(), kite:0.88+0.24*u(), strafe:0.7+0.6*u(), curve:0.22*u(), wFreq:1.6+2.2*u(), wAmp:0.05+0.13*u(), wPhase:6.283*u() };
+}
+const _moveStyles={};
 class Fighter{
   constructor(c, team, x, y){
     this.c=c; this.team=team; this.id=c.id;
     this.r = tier('size', c.size);
     // 血量/撞击：默认走档位；也允许 hpRaw/contactRaw 直接给精确值（机制型角色用）
-    this.maxHp = (c.hpRaw!==undefined ? c.hpRaw : tier('hp', c.hp)) * (c.hpMul||1);
+    this.maxHp = (c.hpRaw!==undefined ? c.hpRaw : tier('hp', c.hp)) * (c.hpMul||1) * (BALANCE_HP[c.id]||1);   // BALANCE_HP：js/balance.js 里的平衡微调表
     this.hp = this.maxHp;
     this.contact = (c.contactRaw!==undefined ? c.contactRaw : tier('dmg', c.contact));
     this.baseContact = this.contact;              // 成长型用
@@ -403,9 +412,11 @@ class Fighter{
     this.critChance = c.critChance ?? CRIT_CHANCE;
     this.critMult   = c.critMult   ?? CRIT_MULT;
     this.dmgMult = 1;
-    this.speed = tier('speed', c.speed) * (c.speedMul||1);   // 可按单位加速（近战提速）
+    this.mv = c.speedMul ? null : (_moveStyles[c.id] || (_moveStyles[c.id]=moveStyle(c.id)));   // 炮台这类定身单位不加个性
+    this.speed = tier('speed', c.speed) * (c.speedMul||1) * (this.mv? this.mv.speed : 1);   // 可按单位加速（近战提速）
     // 索敌转向速度(rad/s)：追击型更黏，拉扯型灵活
     this.seek = (c.ai==='kite'||['orbitSwords','projectileAoe','entangle','chargeNuke'].includes(c.skill.type)) ? 3.0 : 2.4;
+    if(this.mv) this.seek*=this.mv.seek;
     this.fleeing=false;                            // 韩立二阶段用
     this.strafe = Math.random()<0.5? 1 : -1;       // 绕圈方向，避免抖动
     const a = Math.random()*Math.PI*2;
@@ -472,11 +483,11 @@ function skillLine(c){
   else { const i=t.indexOf('。'); if(i>0) t=t.slice(0,i+1); }
   return t.trim();
 }
-// 按宽度折行（中文逐字、英文逐词），超过 maxLines 行就截断加省略号
+// 按宽度折行（中文逐字、英文逐词；标点不放行首），超过 maxLines 行就截断加省略号
 function wrapLines(c2d, text, maxW, maxLines){
   const toks=text.match(/[A-Za-z0-9%+.,;:'"()\-]+\s*|\s+|[^]/g)||[], lines=[]; let cur='';
   for(const tk of toks){
-    if(cur && c2d.measureText(cur+tk).width>maxW){ lines.push(cur.trimEnd()); cur=tk.trimStart(); }
+    if(cur && !/^[。，、；：！？）》」”’.,;:!?)]/.test(tk) && c2d.measureText(cur+tk).width>maxW){ lines.push(cur.trimEnd()); cur=tk.trimStart(); }
     else cur+=tk;
   }
   if(cur.trim()) lines.push(cur.trimEnd());
@@ -485,13 +496,13 @@ function wrapLines(c2d, text, maxW, maxLines){
     lines[maxLines-1]=last+'…'; }
   return lines;
 }
-// 设置开场卡。停留时间随要介绍的角色数增加：1v1 约 4.5 秒，最多 8 秒
+// 设置开场卡。停留时间随要介绍的角色数增加：1v1 5.5 秒，每多一个角色加 1 秒，最多 11 秒
 function setIntro(title, sub){
   const side=s=>{ const m=new Map(); for(const id of teams[s]) m.set(id,(m.get(id)||0)+1);
     return [...m].map(([id,n])=>({ c:ROSTER.find(x=>x.id===id), n })).filter(x=>x.c); };
   const cards={ L:side('L'), R:side('R') };
   introInfo={ L:teamLabel('L'), R:teamLabel('R'), title:title, sub:sub, cards:cards };
-  introT=Math.min(8, 2.5 + 1.0*(cards.L.length+cards.R.length));
+  introT=Math.min(11, 3.5 + 1.0*(cards.L.length+cards.R.length));
 }
 function drawIntroCards(p){
   const I=introInfo, rows=I.cards.L.length+I.cards.R.length;
@@ -529,6 +540,7 @@ function drawIntroCards(p){
   Rs.forEach(block);
 }
 function startBattle(){
+  if(window.BGM) BGM.start();               // 背景音乐（js/bgm.js）：极速录制和无画面测试时它自己不会响
   fighters=[]; projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; battleT=0;
   const spawn=(ids, side)=>{
     const cs=ids.map(id=>ROSTER.find(cc=>cc.id===id));
@@ -742,10 +754,17 @@ function update(dt){
       const [nvx,nvy]=steer(f.vx,f.vy,dx,dy,sp,turn,dt); f.vx=nvx; f.vy=nvy; }
     else { const m=Math.hypot(f.vx,f.vy)||1; f.vx=f.vx/m*sp; f.vy=f.vy/m*sp; }
     f.x+=f.vx*dt; f.y+=f.vy*dt;
+    const v0x=f.vx, v0y=f.vy;
     const hitEdge=confine(f);                 // 按场地形状约束（矩形/圆形/菱形）
+    if(hitEdge && !f.player && e){            // AI 碰到边界不反弹，改成贴着边滑：反弹会让被追到墙边/角落的单位来回弹
+      let sx=(v0x+f.vx)/2, sy=(v0y+f.vy)/2;   // 入射速度和反射速度的平均 = 沿墙的切向分量
+      if(Math.hypot(sx,sy) < sp*0.2){ sx=-f.vy*f.strafe; sy=f.vx*f.strafe; }   // 正对着撞上去：沿墙挑一边
+      const m=Math.hypot(sx,sy)||1; f.vx=sx/m*sp; f.vy=sy/m*sp;
+    }
     if(hitEdge && curMap && curMap.edgeDamage)  // 带电边界：碰壁掉血
       damage(f, curMap.edgeDamage, f.cd, 'edge', 0.5, null);
     resolveObstacles(f);                      // 撞障碍物弹开
+    { const kx=f.vx, ky=f.vy; if(confine(f)){ f.vx=kx; f.vy=ky; } }   // 障碍物贴着边界时可能把人顶出场外：再收回来一次（不改速度）
     if(curMap && curMap.hazards){             // 危险区持续掉血
       for(const hz of curMap.hazards)
         if(Math.hypot(f.x-hz.x, f.y-hz.y) < hz.r + f.r) hurt(f, hz.dps*dt);
@@ -761,8 +780,13 @@ function update(dt){
         // 分离
         const nx=dx/d, ny=dy/d, overlap=(min-d)/2;
         a.x-=nx*overlap; a.y-=ny*overlap; b.x+=nx*overlap; b.y+=ny*overlap;
-        // 沿法线反射速度，再归一化回各自恒定速度
-        reflect(a,nx,ny); reflect(b,-nx,-ny);
+        // 沿法线反射速度，再归一化回各自恒定速度。只反射"正在撞过去"的一方：
+        // 已经在分开的球如果还重叠着就再反射一次，会被弹回去，两个贴身的近战就会每帧来回翻转、原地抖
+        // 队友之间只推开、不弹：否则被队友挤在墙边的单位会在墙和队友之间来回弹，原地高频抖
+        if(a.team!==b.team){
+          if(a.vx*nx+a.vy*ny>0) reflect(a,nx,ny);
+          if(b.vx*nx+b.vy*ny<0) reflect(b,-nx,-ny);
+        }
         // 敌对 → 双方结算接触伤害（各自带冷却，防止贴脸瞬间清血）
         if(a.team!==b.team){
           damage(b, a.contact, b.cd, 'ct_'+i, a.contactCD, a);
@@ -814,7 +838,7 @@ function update(dt){
    这里把期望方向里"往墙里走"的分量去掉，只留沿墙的分量；如果正对着墙（分量几乎全没了），
    就挑一个沿墙、且更远离敌人的方向滑走。只影响 AI，不影响玩家操控。 */
 function wallSlide(f, e, dx, dy){
-  const m=f.r+10, cx=W/2, cy=H/2, s=arenaShape(), ns=[];   // ns：此刻贴着的每面墙的法线（指向场内）
+  const m=f.r+34, cx=W/2, cy=H/2, s=arenaShape(), ns=[];   // ns：此刻贴着的每面墙的法线（指向场内）
   if(s==='circle'){
     const R=Math.min(W,H)/2-2, d=Math.hypot(f.x-cx,f.y-cy)||1;
     if(d > R-m) ns.push([(cx-f.x)/d, (cy-f.y)/d]);
@@ -830,8 +854,19 @@ function wallSlide(f, e, dx, dy){
   const len0=Math.hypot(dx,dy)||1;
   for(const [nx,ny] of ns){ const dot=dx*nx+dy*ny; if(dot<0){ dx-=dot*nx; dy-=dot*ny; } }
   if(Math.hypot(dx,dy) > 0.25*len0) return [dx,dy];
-  // 正对着墙：沿墙挑一个方向。两面墙的墙角 → 直接往场地中心走
-  if(ns.length>1) return [cx-f.x, cy-f.y];
+  // 正对着墙：沿墙挑一个方向。
+  // 两面墙的墙角：顺着其中一面墙溜出去，挑离敌人更远的那一边，并且坚持一小会儿。
+  // （以前是直接往场地中心走，等于迎着追兵冲回去再被顶回角落，看起来就是在角落里来回弹）
+  if(ns.length>1){
+    if(!(f.cornerT>battleT) || !f.cornerDir){
+      const ax=f.x-e.x, ay=f.y-e.y, [n1,n2]=ns;
+      const s1=n1[0]*ax+n1[1]*ay, s2=n2[0]*ax+n2[1]*ay;
+      f.cornerDir = Math.abs(s1-s2)>4 ? (s1>s2? n1 : n2) : (f.strafe>0? n1 : n2);
+      f.cornerT=battleT+0.7;
+    }
+    const c=f.cornerDir, o=(c===ns[0]||(c[0]===ns[0][0]&&c[1]===ns[0][1])) ? ns[1] : ns[0];
+    return [c[0]+o[0]*0.15, c[1]+o[1]*0.15];
+  }
   const [nx,ny]=ns[0]; let tx=-ny, ty=nx;
   const away=tx*(f.x-e.x)+ty*(f.y-e.y);
   const sgn = Math.abs(away)>1 ? Math.sign(away) : f.strafe;
@@ -859,21 +894,27 @@ function aiHeading(f, e, dt){
   const urg=Math.max(0, Math.min(1, (battleT-8)/14));
   if(ai==='flee'){                                             // 逃：随紧迫度由逃转追
     const sgn=2*urg-1;                                         // urg0→-1远离, urg1→+1逼近
-    return [ux*sgn + tx*0.6*(1-urg), uy*sgn + ty*0.6*(1-urg)];
+    const fw=0.6*(f.mv? f.mv.strafe : 1);
+    return [ux*sgn + tx*fw*(1-urg), uy*sgn + ty*fw*(1-urg)];
   }
   if(ai==='kite'){                                             // 保持距离拉扯（紧迫时距离收缩）
     // 期望距离不能超过自己的有效射程，否则会站在自己打不到的地方（被长手风筝时尤其致命）
     const reach=f.c.skill && f.c.skill.range ? tier('range', f.c.skill.range) : 0;
-    let D=(f.c.kiteDist||175);
+    let D=(f.c.kiteDist||175)*(f.mv? f.mv.kite : 1);
     if(reach) D=Math.min(D, reach*0.8);
     D*=(1-urg);
     const s=Math.max(-1,Math.min(1,(d-D)/(D||1)));
     // 切向只在"距离刚好"时最强；离期望距离越远越要直线逼近/逃离，别绕圈
     const off=Math.min(1, Math.abs(d-D)/(D||1));
-    const tw=0.7*(1-urg)*(1-off);
+    const tw=0.7*(f.mv? f.mv.strafe : 1)*(1-urg)*(1-off);
     return [ux*s + tx*tw, uy*s + ty*tw];
   }
-  return [ux, uy];                                             // chase：直接扑向敌人（切向会导致绕圈"二人转"）
+  // chase：扑向敌人。远的时候带一点各自不同的弧线和左右晃动，贴近（约 90px 内）就收成直线，
+  // 所以不会像固定切向那样绕圈"二人转"撞不到人
+  if(!f.mv) return [ux, uy];
+  const far=Math.max(0, Math.min(1, (d-90)/160));
+  const side=(f.mv.curve + f.mv.wAmp*Math.sin(battleT*f.mv.wFreq+f.mv.wPhase))*far;
+  return [ux + tx*side, uy + ty*side];
 }
 function nearestEnemyPoint(x,y,team){
   let best=null,bd=1e9;
@@ -1233,6 +1274,8 @@ function draw(){
       ctx.fillRect(bx,sy,bw*Math.max(0,Math.min(1,f.shield/f.maxShield)),3);
     }
   }
+  // 盖在球体上层的技能绘制：角色文件里的 drawOver(f,ctx,s) 钩子（例如牢笼的栅栏要压在被关的人身上）
+  for(const f of fighters){ const d=SKILLS[f.c.skill.type]; if(d && d.drawOver && f.alive()) d.drawOver(f, ctx, f.c.skill); }
   if(recMode || introT>0) drawRecOverlay();
   if(outroT>0 && outroInfo) drawOutro();
 }
@@ -1388,6 +1431,7 @@ $('#dlbracket').onclick=()=>{
   a.click();
 };
 function backToSelect(){
+  if(window.BGM) BGM.stop();
   recStop(0); turboStop(0);                // 中途退出：已录的部分照样存盘
   running=false; cancelAnimationFrame(animId); keyState={}; players={1:null,2:null};
   tour=null; introT=0; outroT=0; outroInfo=null; outroNext=null;

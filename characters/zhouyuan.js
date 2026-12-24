@@ -5,8 +5,10 @@ registerSkill('runeMines', {
   state:()=>({mines:[]}),
   cd:(f,s)=>({t:f.sk.t, total:s.cd}),
   badges:(s,L,T)=>[L('源纹地雷','Rune mines'), L('最多'+s.max+'枚','Up to '+s.max)],
-  tick(f, dt, s){
-    const k=f.sk;
+  // 已经画好的源纹放在 tickAlways：他被封印或石化时照样会炸。他一倒下源纹就散
+  tickAlways(f, dt, s){
+    const k=f.sk; if(!k.mines.length) return;
+    if(!f.alive()){ k.mines=[]; return; }
     for(const m of k.mines){
       m.age+=dt; if(m.age>s.life){ m.dead=true; continue; }
       if(m.age<s.arm) continue;                                 // 刚画好还没成形
@@ -16,6 +18,9 @@ registerSkill('runeMines', {
       }
     }
     k.mines=k.mines.filter(m=>!m.dead);
+  },
+  tick(f, dt, s){
+    const k=f.sk;
     k.t-=dt;
     if(k.t<=0 && f.enemies().length>0 && okCast(f)){
       if(f.player) f.castQueued=false;

@@ -10,6 +10,16 @@ registerSkill('nineDragons', {
     if(k.left>0){ k.gap-=dt;
       if(k.gap<=0){ const t0=f.nearestEnemy(); const a=(t0? Math.atan2(t0.y-f.y,t0.x-f.x) : 0)+(Math.random()-0.5)*1.6;
         k.dr.push({x:f.x,y:f.y,vx:Math.cos(a)*s.speed,vy:Math.sin(a)*s.speed,life:2.6,trail:[]}); k.left--; k.gap=s.gap; } }
+    k.t-=dt;
+    if(k.t<=0 && k.left===0 && f.enemies().length>0 && okCast(f)){
+      if(f.player) f.castQueued=false;
+      k.left=9; k.gap=0; k.t=s.cd;
+    }
+  },
+  // 已经放出去的龙放在 tickAlways：他被封印或石化时龙照样追人，不会停在半空。他一倒下龙就散
+  tickAlways(f, dt, s){
+    const k=f.sk; if(!k.dr.length) return;
+    if(!f.alive()){ k.dr=[]; return; }
     for(const d of k.dr){
       const tg=nearestEnemyPoint(d.x,d.y,f.team);
       if(tg){ const [vx,vy]=steer(d.vx,d.vy,tg.x-d.x,tg.y-d.y,s.speed,6,dt); d.vx=vx; d.vy=vy; }
@@ -29,11 +39,6 @@ registerSkill('nineDragons', {
       }
     }
     k.dr=k.dr.filter(d=>!d.dead);
-    k.t-=dt;
-    if(k.t<=0 && k.left===0 && f.enemies().length>0 && okCast(f)){
-      if(f.player) f.castQueued=false;
-      k.left=9; k.gap=0; k.t=s.cd;
-    }
   },
   draw(f, ctx, s){
     for(const d of f.sk.dr){

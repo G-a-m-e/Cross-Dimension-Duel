@@ -5,17 +5,20 @@ registerSkill('skyChain', {
   state:()=>({link:null, atk:0}),
   cd:(f,s)=>({t:f.sk.t, total:s.cd}),
   badges:(s,L,T)=>[L('锁链'+s.dur+'秒','Chain '+s.dur+'s'), `${L('伤害','Dmg')} ${T(s.dmg)}`],
-  tick(f, dt, s){
-    const k=f.sk, c=k.link;
-    if(k.beam){ k.beam.t-=dt; if(k.beam.t<=0) k.beam=null; }
-    if(c){
-      c.t-=dt; const e=c.who;
-      if(e.alive()){                                   // 被拴住：离他超过链长就被拽回来
-        const dx=e.x-f.x, dy=e.y-f.y, d=Math.hypot(dx,dy);
-        if(d>s.len){ e.x=f.x+dx/d*s.len; e.y=f.y+dy/d*s.len; }
-      }
-      if(c.t<=0 || !e.alive()) k.link=null;
+  // 已经拴上的锁链放在 tickAlways：他被封印或石化时链子照样拴着。他一倒下链子就断
+  tickAlways(f, dt, s){
+    const k=f.sk, c=k.link; if(!c) return;
+    if(!f.alive()){ k.link=null; return; }
+    c.t-=dt; const e=c.who;
+    if(e.alive()){                                   // 被拴住：离他超过链长就被拽回来
+      const dx=e.x-f.x, dy=e.y-f.y, d=Math.hypot(dx,dy);
+      if(d>s.len){ e.x=f.x+dx/d*s.len; e.y=f.y+dy/d*s.len; }
     }
+    if(c.t<=0 || !e.alive()) k.link=null;
+  },
+  tick(f, dt, s){
+    const k=f.sk;
+    if(k.beam){ k.beam.t-=dt; if(k.beam.t<=0) k.beam=null; }
     k.atk-=dt;
     if(k.atk<=0){
       const tg=f.nearestEnemy();
