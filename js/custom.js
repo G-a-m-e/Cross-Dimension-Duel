@@ -16,7 +16,7 @@ const CUSTOM=(function(){
   let _opts=null;
   function strOpts(key){ if(!_opts){ _opts={}; for(const c of builtin()) for(const k in c.skill){ const v=c.skill[k]; if(k!=='type' && typeof v==='string') (_opts[k]=_opts[k]||new Set()).add(v); }
       for(const k in _opts){ const s=_opts[k]; for(const fam of [['低','中','高'],['小','中','大'],['慢','中','快']]) if([...s].every(v=>fam.includes(v)) && [...s].some(v=>v!=='中')){ fam.forEach(v=>s.add(v)); break; } } }
-    return _opts[key] ? [..._opts[key]] : []; }
+    const ORD='低小慢中高大快'; return _opts[key] ? [..._opts[key]].sort((x,y)=>ORD.indexOf(x)-ORD.indexOf(y)) : []; }      // 从小到大排
   function hash(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
 
   /* 把任何来路的数据（表单、文件、联机对方发来的）整理成一份干净的定义；不合格返回 null */
@@ -152,12 +152,15 @@ const CUSTOM=(function(){
         el('button',{text:L('删除','Delete'),onclick:()=>{ if(confirm(L('删除「'+d.name+'」？','Delete "'+d.name+'"?'))){ remove(d.id); msg=''; list(); } }}) ])); }
   }
 
+  // 以某个内置角色为模板起一份草稿（名字和出处沿用正在编辑的那份）
+  function draft(id, prev){ const t=builtin().find(c=>c.id===id); const p={}; for(const k in t.skill){ const v=t.skill[k]; if(k!=='type' && (typeof v==='number'||typeof v==='string')) p[k]=v; }
+    return { base:t.id, name:prev?prev.name:'', src:prev?prev.src:'', desc:t.desc, color:t.color||'#8d99ae', emblem:t.emblem, size:t.size, speed:t.speed, contact:t.contact||'中', hp:baseHp(t), params:p, revive:false, unstoppable:false, dodge:0, balance:1 }; }
+  const firstBase=()=>builtin().slice().sort((a,b)=>heroSortKey(a).localeCompare(heroSortKey(b)))[0].id;
+  const toText=d=>JSON.stringify({game:'cross-dimension-duel', kind:'hero', v:1, hero:d});      // 一行文字版：没法传文件的地方（小游戏）用它复制粘贴
   function edit(orig){
-    const first=builtin().slice().sort((a,b)=>heroSortKey(a).localeCompare(heroSortKey(b)))[0];
     let w = orig ? JSON.parse(JSON.stringify(orig)) : null;      // 正在编辑的草稿
-    const fromBase=id=>{ const t=builtin().find(c=>c.id===id); const p={}; for(const k in t.skill){ const v=t.skill[k]; if(k!=='type' && (typeof v==='number'||typeof v==='string')) p[k]=v; }
-      return { base:t.id, name:w?w.name:'', src:w?w.src:'', desc:t.desc, color:t.color||'#8d99ae', emblem:t.emblem, size:t.size, speed:t.speed, contact:t.contact||'中', hp:baseHp(t), params:p, revive:false, unstoppable:false, dodge:0, balance:1 }; };
-    if(!w) w=fromBase(first.id);
+    const fromBase=id=>draft(id, w);
+    if(!w) w=fromBase(firstBase());
     let busy=false, note='';
     const draw=()=>{
       const b=box(), t=builtin().find(c=>c.id===w.base); b.innerHTML='';
@@ -207,5 +210,6 @@ const CUSTOM=(function(){
   // 接到页面上：按钮、开局时加载存档
   const btn=document.getElementById('maker'); if(btn) btn.onclick=open;
   { const _boot=boot; boot=function(){ _boot(); load(); }; }
-  return { load, clean, upsert, remove, download, importText, defsFor, adopt, tourOn, autoBalance, open, close, list:()=>defs.slice() };
+  return { load, clean, upsert, remove, download, importText, defsFor, adopt, tourOn, autoBalance, open, close, list:()=>defs.slice(),
+           draft, firstBase, toText, bounds, strOpts, label:lab, TIER, HP, DODGE, builtin };
 })();
