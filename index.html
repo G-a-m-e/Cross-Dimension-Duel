@@ -150,6 +150,7 @@
 
   <!-- ============ 选人界面 ============ -->
   <div id="select">
+    <div id="filters" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px"></div>
     <div class="picker">
       <div class="side L">
         <h2><span data-zh="左方队伍" data-en="Left Team">左方队伍</span> <span class="muted" id="lpick"></span></h2>
@@ -172,7 +173,7 @@
       <div class="field">
         <span class="lab" data-zh="角色包" data-en="Sets"></span>
         <div class="body"><div id="packs"></div>
-          <label class="opt"><input type="checkbox" id="toureven"><span><span class="t" data-zh="锦标赛平均抽取" data-en="Even tournament draw"></span><span class="s" data-zh="勾上：每一弹里的角色被锦标赛选中的概率相同。不勾：越早的弹越容易入选，每一弹的角色是下一弹的两倍" data-en="On: heroes from every set are equally likely to be drawn. Off: earlier sets are favoured, each set twice as likely per hero as the next"></span></span></label>
+          <label class="opt"><input type="checkbox" id="toureven"><span><span class="t" data-zh="锦标赛平均抽取" data-en="Even tournament draw"></span><span class="s" data-zh="每一弹里的角色被选中的概率相同" data-en="Heroes from every set are equally likely to be drawn"></span></span></label>
         </div>
       </div>
       <div class="field">
@@ -255,6 +256,7 @@
 <script src="js/balance.js"></script>
 <script src="js/matchup.js"></script>
 <script src="js/aipick.js"></script>
+<script src="js/tags.js"></script>
 <script src="js/bgm.js"></script>
 <script src="js/engine.js"></script>
 

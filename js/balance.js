@@ -3,14 +3,17 @@
 // 来源：强度测试（每对 20 局）跑出胜率，低于 47% 的加血、高于 63% 的减血，重复 6 轮得到。
 // 加了新角色或者改了机制之后，这张表需要重新跑一遍。
 const BALANCE_HP={
-  yangjian:0.811, lindong:0.902, zhangyan:1.062, luofeng:0.879, tengqingshan:0.928, xiaoyan:0.964,
-  qinmu:0.955, drcell:1.009, weihe:1.111, baixiaochun:1.15, handong:1.152, xuqing:1.152,
-  shiyu:1.194, songshuhang:1.131, panyue:1.217, xuqian:1.132, mengqi:1.132, jining:1.172,
-  qinyu:1.122, qinwentian:1.224, lichangshou:1.215, fangping:1.151, yefan:1.192, tangsan:1.182,
-  chennan:1.182, linming:1.235, liyue:1.16, liqiye:1.571, menghao:1.232, shihao:1.322,
-  wanglin:1.264, suming:1.263, renxiaosu:1.275, fanghan:1.25, lvshu:1.184, zhangxiaofan:1.215,
-  luli:1.269, zhaoqianye:1.324, fangli:1.298, jiangnan:1.31, chufeng:1.092, xueying:1.102,
-  zhongyue:1.132, liyao:1.183, guchensha:1.152, lihuowang:1.064, lusheng:1.036, jishi:1.083,
-  gaowen:1.045, duwei:1.055, ningque:1.036, yien:1.036, huaishi:1.055, linfeng:1.009,
-  chenchangsheng:1.036, hanli:1.054, fangyuan:1.027, mofan:1.009, leilin:1.018
+  yuanzu:0.731, wushi:0.716, william:0.829, yangjian:0.856, hanxiao:0.835, mrwind:0.883,
+  luangu:0.916, duncan:0.901, lindong:0.911, zhangyan:1.011, xiaoyan:0.98, mengchuan:0.937,
+  myers:0.955, tengqingshan:0.982, chenchangsheng:0.982, klein:1.054, tianyan:0.982, drcell:1.045,
+  fanxian:1.027, chufeng:1.141, xueying:1.16, xuqian:1.224, handong:1.224, jishi:1.213,
+  xuqing:1.201, zhongyue:1.151, yichen:1.225, shiyu:1.36, qinyu:1.213, lusheng:1.161,
+  weihe:1.181, panyue:1.291, liyao:1.313, songshuhang:1.183, guchensha:1.256, baixiaochun:1.202,
+  qinwentian:1.29, lichangshou:1.323, yefan:1.244, mengqi:1.222, liyue:1.179, fangli:1.296,
+  menghao:1.318, chennan:1.241, suming:1.318, liqiye:1.6, fangping:1.26, linming:1.327,
+  wanglin:1.317, zhangxiaofan:1.225, shihao:1.431, henren:1.358, huoyuhao:1.465, renxiaosu:1.355,
+  fanghan:1.333, luli:1.368, lvshu:1.26, zhaoqianye:1.458, jiangnan:1.361, hanli:1.113,
+  jining:1.122, huaishi:1.131, tangsan:1.104, lihuowang:1.151, muchen:1.17, gaowen:1.083,
+  yien:1.093, zhouyuan:1.054, mofan:1.055, duwei:1.055, leilin:1.018, zhangruochen:1.054,
+  qinmu:1.036, linlei:1.055, ningque:1.073, chenpingan:1.092, fangyuan:1.009
 };

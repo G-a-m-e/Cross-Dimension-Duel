@@ -3,9 +3,10 @@
 // 比默认走位高出 5 个点以上、复测仍然更高的才换。韩立不参与（半血逃跑回血是他的机制）。
 // 加了新角色或者改了机制之后，这张表需要重新跑一遍。
 const AI_PICK={
-  jining:'cautious', xiaoyan:'stall', tangsan:'cautious', klein:'stall', linlei:'stall', qinmu:'stall',
-  liqiye:'stall', shiyu:'stall', suming:'cautious', drcell:'stall', menghao:'cautious', ningque:'stall',
-  lindong:'stall', lihuowang:'kite', chenpingan:'stall', gaowen:'cautious', chenchangsheng:'orbit', zhangruochen:'stall',
-  mofan:'stall', tengqingshan:'kite', zhouyuan:'stall', duwei:'stall', lichangshou:'stall', linfeng:'stall',
-  lusheng:'kite', yangjian:'kite'
+  jining:'stall', xiaoyan:'stall', tangsan:'bait', klein:'stall', linlei:'stall', fangli:'stall',
+  qinmu:'stall', liqiye:'stall', shiyu:'stall', suming:'stall', fangyuan:'stall', drcell:'stall',
+  menghao:'cautious', ningque:'stall', lindong:'stall', lihuowang:'kite', chenpingan:'stall', gaowen:'cautious',
+  chenchangsheng:'center', zhangruochen:'stall', mofan:'stall', tengqingshan:'guard', zhangxiaofan:'guard', zhouyuan:'stall',
+  duwei:'stall', linfeng:'stall', lusheng:'bait', yangjian:'kite', william:'center', yuanzu:'stall',
+  wushi:'stall', huoyuhao:'stall', mengchuan:'stall'
 };

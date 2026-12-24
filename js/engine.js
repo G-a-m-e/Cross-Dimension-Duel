@@ -101,6 +101,7 @@ function cSrc(c){  return LANG==='en'&&c.i18n? c.i18n.src  : c.src;  }
 function cDesc(c){ return LANG==='en'&&c.i18n? c.i18n.desc : c.desc; }
 function applyLang(){
   if(window.BGM) BGM.label();
+  renderFilters();
   document.querySelectorAll('[data-zh]').forEach(el=>{
     const s = LANG==='en'? el.getAttribute('data-en') : el.getAttribute('data-zh');
     if(el.tagName==='INPUT') el.placeholder=s;
@@ -123,7 +124,7 @@ function badgeRow(c){
   const parts = [`${L('体型','Size')} ${T(c.size)}`, `${L('血','HP')} ${c.hp? T(c.hp) : c.hpRaw}`, `${L('速','Spd')} ${T(c.speed)}`, `${L('撞','Ram')} ${T(c.contact)}`];
   const s=c.skill, def=SKILLS[s.type];
   if(def&&def.badges) parts.push(...def.badges(s,L,tierL));
-  if(c.revive)                  parts.push(L('复活一次','Revive once'));
+  if(c.revive)                  parts.push((c.revive.times||1)>1 ? L('复活'+c.revive.times+'次','Revives x'+c.revive.times) : L('复活一次','Revive once'));
   if(c.growth)                  parts.push(L('越战越强','Scales up'));
   return parts.map(t=>`<span class="b">${t}</span>`).join('');
 }
@@ -147,11 +148,32 @@ function heroAvatar(c, px){
   if(c.emblem) drawEmblem(g, c.emblem, R, R, R*0.62, 'rgba(15,18,26,.82)');
   return cv;
 }
+// 选人界面顶上的筛选：按弹、按定位各选一个（再点一次取消），两边的列表一起筛
+const listFilter={pack:0, tag:''};
+const TAG_NAMES={melee:['近战','Melee'], ranged:['远程','Ranged'], summon:['召唤','Summoner'], growth:['成长','Scaling'], control:['控制','Control'], tank:['肉盾','Tank']};
+function heroTags(c){
+  const ai=c.ai || (SKILLS[c.skill.type]||{}).ai || 'chase';
+  const t=[ai==='kite' ? 'ranged' : 'melee'];
+  for(const k in HERO_TAGS) if(HERO_TAGS[k].includes(c.id)) t.push(k);
+  return t;
+}
+function renderFilters(){
+  const box=$('#filters'); if(!box) return;
+  const CN=['零','一','二','三','四','五','六','七','八','九','十'];
+  box.innerHTML='';
+  const add=(text,on,fn)=>{ const b=document.createElement('button'); b.textContent=text; if(on) b.className='primary';
+    b.style.cssText='padding:4px 10px;font-size:12px'; b.onclick=()=>{ fn(); renderFilters(); renderList('L'); renderList('R'); }; box.appendChild(b); };
+  const lab=document.createElement('span'); lab.textContent=L('筛选','Filter'); lab.style.cssText='color:var(--dim);font-size:12px;margin-right:2px'; box.appendChild(lab);
+  const packs=packList().filter(n=>!packsOff.includes(n));
+  if(packs.length>1) for(const n of packs) add(L('第'+(CN[n]||n)+'弹','Set '+n), listFilter.pack===n, ()=>{ listFilter.pack = listFilter.pack===n ? 0 : n; });
+  for(const k in TAG_NAMES) add(L(TAG_NAMES[k][0],TAG_NAMES[k][1]), listFilter.tag===k, ()=>{ listFilter.tag = listFilter.tag===k ? '' : k; });
+}
 function renderList(side){
   const q = $(side==='L'?'#lsearch':'#rsearch').value.trim().toLowerCase();
   const box = $(side==='L'?'#llist':'#rlist');
   box.innerHTML = '';
-  activeRoster().filter(c=> !q || c.name.toLowerCase().includes(q) || c.src.toLowerCase().includes(q)
+  activeRoster().filter(c=> (!listFilter.pack || heroPack(c)===listFilter.pack) && (!listFilter.tag || heroTags(c).includes(listFilter.tag)))
+    .filter(c=> !q || c.name.toLowerCase().includes(q) || c.src.toLowerCase().includes(q)
                  || heroSortKey(c).includes(q))
     .slice().sort((a,b)=> heroSortKey(a).localeCompare(heroSortKey(b)))
     .forEach(c=>{
@@ -749,6 +771,8 @@ function update(dt){
     // 压制回血（光阴之外的毒）：这一帧涨回来的血只算一部分
     if(f.antiHealT>0){ f.antiHealT-=dt; if(f._hp0!==undefined && f.hp>f._hp0) f.hp=f._hp0+(f.hp-f._hp0)*(1-(f.antiHeal||0)); }
     f._hp0=f.hp;
+    if(f.confT>0) f.confT-=dt;                    // 精神混乱：乱走
+    if(f.c.unstoppable){ f.stunT=0; f.slowT=0; f.silT=0; f.kb=null; f.confT=0; }   // 不吃任何控制（杀人魔）
     f.weak=0;                                     // 领域压制每帧重算
     f.auraBuff=0;                                 // 光环每帧重算（由江南的 tick 填）
     if(f.dotT>0){ f.dotT-=dt; hurt(f, f.dot*dt); }// 缠绕持续伤害
@@ -820,6 +844,9 @@ function update(dt){
         }
         // 敌对 → 双方结算接触伤害（各自带冷却，防止贴脸瞬间清血）
         if(a.team!==b.team){
+          // 风先生：撞进去多深就多疼。这一帧两个球重叠了多少像素，就额外造成多少伤害（速度越快一帧撞得越深）
+          if(a.c.windRam) hurt(b, (min-d)*a.c.windRam*a.dmgMult*(a.ud||1));
+          if(b.c.windRam) hurt(a, (min-d)*b.c.windRam*b.dmgMult*(b.ud||1));
           damage(b, a.contact, b.cd, 'ct_'+i, a.contactCD, a);
           damage(a, b.contact, a.cd, 'ct_'+j, b.contactCD, b);
         } else {
@@ -854,9 +881,10 @@ function update(dt){
   updateMeteors(dt);
   // --- 逆天改命：必须在结算之前，否则同帧就被判负了 ---
   for(const f of fighters){
-    if(f.hp<=0 && f.c.revive && !f.revived){
-      f.revived=true; f.hp=f.maxHp*f.c.revive.hpFrac;
+    if(f.hp<=0 && f.c.revive && (f.revives||0) < (f.c.revive.times||1)){   // times：能站起来几次（默认一次）
+      f.revives=(f.revives||0)+1; f.revived=true; f.hp=f.maxHp*f.c.revive.hpFrac;
       f.dodgeT=Math.max(f.dodgeT,0.8);            // 复活瞬间短暂闪避
+      const d=SKILLS[f.c.skill.type]; if(d && d.onRevive) d.onRevive(f, f.c.skill);
     }
   }
   // --- 胜负判定 ---
@@ -912,16 +940,36 @@ function steer(vx,vy,tx,ty,speed,rate,dt){
 }
 // 不同原型不同 AI：可在角色表用 ai 覆盖，否则按技能类型默认
 function aiHeading(f, e, dt){
+  if(f.confT>0){ if(f.confA===undefined || Math.random()<dt*2.5) f.confA=Math.random()*6.283; return [Math.cos(f.confA), Math.sin(f.confA)]; }
   const vx=e.x-f.x, vy=e.y-f.y, d=Math.hypot(vx,vy)||1;
   const ux=vx/d, uy=vy/d, tx=-uy*f.strafe, ty=ux*f.strafe;   // 指向敌人 / 切向绕圈
   let ai = f.aiOverride || AI_PICK[f.c.id] || f.c.ai || (SKILLS[f.c.skill.type]||{}).ai || 'chase';   // AI_PICK：js/aipick.js，每个角色实测胜率最高的走位
-  // ---- 几种更讲究的走位，最后都落到 chase / kite / flee 三个基本动作上 ----
+  // ---- 更讲究的走位，最后都落到 chase / kite / flee 三个基本动作上 ----
+  // 对面是蓄力秒杀的（罗峰）：躲也活不了，不如全力压上去抢时间。身边有队友或召唤物挡刀的不用拼命
+  if(e.c.skill.type==='chargeNuke' && ai!=='chase' && !fighters.some(u=>u!==f && u.team===f.team && u.alive())) ai='chase';
+  let kd=0, flank=0, pull=null;                     // kd：这次拉扯想保持的距离；flank：绕侧面的弧度；pull：想靠近的点
+  const myCD=skillCD(f), hisCD=skillCD(e);
+  const eReach = e.c.skill && e.c.skill.range ? tier('range', e.c.skill.range) : 60;
   if(ai==='stall'){                                 // 先避战：前几秒躲着走（手里的远程照打），到点再按本来的打法上
-    ai = (battleT-(f.rew||0)) < (f.c.stallT||9) ? 'flee' : (f.c.ai || (SKILLS[f.c.skill.type]||{}).ai || 'chase');   // 到点之后按他本来的打法打
+    // 只在对面是往上贴的打法时才躲；对面也在拉开的话，两边一起躲就没人打了，直接按本来的打法上
+    const his=e.aiOverride || AI_PICK[e.c.id] || e.c.ai || (SKILLS[e.c.skill.type]||{}).ai || 'chase';
+    const hisClose = his==='chase' || his==='flank' || his==='cautious' || his==='phase';
+    ai = (hisClose && (battleT-(f.rew||0)) < (f.c.stallT||9)) ? 'flee' : (f.c.ai || (SKILLS[f.c.skill.type]||{}).ai || 'chase');
   } else if(ai==='hitrun'){                         // 打了就跑：技能快好了才靠上去，冷却期间拉开
-    const cd=skillCD(f); ai = (!cd || cd.t < 0.4) ? 'chase' : 'kite';
-  } else if(ai==='cautious'){                       // 残血保命：血少而且比对面更残时先拉开，等对面过来再换血
+    ai = (!myCD || myCD.t < 0.4) ? 'chase' : 'kite';
+  } else if(ai==='cautious'){                       // 残血保命：血少而且比对面更残时先拉开
     ai = (f.hp < f.maxHp*0.35 && f.hp/f.maxHp < e.hp/e.maxHp) ? 'kite' : 'chase';
+  } else if(ai==='flank'){                          // 绕后：不走直线，兜一个大弧从侧面切进去
+    ai='chase'; flank=0.9;
+  } else if(ai==='dive'){                           // 收割：先拉扯消耗，等对面掉到四成血以下再扑上去
+    ai = e.hp < e.maxHp*0.4 ? 'chase' : 'kite';
+  } else if(ai==='bait'){                           // 骗技能：卡在对面刚好够不着的地方，等它技能进冷却再上
+    if(hisCD && hisCD.total>0 && hisCD.t > hisCD.total*0.45) ai='chase'; else { ai='kite'; kd=eReach+e.r+f.r+30; }
+  } else if(ai==='center'){                         // 占中：拉扯的同时往场地中间靠，不让自己被逼到墙角
+    ai='kite'; pull=[W/2, H/2];
+  } else if(ai==='guard'){                          // 抱团：贴着自己的召唤物或队友打，没有就正常拉扯
+    const al=fighters.filter(u=>u!==f && u.team===f.team && u.alive());
+    ai='kite'; if(al.length){ let cx=0,cy=0; for(const u of al){ cx+=u.x; cy+=u.y; } pull=[cx/al.length, cy/al.length]; }
   }
   const orbit = ai==='orbit';                       // 绕圈：卡在自己射程边上一直横着走，很少直进直退
   if(orbit) ai='kite';
@@ -941,20 +989,21 @@ function aiHeading(f, e, dt){
   if(ai==='kite'){                                             // 保持距离拉扯（紧迫时距离收缩）
     // 期望距离不能超过自己的有效射程，否则会站在自己打不到的地方（被长手风筝时尤其致命）
     const reach=f.c.skill && f.c.skill.range ? tier('range', f.c.skill.range) : 0;
-    let D=(f.c.kiteDist||175)*(f.mv? f.mv.kite : 1);
-    if(reach) D=Math.min(D, reach*0.8);
+    let D=kd || (f.c.kiteDist||175)*(f.mv? f.mv.kite : 1);
+    if(reach && !kd) D=Math.min(D, reach*0.8);
     D*=(1-urg);
     const s=Math.max(-1,Math.min(1,(d-D)/(D||1)));
     // 切向只在"距离刚好"时最强；离期望距离越远越要直线逼近/逃离，别绕圈
     const off=Math.min(1, Math.abs(d-D)/(D||1));
     const tw=(orbit? 1.6 : 0.7)*(f.mv? f.mv.strafe : 1)*(1-urg)*(orbit? 1 : (1-off));
+    if(pull){ const px=pull[0]-f.x, py=pull[1]-f.y, pd=Math.hypot(px,py)||1, w=Math.min(0.7, pd/160); return [ux*s + tx*tw + px/pd*w, uy*s + ty*tw + py/pd*w]; }
     return [ux*s + tx*tw, uy*s + ty*tw];
   }
   // chase：扑向敌人。远的时候带一点各自不同的弧线和左右晃动，贴近（约 90px 内）就收成直线，
   // 所以不会像固定切向那样绕圈"二人转"撞不到人
   if(!f.mv) return [ux, uy];
   const far=Math.max(0, Math.min(1, (d-90)/160));
-  const side=(f.mv.curve + f.mv.wAmp*Math.sin(battleT*f.mv.wFreq+f.mv.wPhase))*far;
+  const side=(f.mv.curve + flank + f.mv.wAmp*Math.sin(battleT*f.mv.wFreq+f.mv.wPhase))*far;
   return [ux + tx*side, uy + ty*side];
 }
 function nearestEnemyPoint(x,y,team){
@@ -971,6 +1020,20 @@ function rewindState(u){
   const d=SKILLS[u.c.skill.type]; if(!d || !d.rewind || !u.sk) return null;
   const o={}; for(const key of d.rewind){ const v=u.sk[key]; o[key] = v instanceof Map ? new Map(v) : (v && typeof v==='object') ? JSON.parse(JSON.stringify(v)) : v; }
   return o;
+}
+// 新角色通用的普攻：冷却好了就打最近的敌人。opts 可以改射程 / 伤害 / 冷却。命中返回目标，否则返回 null
+function basicAttack(f, dt, s, opts){
+  const k=f.sk, o=opts||{};
+  if(k.beam){ k.beam.t-=dt; if(k.beam.t<=0) k.beam=null; }
+  k.t-=dt; if(k.t>0) return null;
+  const tg=f.nearestEnemy();
+  if(tg && Math.hypot(tg.x-f.x,tg.y-f.y) < (o.range!==undefined? o.range : tier('range',s.range))+tg.r && okCast(f)){
+    if(f.player) f.castQueued=false;
+    const ok=hitSingle(tg, (o.dmg!==undefined? o.dmg : tier('dmg',s.dmg))*f.dmgMult, f);
+    k.beam={x:tg.x,y:tg.y,t:0.18}; k.t=o.cd||s.cd; return ok? tg : null;
+  }
+  if(!f.player) k.t=0.12;
+  return null;
 }
 function reflect(f,nx,ny){
   const dot=f.vx*nx+f.vy*ny;
@@ -2123,6 +2186,8 @@ function tourAdvance(winnerSide){
 
 /* ---------- 角色包勾选 UI ---------- */
 function renderPacks(){
+  if(listFilter.pack && packsOff.includes(listFilter.pack)) listFilter.pack=0;
+  renderFilters();
   const box=$('#packs'); if(!box) return;
   const CN=['零','一','二','三','四','五','六','七','八','九','十'];
   box.innerHTML='';

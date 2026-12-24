@@ -35,5 +35,8 @@ window.GAME = {
     'xueying', 'chennan', 'zhangxiaofan', 'xuqian', 'zhouyuan', 'linming', 'duwei', 'lvshu',
     'lichangshou', 'songshuhang', 'qinwentian', 'linfeng', 'zhongyue', 'mengqi',
     'lusheng', 'weihe', 'yien', 'huaishi', 'fangping', 'liyao', 'renxiaosu', 'leilin', 'yangjian', 'xuqing',
+    // ---- 第三弹（pack:3）----
+    'yichen', 'william', 'myers', 'yuanzu', 'yuan', 'luangu', 'wushi', 'henren', 'huoyuhao', 'tianyan',
+    'mrwind', 'mengchuan', 'duncan', 'fanxian', 'hanxiao', 'muchen',
   ],
 };
