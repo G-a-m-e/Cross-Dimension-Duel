@@ -30,5 +30,9 @@ window.GAME = {
     'jiangnan', 'fanghan', 'liyue', 'fangyuan',
     'drcell',        // 哈利加的：细胞博士
     'menghao', 'ningque', 'lindong', 'baixiaochun', 'lihuowang', 'chenpingan',
+    // ---- 第二弹（角色文件里写了 pack:2）----
+    'handong', 'gaowen', 'chenchangsheng', 'chufeng', 'zhangruochen', 'mofan', 'qinyu', 'tengqingshan',
+    'xueying', 'chennan', 'zhangxiaofan', 'xuqian', 'zhouyuan', 'linming', 'duwei', 'lvshu',
+    'lichangshou', 'songshuhang', 'qinwentian', 'linfeng', 'zhongyue', 'mengqi',
   ],
 };

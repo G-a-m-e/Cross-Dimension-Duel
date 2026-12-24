@@ -39,8 +39,8 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 
 ## ✨ Features / 功能
 
-- **32 heroes, 32 distinct mechanics**: contact ram, sword volley, AoE lotus, melee sweep, self-heal, bind/DoT-spread, charge one-shot, self-shield + falling-peak stun, revolver + divination dodge, life-drain, chain lightning, execute, self-nova + scaling growth, summons, blink-strike + revive, whole-field rewind, skill-sealing silence, a 13-arrow limited quiver, a black-hole pull, random pills, HP-cost strikes, a telegraphed full-arena slash, and **mitosis** (a community-contributed pluggable mechanic).
-- **Tournament mode (🏆)**: a 32-hero single-elimination bracket that runs itself: 5 rounds, 31 matches, no byes. Default seeding uses the counter-matchup matrix to make every pairing as close to 50/50 as possible. A drawn match is replayed once; if the replay is drawn too, whoever had more HP on the frame before both fell advances (random only if that is equal as well). When it ends, a **full bracket** is drawn on the result screen (losers struck through, byes marked, champion highlighted) and can be exported as a 2× PNG. Tick **Auto-record video** on the select screen and any match (a single 1v1, an NvN team fight or a whole tournament run) is captured straight from the canvas into a video file (short side 1080 px; MP4 where the browser can encode it, otherwise WebM) that downloads when the match or tournament ends. No screen recorder needed. **Turbo record** renders frame by frame as fast as the encoder allows (not in real time) and still produces a normal-speed 60 fps MP4; it is skipped automatically when a human is playing (control mode / local PvP). Every recorded match opens with a card that names both sides and gives each hero's skill in one line, and ends with a winner card (a champion card for tournaments), so the video explains itself.
+- **54 heroes, 54 distinct mechanics, in two sets**: contact ram, sword volley, AoE lotus, melee sweep, self-heal, bind/DoT-spread, charge one-shot, self-shield + falling-peak stun, revolver + divination dodge, life-drain, chain lightning, execute, self-nova + scaling growth, summons, blink-strike + revive, whole-field rewind, skill-sealing silence, a 13-arrow limited quiver, a black-hole pull, random pills, HP-cost strikes, a telegraphed full-arena slash, and **mitosis** (a community-contributed pluggable mechanic). Set 2 adds cages, turrets, ground arrays, mines, decoys, leashes, delayed damage, stat theft, luck, hit-count shields and more. Each set has its own checkbox on the select screen, and switched-off sets are left out of the hero list, tournaments and the test lab.
+- **Tournament mode (🏆)**: a 32-hero single-elimination bracket that runs itself: 5 rounds, 31 matches, no byes. With more than 32 heroes enabled, each tournament draws 32 of them at random. Default seeding uses the counter-matchup matrix to make every pairing as close to 50/50 as possible. A drawn match is replayed once; if the replay is drawn too, whoever had more HP on the frame before both fell advances (random only if that is equal as well). When it ends, a **full bracket** is drawn on the result screen (losers struck through, byes marked, champion highlighted) and can be exported as a 2× PNG. Tick **Auto-record video** on the select screen and any match (a single 1v1, an NvN team fight or a whole tournament run) is captured straight from the canvas into a video file (short side 1080 px; MP4 where the browser can encode it, otherwise WebM) that downloads when the match or tournament ends. No screen recorder needed. **Turbo record** renders frame by frame as fast as the encoder allows (not in real time) and still produces a normal-speed 60 fps MP4; it is skipped automatically when a human is playing (control mode / local PvP). Every recorded match opens with a card that names both sides and gives each hero's skill in one line, and ends with a winner card (a champion card for tournaments), so the video explains itself.
 - **Skill cooldown UI**: a ring around your controlled hero fills as the skill charges; green + "READY" when castable, with a seconds countdown.
 - **Team builder & NvN mix**: build each side from any mix of heroes (repeats and different heroes allowed), 1v1 up to large team fights.
 - **Control mode & local PvP**: drive a hero yourself (WASD + J), or **1v1 two-player local PvP** on one keyboard (P1 WASD+J / P2 arrows + /). Skills respect cooldown and are manual-only; basic attacks (e.g. Klein's revolver) stay automatic.
@@ -55,7 +55,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 
 - **Segmented HP bars** (one notch = 20 HP), shield bars, **1×–8× speed**, pause, and a 60s timeout rule so no match stalls forever.
 - **Win-rate tracking**: stores only match count + wins (compact). Copy / export / import as JSON.
-- **Light / dark theme**: sun/moon toggle (top-right), remembered like the language setting.
+- **Light / dark theme**: one icon (top-right) that shows the current state; dark by default, remembered once changed. The language follows the system language on first visit and is remembered once switched.
 - **Fits the window**: when the window is too short or narrow, the arena scales down proportionally so the whole field and the buttons stay on screen.
 - **8 maps** with distinct shapes: rectangles, a circle, a diamond, cross-shaped corridors, plus hazard zones and an electrified boundary.
 
@@ -110,6 +110,28 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 白小纯 Bai Xiaochun | 一念永恒 A Will Eternal | Alchemy: eats a random pill every 2s: heal / haste / power, or the furnace backfires (AoE around him, and he loses HP too) |
 | 李火旺 Li Huowang | 道诡异仙 Dao of the Bizarre Immortal | Pain for power: every strike costs 7% of his own current HP; the lower his HP, the harder the strike |
 | 陈平安 Chen Ping'an | 剑来 Sword of Coming | Sky-splitting sword: a telegraphed slash (the line turns red when it locks) that cuts from him to the far edge of the arena, ignoring obstacles |
+| 瓦伦·尼古拉斯（韩东） Valen Nicholas (Han Dong) | 我的细胞监狱 My Cell Prison | *Set 2.* Prison: cages the target in a ring it cannot leave while he lashes it from outside |
+| 高文·塞西尔 Gawain Cecil | 黎明之剑 Sword of Daybreak | *Set 2.* Homestead: builds up to 3 stationary arcane turrets that fire on their own |
+| 陈长生 Chen Changsheng | 择天记 Way of Choices | *Set 2.* Sword array: lays damaging sword fields on the ground, two at a time |
+| 楚风 Chu Feng | 圣墟 The Sacred Ruins | *Set 2.* 50 shackles: snaps 10 each time his HP drops a tier (5 times), getting stronger and cleansing debuffs |
+| 张若尘 Zhang Ruochen | 万古神帝 Ancient God Emperor | *Set 2.* Spacetime mark: strikes ignore range, and the marked enemy's cooldowns run at about half speed |
+| 莫凡 Mo Fan | 全职法师 Versatile Mage | *Set 2.* Element rotation: Fire (burn), Thunder (brief stun), Shadow (he dodges single-target hits) |
+| 秦羽 Qin Yu | 星辰变 Stellar Transformations | *Set 2.* Meteoric Tear: part of every hit he takes flows back as healing over a few seconds |
+| 滕青山 Teng Qingshan | 九鼎记 Nine Cauldrons | *Set 2.* Hidden force: hits do nothing on contact, then burst 1.2s later; layers stack |
+| 东伯雪鹰 Dongbo Xueying | 雪鹰领主 Lord Xue Ying | *Set 2.* Heart domain: enemies near him move slower and deal less damage |
+| 辰南 Chen Nan | 神墓 Shen Mu | *Set 2.* Sky-binding chain: leashes an enemy so it cannot get away from him |
+| 张小凡 Zhang Xiaofan | 诛仙 Zhu Xian | *Set 2.* Soul devour: every hit steals a slice of the target's damage for himself |
+| 许七安 Xu Qi'an | 大奉打更人 Guardians of the Dafeng | *Set 2.* Fortune: 40% crit, 20% of single-target hits on him miss; a big finishing blade that leaves him exhausted |
+| 周元 Zhou Yuan | 元尊 Yuan Zun | *Set 2.* Source runes: draws up to 4 rune mines between himself and the enemy |
+| 林铭 Lin Ming | 武极天下 Martial World | *Set 2.* Piercing thrust: knocks the enemy back; hitting a wall or obstacle adds damage and a stun |
+| 杜维 Du Wei | 恶魔法则 Law of the Devil | *Set 2.* Instant volley: banks up to 3 spell charges and unloads them all at once |
+| 吕树 Lü Shu | 大王饶命 Spare Me, Great Lord! | *Set 2.* Grudge points: earns points for hitting and being hit, and spends them on permanent stat fruit |
+| 李长寿 Li Changshou | 我师兄实在太稳健了 My Senior Brother Is Too Steady | *Set 2.* Paper Daoists: decoys soak up attacks and burst into poison clouds while he hides at long range |
+| 宋书航 Song Shuhang | 修真聊天群 Cultivation Chat Group | *Set 2.* Group assist: a random chat-group member helps (line slash / heal / a dog that bites) |
+| 秦问天 Qin Wentian | 太古神王 Ancient Godly Monarch | *Set 2.* Astral guard: three orbiting souls, each fully blocks one single-target hit, then recharge |
+| 林枫 Lin Feng | 绝世武神 Peerless Martial God | *Set 2.* Nine Dragons Devouring: nine homing dragons whose bites also eat the target's max HP |
+| 钟岳 Zhong Yue | 人道至尊 Ren Dao Zhi Zun | *Set 2.* Fuxi's third eye: a locked beam that burns harder the longer it stays on one target |
+| 孟奇 Meng Qi | 一世之尊 Yi Shi Zhi Zun | *Set 2.* Demon-Buddha: more damage dealt and taken above half HP; damage reduction and regeneration below |
 
 Adding a hero = one new file in `characters/` + **one line in `manifest.js`** (never touch `index.html`). See **Project structure** below.
 加角色 = `characters/` 里加一个文件 + **在 `manifest.js` 里加一行**（不用动 index.html），详见下方「项目结构」。
@@ -132,12 +154,12 @@ Per-unit fine-tuning fields: `speedMul`, `hpMul`, `contactCD`, `critChance` / `c
 
 ## 🗺️ Roadmap / 路线图
 
-**V2 (done):** 32 heroes / 32 mechanics · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · EN/中 i18n · strength test lab.
+**V2 (done):** 54 heroes / 54 mechanics in two sets · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · EN/中 i18n · strength test lab.
 
 **V3 (next):**
 1. **Online multiplayer PvP**: needs a server + net-sync; a separate project.
 2. NvN / mixed-team balance pass (current tuning targets 1v1).
-3. Polish: hero enable/disable UI (32 is a long list), skill SFX.
+3. Polish: skill SFX.
 
 📄 **[`tech_debrief.md`](tech_debrief.md)**: retrospective on four design calls I got wrong, and what caught each one (geometry bug disguised as an AI bug · balance that had fitted itself to that bug · a metric that measured the wrong thing · reasoning that got "fun" backwards).
 📄 **[`技术复盘.md`](技术复盘.md)**: 同一篇复盘的中文版。

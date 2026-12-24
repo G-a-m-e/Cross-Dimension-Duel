@@ -130,6 +130,71 @@ const EMBLEMS = {
   gourd(c,r){ c.beginPath(); c.arc(0,r*.38,r*.56,0,6.283); c.fill();
     c.beginPath(); c.arc(0,-r*.38,r*.36,0,6.283); c.fill();
     c.beginPath(); c.moveTo(0,-r*.7); c.lineTo(0,-r); c.stroke(); },
+  /* ---------- 第二弹 ---------- */
+  // 韩东：牢笼栅栏
+  bars(c,r){ c.beginPath(); c.rect(-r*.8,-r*.8,r*1.6,r*1.6); c.stroke();
+    for(const k of [-.4,0,.4]){ c.beginPath(); c.moveTo(k*r,-r*.8); c.lineTo(k*r,r*.8); c.stroke(); } },
+  // 高文：炮台
+  tower(c,r){ c.beginPath(); c.rect(-r*.5,-r*.1,r,r*.9); c.fill();
+    c.beginPath(); c.moveTo(-r*.75,-r*.1); c.lineTo(0,-r*.95); c.lineTo(r*.75,-r*.1); c.closePath(); c.fill(); },
+  // 陈长生：三把下落的剑
+  swords3(c,r){ for(const k of [-.55,0,.55]){ c.beginPath(); c.moveTo(k*r,-r*.9); c.lineTo(k*r,r*.75); c.stroke();
+      c.beginPath(); c.moveTo(k*r-r*.18,-r*.45); c.lineTo(k*r+r*.18,-r*.45); c.stroke(); } },
+  // 楚风：断开的锁链
+  chain(c,r){ c.beginPath(); c.ellipse(-r*.42,0,r*.42,r*.26,0,0,6.283); c.stroke();
+    c.beginPath(); c.ellipse(r*.42,0,r*.42,r*.26,0,0.9,5.4); c.stroke(); },
+  // 张若尘：沙漏
+  hourglass(c,r){ c.beginPath(); c.moveTo(-r*.6,-r*.85); c.lineTo(r*.6,-r*.85); c.lineTo(-r*.6,r*.85); c.lineTo(r*.6,r*.85); c.closePath(); c.stroke();
+    c.beginPath(); c.moveTo(-r*.3,r*.85); c.lineTo(0,r*.3); c.lineTo(r*.3,r*.85); c.closePath(); c.fill(); },
+  // 莫凡：三系三点
+  tri(c,r){ for(let i=0;i<3;i++){ const a=-1.571+i*2.094; c.beginPath(); c.arc(Math.cos(a)*r*.6,Math.sin(a)*r*.6,r*.3,0,6.283); c.fill(); } },
+  // 秦羽：流星泪
+  tear(c,r){ c.beginPath(); c.moveTo(0,-r); c.quadraticCurveTo(r*.8,r*.2,0,r*.85); c.quadraticCurveTo(-r*.8,r*.2,0,-r); c.stroke();
+    c.beginPath(); c.arc(0,r*.3,r*.22,0,6.283); c.fill(); },
+  // 滕青山：拳劲（三道同心弧）
+  fist(c,r){ for(const k of [.35,.65,.95]){ c.beginPath(); c.arc(-r*.5,0,r*k,-0.9,0.9); c.stroke(); } },
+  // 东伯雪鹰：雪花
+  snow(c,r){ for(let i=0;i<3;i++){ const a=i*1.047; c.beginPath();
+      c.moveTo(-Math.cos(a)*r,-Math.sin(a)*r); c.lineTo(Math.cos(a)*r,Math.sin(a)*r); c.stroke(); } },
+  // 辰南：墓碑
+  tomb(c,r){ c.beginPath(); c.moveTo(-r*.55,r*.85); c.lineTo(-r*.55,-r*.3); c.arc(0,-r*.3,r*.55,Math.PI,0); c.lineTo(r*.55,r*.85); c.closePath(); c.stroke();
+    c.beginPath(); c.moveTo(0,-r*.35); c.lineTo(0,r*.35); c.moveTo(-r*.25,-r*.1); c.lineTo(r*.25,-r*.1); c.stroke(); },
+  // 张小凡：烧火棍
+  stick(c,r){ c.beginPath(); c.moveTo(-r*.55,r*.85); c.lineTo(r*.4,-r*.6); c.stroke();
+    c.beginPath(); c.arc(r*.52,-r*.72,r*.24,0,6.283); c.fill(); },
+  // 许七安：铜钱
+  coin(c,r){ c.beginPath(); c.arc(0,0,r*.85,0,6.283); c.stroke(); c.beginPath(); c.rect(-r*.28,-r*.28,r*.56,r*.56); c.stroke(); },
+  // 周元：天元笔
+  brush(c,r){ c.beginPath(); c.moveTo(r*.65,-r*.85); c.lineTo(-r*.2,r*.25); c.stroke();
+    c.beginPath(); c.moveTo(-r*.2,r*.25); c.lineTo(-r*.7,r*.9); c.lineTo(-r*.02,r*.48); c.closePath(); c.fill(); },
+  // 林铭：长枪
+  spear(c,r){ c.beginPath(); c.moveTo(0,r*.95); c.lineTo(0,-r*.35); c.stroke();
+    c.beginPath(); c.moveTo(0,-r); c.lineTo(r*.3,-r*.3); c.lineTo(-r*.3,-r*.3); c.closePath(); c.fill(); },
+  // 杜维：郁金香
+  tulip(c,r){ c.beginPath(); c.moveTo(-r*.5,-r*.75); c.quadraticCurveTo(-r*.6,r*.2,0,r*.2); c.quadraticCurveTo(r*.6,r*.2,r*.5,-r*.75);
+    c.lineTo(r*.2,-r*.35); c.lineTo(0,-r*.8); c.lineTo(-r*.2,-r*.35); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(0,r*.2); c.lineTo(0,r*.95); c.stroke(); },
+  // 吕树：小树
+  tree(c,r){ c.beginPath(); c.arc(0,-r*.3,r*.6,0,6.283); c.fill(); c.beginPath(); c.moveTo(0,r*.2); c.lineTo(0,r*.95); c.stroke(); },
+  // 李长寿：纸人
+  paperman(c,r){ c.beginPath(); c.arc(0,-r*.62,r*.26,0,6.283); c.fill();
+    c.beginPath(); c.moveTo(0,-r*.35); c.lineTo(0,r*.35); c.moveTo(-r*.6,-r*.1); c.lineTo(r*.6,-r*.1);
+    c.moveTo(0,r*.35); c.lineTo(-r*.45,r*.95); c.moveTo(0,r*.35); c.lineTo(r*.45,r*.95); c.stroke(); },
+  // 宋书航：聊天气泡
+  chat(c,r){ c.beginPath(); c.moveTo(-r*.85,-r*.6); c.lineTo(r*.85,-r*.6); c.lineTo(r*.85,r*.3); c.lineTo(-r*.1,r*.3); c.lineTo(-r*.55,r*.85); c.lineTo(-r*.45,r*.3); c.lineTo(-r*.85,r*.3); c.closePath(); c.stroke();
+    for(const k of [-.4,0,.4]){ c.beginPath(); c.arc(k*r,-r*.15,r*.1,0,6.283); c.fill(); } },
+  // 秦问天：三颗星魂
+  stars3(c,r){ for(let k=0;k<3;k++){ const a0=-1.571+k*2.094, cx=Math.cos(a0)*r*.55, cy=Math.sin(a0)*r*.55; c.beginPath();
+      for(let i=0;i<8;i++){ const a=i*0.785, rr=i%2? r*.14:r*.36; i? c.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr) : c.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr); }
+      c.closePath(); c.fill(); } },
+  // 林枫：盘龙
+  serpent(c,r){ c.beginPath(); c.moveTo(-r*.7,-r*.75); c.bezierCurveTo(r*1.1,-r*.9, -r*1.1,r*.3, r*.6,r*.75); c.stroke();
+    c.beginPath(); c.arc(-r*.7,-r*.75,r*.2,0,6.283); c.fill(); },
+  // 钟岳：眉心竖眼
+  eye3(c,r){ c.beginPath(); c.moveTo(0,-r); c.quadraticCurveTo(r*.8,0,0,r); c.quadraticCurveTo(-r*.8,0,0,-r); c.stroke();
+    c.beginPath(); c.arc(0,0,r*.26,0,6.283); c.fill(); },
+  // 孟奇：一半魔一半佛
+  halves(c,r){ c.beginPath(); c.arc(0,0,r*.85,0,6.283); c.stroke(); c.beginPath(); c.arc(0,0,r*.85,-1.571,1.571); c.closePath(); c.fill(); },
   // 召唤物通用：小圆点
   dot(c,r){ c.beginPath(); c.arc(0,0,r*.5,0,6.283); c.fill(); },
 };

@@ -84,10 +84,12 @@ const THEME_KEY='ctdz_theme';
 let curTheme=(()=>{ try{ return localStorage.getItem(THEME_KEY)||'dark'; }catch(e){ return 'dark'; } })();
 function applyTheme(){
   document.documentElement.setAttribute('data-theme', curTheme);
-  const b=$('#theme'); if(b) b.textContent = curTheme==='light' ? '☀️' : '🌙';
+  const b=$('#theme'); if(b) b.textContent = curTheme==='light' ? '☀\uFE0E' : '☾';   // 单个图标 = 当前状态
 }
 const LANG_KEY='ctdz_lang';
-let LANG=(()=>{ try{return localStorage.getItem(LANG_KEY)||'zh';}catch(e){return 'zh';} })();
+// 语言：手动切过就用存下来的；没切过就跟系统语言走（系统是中文 → 中文，其它 → 英文）
+function sysLang(){ const l=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase(); return l.startsWith('zh')?'zh':'en'; }
+let LANG=(()=>{ try{return localStorage.getItem(LANG_KEY)||sysLang();}catch(e){return sysLang();} })();
 function L(zh,en){ return LANG==='en'? en : zh; }
 const TIER_EN={小:'S',中:'M',大:'L',低:'Lo',高:'Hi',快:'Fast',慢:'Slow'};
 function tierL(v){ return LANG==='en'? (TIER_EN[v]||v) : v; }
@@ -105,6 +107,7 @@ function applyLang(){
     else el.innerHTML=s;
   });
   $('#lang').textContent = LANG==='en'? '中' : 'EN';
+  document.querySelectorAll('.team').forEach(t=>{ t.dataset.empty=L('点下面的角色卡加入，可重复、可混搭','Click hero cards below to add; repeats and mixes allowed'); });
   renderTeam('L'); renderTeam('R'); renderList('L'); renderList('R'); refreshStart(); renderMaps(); renderPacks();
   if($('#battle').style.display==='flex')
     $('#speedhint').textContent = pvpMode
@@ -178,14 +181,14 @@ function renderTeam(side){
     if(c && c.color){ const dot=document.createElement('span');
       dot.style.cssText='display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle;background:'+c.color;
       chip.appendChild(dot); }
-    chip.appendChild(document.createTextNode(nm(id)+' ✕'));
+    chip.appendChild(document.createTextNode(nm(id)+' ×'));
     chip.title='点击移除';
     chip.onclick=()=>{ teams[side].splice(idx,1); renderTeam(side); renderList(side); refreshStart(); };
     box.appendChild(chip);
   });
 }
 function refreshStart(){
-  const label=s=> teams[s].length? L(teams[s].length+'人', teams[s].length+' unit'+(teams[s].length>1?'s':'')) : L('（点英雄加入，可混搭）','(click heroes to add, mix allowed)');
+  const label=s=> teams[s].length? L(teams[s].length+'人', teams[s].length+' unit'+(teams[s].length>1?'s':'')) : '';
   $('#lpick').textContent=label('L'); $('#rpick').textContent=label('R');
   $('#start').disabled = !(teams.L.length && teams.R.length);
 }
@@ -412,6 +415,11 @@ class Fighter{
     this.slowT=0; this.slowMul=1; this.dotT=0; this.dot=0; this.stunT=0; this.entTag=false; this.dodgeT=0;
     this.markT=0; this.markMul=1; this.counterT=0; this.auraBuff=0; this.erode=0;  // 标记/反震/光环/时光侵蚀
     this.silT=0;                         // 封印（沉默）：期间技能停摆，仍可移动和撞击
+    this.weak=0;                         // 被压制：本帧输出伤害降低的比例（领域类技能每帧填，每帧清零）
+    this.sap=0;                          // 被噬魂：输出伤害被永久偷走的比例
+    this.takeMul=1;                      // 受到伤害的倍率（入魔时 >1，转佛时 <1）
+    this.blocks=0;                       // 星魂护体：还能挡几次单体攻击
+    this.cdSlowT=0; this.cdSlowMul=1;    // 时空印记：技能冷却变慢
     this.aiOverride=null;                // 技能可在对局中临时改写 AI 原型（如宁缺射完箭后改为贴身）
     const st = c.skill;
     if(st.type==='shield'){ this.maxShield=st.shieldAmt; this.shield=st.shieldAmt; }
@@ -628,6 +636,7 @@ function loop(t){
 function rollDmg(base, atk){
   if(atk && atk.auraBuff) base *= (1 + atk.auraBuff);   // 江南·玄天光环：友军增伤
   if(atk && atk.erode) base *= Math.pow(0.93, atk.erode); // 春秋蝉·时光侵蚀：每层-7%输出
+  if(atk && (atk.weak || atk.sap)) base *= Math.max(0.2, (1-(atk.weak||0))*(1-(atk.sap||0)));   // 心之领域压制 / 噬魂偷走的伤害
   let v = base * (1 + (Math.random()*2-1)*DMG_VAR);
   const cc = atk ? atk.critChance : CRIT_CHANCE;
   const cm = atk ? atk.critMult   : CRIT_MULT;
@@ -642,6 +651,7 @@ function hurt(f, amt){
   if(f.markT>0) amt *= f.markMul;                          // 苏铭·魔印：受到伤害放大
   if(recMode && amt>=1) floaters.push({x:f.x, y:f.y-f.r-4, v:amt, t:0.85});  // 飘伤害数字
   if(f.erode) amt *= (1 + 0.06*f.erode);                   // 春秋蝉·时光侵蚀：每层+6%受伤
+  if(f.takeMul!==1) amt *= f.takeMul;                      // 魔佛：入魔挨打更疼，转佛减伤
   if(f.c.capHit) amt = Math.min(amt, f.maxHp*f.c.capHit);  // 李七夜·不死：单次伤害封顶
   if(f.shield>0){
     if(amt<=f.shield){ f.shield-=amt; return; }
@@ -659,17 +669,25 @@ function doReflect(f, amt, atk){
   const rf = (f.c.reflect||0) + (f.counterT>0 ? (f.c.counterRatio||1) : 0);
   if(rf>0 && atk && atk!==f && atk.alive && atk.alive()) hurt(atk, amt*rf);
 }
+// 单体攻击的额外落空判定：气运（概率落空）/ 星魂护体（挡掉一次，不论多大）。AoE 不走这里
+function luckOrBlock(f){
+  if(f.c.luckDodge && Math.random()<f.c.luckDodge){ f.luckFlash=0.35; return true; }
+  if(f.blocks>0){ f.blocks--; f.blockFlash=0.3; return true; }
+  return false;
+}
 function damage(f, amt, cdTable, cdKey, cd, atk){
   if(f.dodgeT>0) return false;              // 占卜闪避：单体攻击落空（AoE 不走这里）
   if(cdKey!==undefined){
     if((cdTable[cdKey]||0)>0) return false;
     cdTable[cdKey]=cd;
   }
+  if(luckOrBlock(f)) return false;
   const v=rollDmg(amt, atk); hurt(f, v); doReflect(f, v, atk); return true;
 }
 // 单体命中：可被闪避（近战/飞剑/子弹用）。AoE 直接调 hurt，不可闪避
 function hitSingle(f, base, atk){
   if(f.dodgeT>0) return false;
+  if(luckOrBlock(f)) return false;
   const v=rollDmg(base, atk); hurt(f, v); doReflect(f, v, atk); return true;
 }
 
@@ -694,6 +712,9 @@ function update(dt){
     if(f.markT>0) f.markT-=dt;                    // 魔印增伤
     if(f.counterT>0) f.counterT-=dt;              // 反震窗口
     if(f.silT>0) f.silT-=dt;                      // 封印
+    if(f.cdSlowT>0) f.cdSlowT-=dt;                // 时空印记
+    if(f.luckFlash>0) f.luckFlash-=dt; if(f.blockFlash>0) f.blockFlash-=dt;
+    f.weak=0;                                     // 领域压制每帧重算
     f.auraBuff=0;                                 // 光环每帧重算（由江南的 tick 填）
     if(f.dotT>0){ f.dotT-=dt; hurt(f, f.dot*dt); }// 缠绕持续伤害
     // 叶凡·越战越强：伤害随时间成长（同时提升撞击）
@@ -759,7 +780,7 @@ function update(dt){
   // 机制在碰撞循环里登记的新单位，此刻统一并入战场（避免边遍历边改 fighters）
   if(pendingSpawns.length){ for(const u of pendingSpawns) fighters.push(u); pendingSpawns=[]; }
   // --- 技能（石化 / 被封印时无法施放）---
-  for(const f of fighters){ if(f.alive() && f.stunT<=0 && f.silT<=0) tickSkill(f, dt); }
+  for(const f of fighters){ if(f.alive() && f.stunT<=0 && f.silT<=0) tickSkill(f, f.cdSlowT>0 ? dt*f.cdSlowMul : dt); }   // 带时空印记的单位，技能时间走得慢
   // 少数机制在持有者阵亡后仍需每帧运行（春秋蝉要持续记录全场快照，
   // 否则他一死快照就停更，回溯深度会变成"退回我死的那一刻"而不是规定的 n 秒）
   for(const f of fighters){
@@ -1160,6 +1181,12 @@ function draw(){
       ctx.setLineDash([2,4]); ctx.strokeStyle='rgba(255,215,120,.95)'; ctx.lineWidth=3; ctx.stroke(); ctx.setLineDash([]);
       ctx.beginPath(); ctx.moveTo(f.x-f.r*.7,f.y-f.r*.7); ctx.lineTo(f.x+f.r*.7,f.y+f.r*.7);
       ctx.strokeStyle='rgba(255,215,120,.85)'; ctx.lineWidth=3; ctx.stroke(); }
+    // 时空印记：青色钟面刻度
+    if(f.cdSlowT>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r+8,0,6.283);
+      ctx.setLineDash([1,7]); ctx.strokeStyle='rgba(120,235,235,.9)'; ctx.lineWidth=4; ctx.stroke(); ctx.setLineDash([]); }
+    // 气运落空 / 星魂挡下：一闪而过的环
+    if(f.luckFlash>0 || f.blockFlash>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r+5,0,6.283);
+      ctx.strokeStyle = f.luckFlash>0 ? 'rgba(255,215,90,.9)' : 'rgba(200,220,255,.95)'; ctx.lineWidth=3; ctx.stroke(); }
     // 占卜闪避：紫色虚影光环
     if(f.dodgeT>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r+4,0,6.283);
       ctx.setLineDash([3,5]); ctx.strokeStyle='rgba(190,130,255,.85)'; ctx.lineWidth=2.5; ctx.stroke(); ctx.setLineDash([]); }
@@ -1239,8 +1266,8 @@ function drawOutro(){
   const fit=(txt, px, weight)=>{ let f=px; do{ ctx.font=weight+' '+f+'px "PingFang SC",-apple-system,sans-serif'; f-=2; }
     while(ctx.measureText(txt).width>W-28 && f>=12); };
   if(o.champ){
-    ctx.fillStyle=col; fit('🏆 '+nm(o.champ), 34, 800);
-    ctx.fillText('🏆 '+nm(o.champ), W/2, cy-12);
+    ctx.fillStyle=col; fit(nm(o.champ), 34, 800);
+    ctx.fillText(nm(o.champ), W/2, cy-12);
     ctx.fillStyle=P.text; ctx.globalAlpha=a*0.9;
     ctx.font='700 20px "PingFang SC",-apple-system,sans-serif';
     ctx.fillText(L('夺冠','CHAMPION'), W/2, cy+19);
@@ -1337,7 +1364,7 @@ function showResultDom(winner){
   hideBracket();                                  // 普通对局：别把上一次的对阵树留在结算页
   $('#battle').style.display='none';
   $('#result').style.display='flex';
-  $('#winnerText').textContent = '🏆 '+winner+L(' 获胜',' wins');
+  $('#winnerText').textContent = winner+L(' 获胜',' wins');
   const idsShown=[...new Set([...teams.L,...teams.R])];
   $('#statLine').innerHTML = idsShown.map(id=>{
     const wr=winRate(id);
@@ -1524,7 +1551,7 @@ function tourFinish(champId){
   tour=null;
   recStop(300); turboStop(0.3);            // 冠军卡放完，再留一点尾帧收尾
   $('#battle').style.display='none'; $('#result').style.display='flex';
-  $('#winnerText').textContent='🏆 '+nm(champ)+L(' 夺冠',' is the champion');
+  $('#winnerText').textContent=nm(champ)+L(' 夺冠',' is the champion');
   $('#statLine').textContent=L('锦标赛结束','Tournament complete');
   showBracket();
 }
@@ -1924,7 +1951,11 @@ function drawBracket(canvas, scale){
 
   c.textBaseline='middle'; c.textAlign='left';
   c.font = '26px -apple-system,sans-serif';
-  c.fillText('🏆', bx+16, by+bh/2);
+  { // 冠军标记：一颗金色五角星（纯矢量，不用 emoji）
+    const sx=bx+30, sy=by+bh/2, R1=13, R2=5.4; c.beginPath();
+    for(let i=0;i<10;i++){ const ang=-Math.PI/2+i*Math.PI/5, rr=i%2?R2:R1;
+      i? c.lineTo(sx+Math.cos(ang)*rr, sy+Math.sin(ang)*rr) : c.moveTo(sx+Math.cos(ang)*rr, sy+Math.sin(ang)*rr); }
+    c.closePath(); c.fillStyle=GOLD; c.fill(); }
 
   const champCol = (ROSTER.find(h=>h.id===B.champ)||{}).color || GOLD;
   c.fillStyle = champCol;

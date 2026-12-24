@@ -9,19 +9,22 @@
   :root{
     --bg:#0d0f14; --panel:#161a23; --panel2:#1e2430; --line:#2a3242;
     --txt:#e8ecf3; --dim:#9aa6b8; --accent:#4ea1ff; --red:#ff5a6a; --gold:#ffcf5a;
+    /* 这几个以前写死成深色，亮色主题下就成了"黑卡片 / 深蓝底黑字"，现在都走变量 */
+    --on-accent:#04121f; --sunk:#0f1622; --selL:#1b2740; --selR:#2a1b20;
   }
   :root[data-theme="light"]{
     --bg:#f6f8fc; --panel:#ffffff; --panel2:#eef2f8; --line:#d3dae6;
     --txt:#141922; --dim:#5c6879; --accent:#1f6fd0; --red:#d6394b; --gold:#a9760a;
+    --on-accent:#ffffff; --sunk:#e9eef6; --selL:#e2edff; --selR:#ffe8eb;
   }
-  :root[data-theme="light"] .team{ background:#e7ecf4 }
-  :root[data-theme="light"] .b{ background:#e7ecf4 }
   :root[data-theme="light"] #arena{ background:#f2f5fa }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
     font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
   #app{max-width:960px;margin:0 auto;padding:14px;position:relative}
-  #gear{position:absolute;top:12px;right:14px;font-size:18px;padding:6px 10px;line-height:1;border-radius:10px}
+  #topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
+  #topbar .tools{display:flex;gap:6px}
+  #topbar button{font-size:13px;padding:6px 10px}
   #testpanel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:50;align-items:center;justify-content:center}
   #testpanel .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:540px;width:92%;max-height:86vh;overflow:auto}
   #testpanel h2{margin:0 0 6px;font-size:17px}
@@ -29,12 +32,13 @@
   #testresults th,#testresults td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
   #testresults th{color:var(--dim);font-weight:600}
   #testresults .bar{height:8px;background:var(--accent);border-radius:4px;min-width:2px}
-  h1{font-size:18px;margin:4px 0 12px;letter-spacing:1px}
+  h1{font-size:18px;margin:0;letter-spacing:1px}
   .muted{color:var(--dim)}
-  button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;
-    background:var(--panel2);color:var(--txt);padding:8px 14px;font-size:14px}
+  button{font-family:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;
+    background:var(--panel2);color:var(--txt);padding:7px 13px;font-size:13px}
+  button:hover:not(:disabled){border-color:var(--dim)}
   button:disabled{opacity:.4;cursor:not-allowed}
-  .primary{background:var(--accent);color:#04121f;font-weight:700}
+  .primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
   .row{display:flex;gap:12px}
   /* ---------- 选人界面 ---------- */
   #select{display:flex;flex-direction:column;gap:12px}
@@ -47,8 +51,8 @@
   .search{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--line);
     background:var(--panel2);color:var(--txt);font-size:13px;margin-bottom:8px}
   .team{display:flex;flex-wrap:wrap;gap:5px;min-height:26px;margin-bottom:8px;padding:4px;
-    background:#0f1622;border:1px dashed var(--line);border-radius:9px}
-  .team:empty::before{content:'队伍为空';color:var(--dim);font-size:11px;padding:2px 4px}
+    background:var(--sunk);border:1px dashed var(--line);border-radius:8px}
+  .team:empty::before{content:attr(data-empty);color:var(--dim);font-size:11px;padding:2px 4px}
   .chip{font-size:12px;padding:3px 8px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);cursor:pointer}
   .chip:hover{border-color:var(--red);color:var(--red)}
   .side.L .chip{border-left:3px solid var(--accent)}
@@ -57,16 +61,40 @@
   .card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;
     padding:9px 10px;cursor:pointer;transition:.12s}
   .card:hover{border-color:var(--dim)}
-  .card.sel{outline:2px solid var(--accent);background:#1b2740}
-  .side.R .card.sel{outline-color:var(--red);background:#2a1b20}
+  .card.sel{outline:2px solid var(--accent);background:var(--selL)}
+  .side.R .card.sel{outline-color:var(--red);background:var(--selR)}
   .card .nm{font-weight:700;font-size:15px}
   .card .src{font-size:11px;color:var(--dim);margin-left:6px}
   .badges{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
-  .b{font-size:10px;padding:2px 6px;border-radius:6px;background:#0f1622;color:var(--dim);border:1px solid var(--line)}
+  .b{font-size:10px;padding:2px 6px;border-radius:5px;background:var(--sunk);color:var(--dim);border:1px solid var(--line)}
   .desc{font-size:11px;color:var(--dim);line-height:1.4}
   .wr{font-size:10px;margin-top:5px;color:var(--gold)}
   .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
     background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+  /* 对局设置：左边一列小标题，右边是这一组的选项，一行一类 */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 12px}
+  .field{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+  .field:first-child{border-top:none}
+  .field>.lab{flex:0 0 52px;font-size:12px;color:var(--dim);padding-top:7px}
+  .field>.body{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;min-width:0}
+  .opt{display:flex;gap:8px;align-items:flex-start;padding:6px 10px;border:1px solid var(--line);border-radius:8px;
+    background:var(--panel2);cursor:pointer;line-height:1.25}
+  .opt input{margin:2px 0 0;accent-color:var(--accent)}
+  .opt:has(input:checked){border-color:var(--accent);background:var(--selL)}
+  .opt:has(input:disabled){opacity:.45;cursor:not-allowed}
+  .opt .t{display:block;font-size:13px;color:var(--txt)}
+  .opt .s{display:block;font-size:11px;color:var(--dim);margin-top:1px}
+  #packs{display:flex;gap:8px;flex-wrap:wrap}
+  #packs .toggle{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--txt);cursor:pointer}
+  #packs .toggle input{accent-color:var(--accent)}
+  #mapdesc{flex-basis:100%;font-size:11px;color:var(--dim)}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .actions .grp{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .actions select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px;font-size:13px;font-family:inherit}
+  #start{padding:8px 22px;font-size:14px}
+  details.panel{padding:8px 12px}
+  details.panel>summary{cursor:pointer;font-size:12px;color:var(--dim);list-style-position:inside}
+  details.panel[open]>summary{margin-bottom:8px}
   .stepper{display:flex;align-items:center;gap:6px}
   .stepper button{padding:4px 12px;font-size:16px}
   .toggle{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
@@ -84,14 +112,18 @@
 </head>
 <body>
 <div id="app">
-  <h1 data-zh="超时空对战 <span class='muted'>· V2</span>" data-en="Cross-Dim Duel <span class='muted'>· V2</span>">超时空对战 <span class="muted">· V2</span></h1>
-  <button id="gear" title="强度测试台">⚙️</button>
-  <button id="theme" title="亮色/暗色" style="position:absolute;top:12px;right:104px;font-size:15px;padding:6px 10px;border-radius:10px">🌙</button>
-  <button id="lang" title="中/EN" style="position:absolute;top:12px;right:58px;font-size:13px;padding:6px 10px;border-radius:10px">EN</button>
+  <div id="topbar">
+    <h1 data-zh="超时空对战 <span class='muted'>· V2</span>" data-en="Cross-Dim Duel <span class='muted'>· V2</span>">超时空对战 <span class="muted">· V2</span></h1>
+    <div class="tools">
+      <button id="gear" data-zh="强度测试" data-en="Power test"></button>
+      <button id="theme" title="亮色 / 暗色 · Light / dark">☾</button>
+      <button id="lang" title="中 / EN">EN</button>
+    </div>
+  </div>
 
   <!-- ============ 强度测试台 ============ -->
   <div id="testpanel"><div class="box">
-    <h2 data-zh="⚙️ 强度测试台" data-en="⚙️ Power Test Lab"></h2>
+    <h2 data-zh="强度测试台" data-en="Power Test Lab"></h2>
     <div class="muted" style="font-size:12px;line-height:1.5" data-zh="每个角色与其他所有角色对打 N 遍（轮流先后手），后台极速跑完并排出强度榜。遍数越多越稳（3 遍纯噪声）。<b style='color:var(--gold)'>独立计分，不影响你的正式胜率数据。</b>" data-en="Every hero fights every other N times (alternating sides), run instantly in the background into a power ranking. More runs = more stable (3 is pure noise). <b style='color:var(--gold)'>Scored separately, so it does not touch your real win-rate data.</b>"></div>
     <div class="row" style="margin:10px 0 4px;gap:6px;align-items:center;flex-wrap:wrap">
       <span class="muted" style="font-size:12px" data-zh="对战规模" data-en="Team size"></span>
@@ -131,46 +163,60 @@
         <div class="list" id="rlist"></div>
       </div>
     </div>
-    <div class="controls" style="gap:8px">
-      <span class="muted" style="font-size:12px" data-zh="地图：" data-en="Map:"></span>
-      <div id="maplist" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-      <span class="muted" id="mapdesc" style="font-size:11px;flex-basis:100%;text-align:center"></span>
+    <div class="panel">
+      <div class="field">
+        <span class="lab" data-zh="地图" data-en="Map"></span>
+        <div class="body"><div id="maplist" style="display:flex;gap:6px;flex-wrap:wrap"></div><span id="mapdesc"></span></div>
+      </div>
+      <div class="field">
+        <span class="lab" data-zh="角色包" data-en="Sets"></span>
+        <div class="body"><div id="packs"></div></div>
+      </div>
+      <div class="field">
+        <span class="lab" data-zh="玩法" data-en="Play"></span>
+        <div class="body">
+          <label class="opt"><input type="checkbox" id="ctrlmode"><span><span class="t" data-zh="操控左方首位" data-en="Control Left's first"></span><span class="s" data-zh="WASD 移动 · J 放技能" data-en="WASD move · J skill"></span></span></label>
+          <label class="opt"><input type="checkbox" id="pvpmode"><span><span class="t" data-zh="本地双人 PvP" data-en="Local 2-player PvP"></span><span class="s" data-zh="左 WASD+J · 右 方向键+/" data-en="L: WASD+J · R: arrows + /"></span></span></label>
+        </div>
+      </div>
+      <div class="field">
+        <span class="lab" data-zh="出片" data-en="Video"></span>
+        <div class="body">
+          <label class="opt"><input type="checkbox" id="recmode"><span><span class="t" data-zh="录制画面" data-en="Recording look"></span><span class="s" data-zh="大字名 · 飘伤害 · 开场卡 · 隐藏按钮" data-en="Big names · damage numbers · title card · no buttons"></span></span></label>
+          <label class="opt"><input type="checkbox" id="autorec"><span><span class="t" data-zh="自动录视频" data-en="Auto-record"></span><span class="s" data-zh="任何对局，打完自动存文件" data-en="Any match; saves a file when it ends"></span></span></label>
+          <label class="opt"><input type="checkbox" id="turborec"><span><span class="t" data-zh="极速录制" data-en="Turbo record"></span><span class="s" data-zh="快进渲染，成片仍是正常速度" data-en="Renders fast; video plays at normal speed"></span></span></label>
+        </div>
+      </div>
     </div>
-    <div class="controls" style="gap:10px">
-      <span class="muted" style="font-size:12px" data-zh="角色包：" data-en="Hero sets:"></span>
-      <div id="packs" style="display:flex;gap:12px;flex-wrap:wrap"></div>
+    <div class="actions">
+      <div class="grp">
+        <button id="clearL" data-zh="清空左" data-en="Clear L"></button>
+        <button id="clearR" data-zh="清空右" data-en="Clear R"></button>
+      </div>
+      <div class="grp">
+        <select id="tourmode">
+          <option value="close" data-zh="签表：势均力敌（推荐）" data-en="Bracket: closest matchups (recommended)"></option>
+          <option value="random" data-zh="签表：纯随机" data-en="Bracket: random draw"></option>
+          <option value="seed" data-zh="签表：强弱分区" data-en="Bracket: seeded"></option>
+        </select>
+        <button id="tourney" data-zh="锦标赛" data-en="Tournament"></button>
+        <button class="primary" id="start" data-zh="开始对战" data-en="Start" disabled></button>
+      </div>
     </div>
-    <div class="controls">
-      <span class="muted" style="font-size:12px" data-zh="点英雄卡加入本方队伍（可重复、可混不同英雄）；点队伍里的名字移除" data-en="Click hero cards to add to your team (repeats & mixes allowed); click a name in the team to remove"></span>
-      <label class="toggle"><input type="checkbox" id="ctrlmode"> <span data-zh="操控模式（你控左方首位·WASD移动·J放技能）" data-en="Control (you drive Left's first · WASD move · J skill)"></span></label>
-      <label class="toggle"><input type="checkbox" id="recmode"> <span data-zh="录制模式（隐藏UI·大字名·飘伤害·开场卡）" data-en="Record mode (hide UI · big names · damage numbers · title card)"></span></label>
-      <button id="tourney" data-zh="🏆 锦标赛" data-en="🏆 Tournament"></button>
-      <select id="tourmode" style="background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:7px;font-size:13px;font-family:inherit">
-        <option value="close" data-zh="势均力敌（场场有悬念·推荐）" data-en="Closest matchups (always tense · recommended)"></option>
-        <option value="random" data-zh="纯随机抽签" data-en="Random draw"></option>
-        <option value="seed" data-zh="强弱分区（前期易碾压）" data-en="Seeded (early blowouts)"></option>
-      </select>
-      <label class="toggle"><input type="checkbox" id="autorec"> <span data-zh="自动录视频（单场 / NvN / 锦标赛，打完自动存文件）" data-en="Auto-record video (single match / NvN / tournament; saves a file when done)"></span></label>
-      <label class="toggle"><input type="checkbox" id="turborec"> <span data-zh="极速录制（快进渲染，视频仍是正常速度）" data-en="Turbo record (renders fast, video plays at normal speed)"></span></label>
-      <label class="toggle"><input type="checkbox" id="pvpmode"> <span data-zh="本地PvP双人（左WASD+J / 右方向键+/）" data-en="Local PvP (L: WASD+J / R: arrows + / )"></span></label>
-      <button id="clearL" data-zh="清空左" data-en="Clear L"></button>
-      <button id="clearR" data-zh="清空右" data-en="Clear R"></button>
-      <button id="resetstats" data-zh="重置胜率数据" data-en="Reset stats"></button>
-      <button class="primary" id="start" data-zh="开始对战" data-en="Start" disabled></button>
-    </div>
-    <div class="controls" style="flex-direction:column;align-items:stretch;gap:8px">
-      <div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px">
-        <span class="muted" style="align-self:center;font-size:12px" data-zh="胜率数据：" data-en="Win-rate data:"></span>
+    <details class="panel">
+      <summary data-zh="胜率数据" data-en="Win-rate data"></summary>
+      <div class="row" style="flex-wrap:wrap;gap:8px">
         <button id="copystats" data-zh="复制JSON" data-en="Copy JSON"></button>
         <button id="exportstats" data-zh="导出为文件" data-en="Export file"></button>
         <button id="importbtn" data-zh="导入" data-en="Import"></button>
         <button id="toggleraw" data-zh="查看原始" data-en="Raw"></button>
+        <button id="resetstats" data-zh="重置胜率数据" data-en="Reset stats"></button>
         <input type="file" id="importfile" accept="application/json,.json" style="display:none">
       </div>
       <textarea id="rawstats" readonly spellcheck="false"
-        style="display:none;height:120px;width:100%;background:var(--panel2);color:var(--dim);
-        border:1px solid var(--line);border-radius:9px;padding:8px;font-family:ui-monospace,monospace;font-size:12px"></textarea>
-    </div>
+        style="display:none;height:120px;width:100%;margin-top:8px;background:var(--panel2);color:var(--dim);
+        border:1px solid var(--line);border-radius:8px;padding:8px;font-family:ui-monospace,monospace;font-size:12px"></textarea>
+    </details>
   </div>
 
   <!-- ============ 战斗界面 ============ -->
@@ -196,7 +242,7 @@
     <div class="row">
       <button class="primary" id="rematch" data-zh="再战" data-en="Rematch"></button>
       <button id="rechoose" data-zh="换人" data-en="Reselect"></button>
-      <button id="dlbracket" style="display:none" data-zh="⬇ 存对阵树" data-en="⬇ Save bracket"></button>
+      <button id="dlbracket" style="display:none" data-zh="存对阵树" data-en="Save bracket"></button>
     </div>
   </div>
 </div>
