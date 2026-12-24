@@ -34,14 +34,15 @@
     stick.addEventListener('pointerdown',e=>{ e.preventDefault(); pid=e.pointerId; try{ stick.setPointerCapture(pid); }catch(_){} move(e); });
     stick.addEventListener('pointermove',e=>{ if(e.pointerId===pid){ e.preventDefault(); move(e); } });
     stick.addEventListener('pointerup',end); stick.addEventListener('pointercancel',end);
-    cast.addEventListener('pointerdown',e=>{ e.preventDefault(); cast.classList.add('down'); if(players[n]) players[n].castQueued=true; });
+    cast.addEventListener('pointerdown',e=>{ e.preventDefault(); cast.classList.add('down'); if(ONLINE.lock) ONLINE.castLocal=true; else if(players[n]) players[n].castQueued=true; });
     const up=()=>cast.classList.remove('down'); cast.addEventListener('pointerup',up); cast.addEventListener('pointercancel',up); cast.addEventListener('pointerleave',up);
     pad.addEventListener('contextmenu',e=>e.preventDefault());
   });
   // 只在触屏设备、对局进行中、而且这一位确实由人操控时才显示
   const sync=()=>{ const on = TOUCH && $q('#battle').style.display==='flex' && (players[1]||players[2]);
     pads.style.display = on ? 'block' : 'none';
-    pads.querySelectorAll('.pad').forEach(pad=>{ const n=+pad.dataset.p, show=!!players[n]; pad.style.display = show ? 'flex' : 'none';
+    pads.querySelectorAll('.pad').forEach(pad=>{ const n=+pad.dataset.p, show = ONLINE.lock ? n===1 : !!players[n];     // 联机操控：每人只用自己屏幕下面那一套
+      pad.style.display = show ? 'flex' : 'none';
       if(!show){ touchVec[n].x=0; touchVec[n].y=0; } }); };
   setInterval(sync, 250);
 })();

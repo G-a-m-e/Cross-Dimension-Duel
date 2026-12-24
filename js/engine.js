@@ -684,10 +684,12 @@ function loop(t){
     return;
   }
   // 倍速 = 每帧多跑几个物理子步（不拉大单步，避免穿模）
-  if(!paused){
+  if(!paused || ONLINE.lock){                         // 联机操控时不能单方面暂停
     if(ONLINE.sim){                                   // 联机对战：固定步长 + 带种子的随机数，两边才能算出同一场。倍速只是多走几步，不影响结果
-      ONLINE.acc+=dt*speedMul; let n=0;
-      while(ONLINE.acc>=1/60 && running && n<20){ update(1/60); ONLINE.acc-=1/60; n++; }
+      ONLINE.acc+=dt*(ONLINE.lock?1:speedMul); let n=0;            // 联机操控时固定 1 倍速
+      while(ONLINE.acc>=1/60 && running && n<20){
+        if(ONLINE.lock && !ONLINE.ready()){ ONLINE.acc=Math.min(ONLINE.acc, 1/60); break; }   // 对方这一步的操作还没到：等一下，不往前算
+        update(1/60); ONLINE.acc-=1/60; n++; }
     } else for(let i=0;i<speedMul && running;i++) update(dt);
   }
   draw(); recFrame();
@@ -814,6 +816,7 @@ function update(dt){
       const K=P_KEYS[f.pnum]; let dx=0,dy=0;
       if(keyState[K.up])dy-=1; if(keyState[K.down])dy+=1; if(keyState[K.left])dx-=1; if(keyState[K.right])dx+=1;
       const tv=touchVec[f.pnum]; if(tv && (tv.x||tv.y)){ dx=tv.x; dy=tv.y; }   // 触屏摇杆：任意角度
+      if(ONLINE.lock){ dx=ONLINE.in[f.pnum].x; dy=ONLINE.in[f.pnum].y; }        // 联机操控：只认两边对过表的那份操作，本机按键不直接生效
       if(dx||dy){ const m=Math.hypot(dx,dy); f.vx=dx/m*sp; f.vy=dy/m*sp; }
       else { const m=Math.hypot(f.vx,f.vy)||1; f.vx=f.vx/m*sp; f.vy=f.vy/m*sp; }
     }
@@ -1437,7 +1440,7 @@ function draw(){
       ctx.beginPath(); ctx.arc(f.x,f.y,f.r+7,0,6.283);
       ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; ctx.stroke();
       ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
-      ctx.fillText(pvpMode? ('P'+f.pnum) : L('你','YOU'), f.x, f.y-f.r-14);
+      ctx.fillText(ONLINE.lock ? (f.pnum===ONLINE.myNum() ? L('你','YOU') : L('对手','FOE')) : pvpMode? ('P'+f.pnum) : L('你','YOU'), f.x, f.y-f.r-14);
       // 技能冷却环：转满=就绪(绿)，充能中(金)+剩余秒数
       const cd=skillCD(f);
       if(cd){
@@ -1619,10 +1622,10 @@ function showResultDom(winner){
   }).join('　·　');
 }
 $('#pause').onclick=()=>{ paused=!paused; $('#pause').textContent=paused?L('继续','Resume'):L('暂停','Pause'); recSync(); };
-function setSpeed(m){ speedMul=m; $('#speed').textContent=L('倍速 ×','Speed ×')+m; }
+function setSpeed(m){ if(ONLINE.lock) m=1; speedMul=m; $('#speed').textContent=L('倍速 ×','Speed ×')+m; }
 $('#speed').onclick=()=>setSpeed(speedMul===1?2:speedMul===2?4:speedMul===4?8:1);
 $('#back').onclick=()=>backToSelect();
-$('#rematch').onclick=()=>startMatch();
+$('#rematch').onclick=()=> ONLINE.me ? ONLINE.hostStart() : startMatch();   // 联机时由房主重开，两边一起
 $('#rechoose').onclick=()=>backToSelect();
 // 导出对阵树：离屏 2 倍重画，直接得到一张能发的高清图，不用手动截屏
 $('#dlbracket').onclick=()=>{
@@ -1634,6 +1637,7 @@ $('#dlbracket').onclick=()=>{
   a.click();
 };
 function backToSelect(){
+  ONLINE.quit();                           // 联机对局中途退出：告诉对方，并把随机数换回平常的
   recStop(0); turboStop(0);                // 中途退出：已录的部分照样存盘
   running=false; cancelAnimationFrame(animId); keyState={}; players={1:null,2:null};
   tour=null; introT=0; outroT=0; outroInfo=null; outroNext=null;
@@ -1647,6 +1651,7 @@ document.addEventListener('keydown',e=>{
   if($('#battle').style.display!=='flex') return;
   const k=e.key.toLowerCase();
   if(MOVE_KEYS.includes(k)){ keyState[k]=true; if(k.startsWith('arrow'))e.preventDefault(); return; }
+  if(ONLINE.lock && (k==='j' || k==='/')){ e.preventDefault(); ONLINE.castLocal=true; return; }   // 联机操控：先记下，跟着操作一起发给对方
   if(k==='j'){ if(players[1]) players[1].castQueued=true; return; }        // P1 放技能
   if(k==='/'){ e.preventDefault(); if(players[2]) players[2].castQueued=true; return; } // P2 放技能
   if(e.code==='Space'){ e.preventDefault(); $('#pause').click(); }
