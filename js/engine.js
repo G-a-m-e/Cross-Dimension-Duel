@@ -753,7 +753,7 @@ function update(dt){
     f.auraBuff=0;                                 // 光环每帧重算（由江南的 tick 填）
     if(f.dotT>0){ f.dotT-=dt; hurt(f, f.dot*dt); }// 缠绕持续伤害
     // 叶凡·越战越强：伤害随时间成长（同时提升撞击）
-    if(f.c.growth){ const g=1+Math.min(f.c.growth.max, battleT*f.c.growth.rate);
+    if(f.c.growth){ const g=1+Math.min(f.c.growth.max, (battleT-(f.rew||0))*f.c.growth.rate);
       f.dmgMult=g; f.contact=f.baseContact*g; }
     // 召唤物寿命
     if(f.summonLife!==undefined){ f.summonLife-=dt; if(f.summonLife<=0) f.hp=0; }
@@ -914,7 +914,17 @@ function steer(vx,vy,tx,ty,speed,rate,dt){
 function aiHeading(f, e, dt){
   const vx=e.x-f.x, vy=e.y-f.y, d=Math.hypot(vx,vy)||1;
   const ux=vx/d, uy=vy/d, tx=-uy*f.strafe, ty=ux*f.strafe;   // 指向敌人 / 切向绕圈
-  let ai = f.aiOverride || f.c.ai || (SKILLS[f.c.skill.type]||{}).ai || 'chase';
+  let ai = f.aiOverride || AI_PICK[f.c.id] || f.c.ai || (SKILLS[f.c.skill.type]||{}).ai || 'chase';   // AI_PICK：js/aipick.js，每个角色实测胜率最高的走位
+  // ---- 几种更讲究的走位，最后都落到 chase / kite / flee 三个基本动作上 ----
+  if(ai==='stall'){                                 // 先避战：前几秒躲着走（手里的远程照打），到点再按本来的打法上
+    ai = (battleT-(f.rew||0)) < (f.c.stallT||9) ? 'flee' : (f.c.ai || (SKILLS[f.c.skill.type]||{}).ai || 'chase');   // 到点之后按他本来的打法打
+  } else if(ai==='hitrun'){                         // 打了就跑：技能快好了才靠上去，冷却期间拉开
+    const cd=skillCD(f); ai = (!cd || cd.t < 0.4) ? 'chase' : 'kite';
+  } else if(ai==='cautious'){                       // 残血保命：血少而且比对面更残时先拉开，等对面过来再换血
+    ai = (f.hp < f.maxHp*0.35 && f.hp/f.maxHp < e.hp/e.maxHp) ? 'kite' : 'chase';
+  }
+  const orbit = ai==='orbit';                       // 绕圈：卡在自己射程边上一直横着走，很少直进直退
+  if(orbit) ai='kite';
   if(ai==='phase'){                                // 韩立：半血逃+回血，回满55%再战
     if(f.fleeing){ if(f.hp >= f.maxHp*0.55) f.fleeing=false; }
     else if(f.hp < f.maxHp*0.5) f.fleeing=true;
@@ -937,7 +947,7 @@ function aiHeading(f, e, dt){
     const s=Math.max(-1,Math.min(1,(d-D)/(D||1)));
     // 切向只在"距离刚好"时最强；离期望距离越远越要直线逼近/逃离，别绕圈
     const off=Math.min(1, Math.abs(d-D)/(D||1));
-    const tw=0.7*(f.mv? f.mv.strafe : 1)*(1-urg)*(1-off);
+    const tw=(orbit? 1.6 : 0.7)*(f.mv? f.mv.strafe : 1)*(1-urg)*(orbit? 1 : (1-off));
     return [ux*s + tx*tw, uy*s + ty*tw];
   }
   // chase：扑向敌人。远的时候带一点各自不同的弧线和左右晃动，贴近（约 90px 内）就收成直线，
@@ -955,6 +965,12 @@ function nearestEnemyPoint(x,y,team){
 // 击退：让目标在 dur 秒内朝 ang 方向滑 dist 这么远。onSlam(目标)：滑行途中撞到边界或障碍时调用
 function knockback(tg, ang, dist, dur, onSlam){
   tg.kb={ vx:Math.cos(ang)*dist/dur, vy:Math.sin(ang)*dist/dur, t:dur, onSlam:onSlam||null };
+}
+// 春秋蝉的快照用：技能在定义里写 rewind:['字段',…]，这些字段会跟着回溯一起倒流
+function rewindState(u){
+  const d=SKILLS[u.c.skill.type]; if(!d || !d.rewind || !u.sk) return null;
+  const o={}; for(const key of d.rewind){ const v=u.sk[key]; o[key] = v instanceof Map ? new Map(v) : (v && typeof v==='object') ? JSON.parse(JSON.stringify(v)) : v; }
+  return o;
 }
 function reflect(f,nx,ny){
   const dot=f.vx*nx+f.vy*ny;
@@ -1564,14 +1580,24 @@ function makePairs(list, mode){
   }
   return {pairs, bye: pool.length? pool[0] : null};   // 奇数人时剩一个轮空
 }
+const TOUR_EVEN_KEY='ctdz_tour_even';
+function tourEven(){ const b=$('#toureven'); return !!(b && b.checked); }
+(function(){ const b=document.getElementById('toureven'); if(!b) return;
+  try{ b.checked = localStorage.getItem(TOUR_EVEN_KEY)==='1'; }catch(e){}
+  b.onchange=()=>{ try{ localStorage.setItem(TOUR_EVEN_KEY, b.checked?'1':'0'); }catch(e){} }; })();
 function tourStart(mode){
   const m = mode || ($('#tourmode')? $('#tourmode').value : 'close');
   const run=()=>{
     // 参赛名额固定 TOUR_SIZE 人：角色比这多时每届随机抽，保证签表永远是满的（5 轮、没有轮空）
     let ids=activeRoster().map(c=>c.id);
     if(ids.length>TOUR_SIZE){
-      for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
+      // 默认更出名的（更早的弹）更容易入选：每个角色的权重是下一弹角色的两倍。勾了"平均抽取"就人人一样
+      // 带权不放回抽样：每人算 random^(1/权重)，取最大的 TOUR_SIZE 个
+      const even=tourEven(), last=Math.max(...packList());
+      const key={}; for(const c of activeRoster()) key[c.id]=Math.pow(Math.random(), 1/(even? 1 : Math.pow(2, last-heroPack(c))));
+      ids.sort((x,y)=>key[y]-key[x]);
       ids=ids.slice(0,TOUR_SIZE);
+      for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
     }
     const r=makePairs(ids, m);
     // log: 每场比赛一条 {round,a,b,w}；byes: 每轮轮空的人。结束后靠这两样重建对阵树

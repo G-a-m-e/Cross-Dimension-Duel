@@ -3,14 +3,14 @@
 // 来源：强度测试（每对 20 局）跑出胜率，低于 47% 的加血、高于 63% 的减血，重复 6 轮得到。
 // 加了新角色或者改了机制之后，这张表需要重新跑一遍。
 const BALANCE_HP={
-  luofeng:0.879, hanli:0.991, zhangyan:1.179, linming:1.164, chennan:1.143, shiyu:1.339,
-  jining:1.194, tangsan:1.248, chenchangsheng:1.204, fanghan:1.184, linlei:1.183, zhangxiaofan:1.162,
-  lvshu:1.141, shihao:1.328, zhouyuan:1.224, zhaoqianye:1.301, jiangnan:1.234, wanglin:1.233,
-  liqiye:1.599, menghao:1.242, luli:1.275, fangli:1.262, suming:1.284, lindong:1.174,
-  xiaoyan:1.123, qinwentian:1.163, yefan:1.123, baixiaochun:1.063, handong:1.114, lichangshou:1.173,
-  liyue:1.054, xuqian:1.083, mengqi:1.112, qinyu:1.101, klein:1.123, guchensha:1.162,
-  panyue:1.324, lihuowang:1.083, linfeng:1.093, duwei:1.122, chenpingan:1.131, leilin:0.946,
-  jishi:1.132, fangyuan:1.036, songshuhang:1.083, weihe:1.083, gaowen:1.063, fangping:1.101,
-  lusheng:1.123, renxiaosu:1.163, mofan:1.064, xuqing:1.092, zhangruochen:1.045, xueying:1.036,
-  liyao:1.064, zhongyue:1.045, drcell:1.102, chufeng:1.045, huaishi:1.009, yien:1.018, yangjian:0.876
+  yangjian:0.811, lindong:0.902, zhangyan:1.062, luofeng:0.879, tengqingshan:0.928, xiaoyan:0.964,
+  qinmu:0.955, drcell:1.009, weihe:1.111, baixiaochun:1.15, handong:1.152, xuqing:1.152,
+  shiyu:1.194, songshuhang:1.131, panyue:1.217, xuqian:1.132, mengqi:1.132, jining:1.172,
+  qinyu:1.122, qinwentian:1.224, lichangshou:1.215, fangping:1.151, yefan:1.192, tangsan:1.182,
+  chennan:1.182, linming:1.235, liyue:1.16, liqiye:1.571, menghao:1.232, shihao:1.322,
+  wanglin:1.264, suming:1.263, renxiaosu:1.275, fanghan:1.25, lvshu:1.184, zhangxiaofan:1.215,
+  luli:1.269, zhaoqianye:1.324, fangli:1.298, jiangnan:1.31, chufeng:1.092, xueying:1.102,
+  zhongyue:1.132, liyao:1.183, guchensha:1.152, lihuowang:1.064, lusheng:1.036, jishi:1.083,
+  gaowen:1.045, duwei:1.055, ningque:1.036, yien:1.036, huaishi:1.055, linfeng:1.009,
+  chenchangsheng:1.036, hanli:1.054, fangyuan:1.027, mofan:1.009, leilin:1.018
 };

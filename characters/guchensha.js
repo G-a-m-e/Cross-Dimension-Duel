@@ -1,5 +1,6 @@
 // characters/guchensha.js —— 古尘沙《龙符》天子封神术
 registerSkill('enshrine', {
+  rewind:['stacks'],            // 被春秋蝉回溯时，这些状态一起倒流
   ai:'chase', beamColor:'255,210,120',
   init:(s)=>s.cd,
   cd:(f,s)=>({t:f.sk.t, total:s.cd}),
