@@ -280,4 +280,12 @@ registerMap({ id:'x', name:'名字', nameEn:'Name', w:400, h:600,
 
 ---
 
-*A hobby project. Characters and settings belong to their respective authors; skills here are heavily simplified, non-canonical interpretations for a toy game.*
+## 📜 License / 许可
+
+Copyright (C) 2026 Larry Zhong and Harry Zhong.
+
+The code and the original characters are free software under the **GNU General Public License, version 3** (see [`LICENSE`](LICENSE)). You may use, modify and share them; any version you distribute has to stay under the same license, with its source available. There is no warranty.
+代码和原创角色以 **GNU 通用公共许可证第 3 版（GPL-3.0）** 发布（见 [`LICENSE`](LICENSE)）。可以自由使用、修改和分享；你发布的任何改版都必须沿用同一许可证并公开源码。不提供任何担保。
+
+This is an unofficial fan-made hobby project. The names and settings of characters taken from published works belong to their respective authors and publishers and are not covered by the license above. Skills here are heavily simplified, non-canonical interpretations for a toy game.
+这是一个非官方的同人兴趣项目。出自已发表作品的角色，其名字和设定归各自的作者与版权方所有，不在上述许可证的范围内。这里的技能是为小游戏做的大幅简化，不代表原作设定。
