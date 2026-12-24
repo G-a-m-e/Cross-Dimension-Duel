@@ -10,7 +10,7 @@ registerSkill('spiritFire', {
   },
   tick(f, dt, s){
     const tg=basicAttack(f, dt, s); if(!tg) return;
-    if(tg.isSummon && !tg.c.speedMul){ tg.team=f.team; tg.owner=f; tg.realm=f.realm||0; tg.turned=true; }     // 召唤物被灵火侵染：归他了（定在原地的炮台除外，只烧）
+    if(tg.isSummon && !tg.c.speedMul){ tg.team=f.team; tg.color=f.color; tg.owner=f; tg.realm=f.realm||0; tg.turned=true; }     // 召唤物被灵火侵染：归他了（定在原地的炮台除外，只烧）
     else f.sk.lit.set(tg, s.dur);
   },
   drawOver(f, ctx, s){

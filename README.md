@@ -6,9 +6,9 @@
 
 **▶️ [Play in your browser](https://larryzpl123.github.io/Cross-Dimension-Duel/) · 点这里直接在浏览器里玩**
 
-A dependency-free, build-free **ball-battle auto-simulator** in the style of the viral WeChat/Bilibili "little ball" fight videos, except every ball is a **simplified skill kit of a web-novel protagonist**. Balls bounce around an arena, use their abilities, and fight until one side is left standing.
+A dependency-free, build-free **ball-battle auto-simulator** in the style of the viral WeChat/Bilibili "little ball" fight videos, except every ball is a **simplified skill kit of a character**: mostly web-novel characters (protagonists and a few others), plus a handful of originals. Balls bounce around an arena, use their abilities, and fight until one side is left standing.
 
-一个**零依赖、零构建**的小球对战模拟器，灵感来自微信视频号 / B 站上火的小球对战视频，只不过每个小球都是一位**玄幻小说主角的技能简化版**。小球在竞技场里弹跳、放技能，直到一方获胜。
+一个**零依赖、零构建**的小球对战模拟器，灵感来自微信视频号 / B 站上火的小球对战视频，只不过每个小球都是一个**角色的技能简化版**：大多是网文里的人物（主角为主，也有别的角色），还有几个原创角色。小球在竞技场里弹跳、放技能，直到一方获胜。
 
 > Built with plain HTML + Canvas + vanilla JavaScript. No build step, no libraries, no server, no package manager. Just open `index.html`.
 > 纯 HTML + Canvas + 原生 JS，无需构建、无依赖、无服务器、无包管理器，打开 `index.html` 即可。
@@ -39,7 +39,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 
 ## ✨ Features / 功能
 
-- **80 heroes, 80 distinct mechanics, in three sets**: contact ram, sword volley, AoE lotus, melee sweep, self-heal, bind/DoT-spread, charge one-shot, self-shield + falling-peak stun, revolver + divination dodge, life-drain, chain lightning, execute, self-nova + scaling growth, summons, blink-strike + revive, whole-field rewind, skill-sealing silence, a 13-arrow limited quiver, a black-hole pull, random pills, HP-cost strikes, a telegraphed full-arena slash, and **mitosis** (a community-contributed pluggable mechanic). Set 2 adds cages, turrets, ground arrays, mines, decoys, leashes, delayed damage, stat theft, luck, hit-count shields and more. Each set has its own checkbox on the select screen, and switched-off sets are left out of the hero list, tournaments and the test lab.
+- **81 heroes, 81 distinct mechanics, in three sets**: contact ram, sword volley, AoE lotus, melee sweep, self-heal, bind/DoT-spread, charge one-shot, self-shield + falling-peak stun, revolver + divination dodge, life-drain, chain lightning, execute, self-nova + scaling growth, summons, blink-strike + revive, whole-field rewind, skill-sealing silence, a 13-arrow limited quiver, a black-hole pull, random pills, HP-cost strikes, a telegraphed full-arena slash, and **mitosis** (a community-contributed pluggable mechanic). Set 2 adds cages, turrets, ground arrays, mines, decoys, leashes, delayed damage, stat theft, luck, hit-count shields and more. Each set has its own checkbox on the select screen, and switched-off sets are left out of the hero list, tournaments and the test lab.
 - **Tournament mode (🏆)**: a 32-hero single-elimination bracket that runs itself: 5 rounds, 31 matches, no byes. With more than 32 heroes enabled, each tournament draws 32 of them at random. Default seeding uses the counter-matchup matrix to make every pairing as close to 50/50 as possible. A drawn match is replayed once; if the replay is drawn too, whoever had more HP on the frame before both fell advances (random only if that is equal as well). When it ends, a **full bracket** is drawn on the result screen (losers struck through, byes marked, champion highlighted) and can be exported as a 2× PNG. Tick **Auto-record video** on the select screen and any match (a single 1v1, an NvN team fight or a whole tournament run) is captured straight from the canvas into a video file (short side 1080 px; MP4 where the browser can encode it, otherwise WebM) that downloads when the match or tournament ends. No screen recorder needed. **Turbo record** renders frame by frame as fast as the encoder allows (not in real time) and still produces a normal-speed 60 fps MP4; it is skipped automatically when a human is playing (control mode / local PvP). Every recorded match opens with a card that names both sides and gives each hero's skill in one line, and ends with a winner card (a champion card for tournaments), so the video explains itself.
 - **Skill cooldown UI**: a ring around your controlled hero fills as the skill charges; green + "READY" when castable, with a seconds countdown.
 - **Team builder & NvN mix**: build each side from any mix of heroes (repeats and different heroes allowed), 1v1 up to large team fights.
@@ -56,6 +56,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 - **Segmented HP bars** (one notch = 20 HP), shield bars, **1×–8× speed**, pause, and a 60s timeout rule so no match stalls forever.
 - **Win-rate tracking**: stores only match count + wins (compact). Copy / export / import as JSON.
 - **Movement AI picked by results**: eleven movement styles (chase, kite, hit-and-run, stall, orbit, cautious, flank, dive, bait, hold-centre, guard), plus one fixed rule: against a charge-up executioner, a hero with nobody to hide behind goes all in. `js/aipick.js` records, for each hero, the style that measured best across all matchups; heroes not listed keep their default.
+- **Phones and touch screens**: on a narrow screen the two team lists stack and open one at a time, the Start button stays pinned to the bottom, and control mode gets an on-screen stick and a skill button (two sets, one at each end of the phone, for local PvP).
 - **Map hazards are avoided**: on Searing Bounds the AI keeps off the electrified walls and circles inside them; on Lava Pit it routes around the lava pools instead of walking through, steps out if pushed in, and only cuts across when a fight has dragged past 30 seconds.
 - **Tournament draw weighting**: with more than 32 heroes enabled, earlier sets are favoured by default (each hero is twice as likely to be drawn as one from the next set); a checkbox makes the draw even.
 - **Online rooms (watch the same match)**: one player creates a room and gets a 4-letter code, the other joins; the host picks the left team and the map, the guest picks the right team, and both devices then play out the identical auto-battle. Nothing is streamed: only the teams, the map and a random seed are exchanged, and each side simulates with the same seed at a fixed timestep. Both players should use the same browser engine and game version; results are cross-checked at the end.
@@ -149,9 +150,9 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 雷林·法雷尔 Leylin Farlier | 巫界术士 Warlock of the Magus World | *Set 2.* Chip analysis: scans the nearest enemy; once analysed it takes more damage from him and deals less |
 | 杨戬 Yang Jian | 人间如狱 Hell on Earth | *Set 2.* Ghost realm: pulls himself and one enemy into a sealed duel that outsiders cannot target |
 | 许青 Xu Qing | 光阴之外 Outside of Time | *Set 2.* Poison: stacks never fade, and a poisoned target heals at half rate |
-| 易辰 Yi Chen | 终末的绅士 The Gentleman of the End | *Set 3.* Pathogen: his hits infect; the disease spreads between enemies that touch, and he heals from it |
-| 威廉·贝伦斯 William Behrens | 终末的绅士 The Gentleman of the End | *Set 3.* William Cells: lost HP grows back as new cells, raising max HP, size and damage |
-| 迈尔斯 Myers | 终末的绅士 The Gentleman of the End | *Set 3.* Slasher: slow, immune to all control, stalks one marked prey, and gets back up once |
+| 易辰 Yi Chen | 终末的绅士 The Gentleman of the End | *Set 3.* Chains of pain: HP he loses becomes Pain that powers his axe and chain; the chain pins a target, and at full Pain it bleeds 20% of its max HP |
+| 威廉·贝伦斯 William Behrens | 终末的绅士 The Gentleman of the End | *Set 3.* William Cells and the Flip: lost HP grows back as new cells; every 8s he flips for 1.6s and hits taken heal him |
+| 麦克尔·麦尔斯 Michael Myers | 终末的绅士 The Gentleman of the End | *Set 3.* Moonlight killer: slow, immune to all control, stalks one marked prey, and gets back up once |
 | 原祖 Yuan Zu | 吞噬星空 Swallowed Star | *Set 3.* Will of the origin: a repelling field around him, and arena edges (any shape) that burn enemies |
 | 元 Yuan | 雪鹰领主 Lord Xue Ying | *Set 3.* Array technique: each attack splits into parallel bolts, more of them the longer the fight |
 | 乱古大帝 Emperor Luangu | 遮天 Shrouding the Heavens | *Set 3.* Beaten but unbowed: weakest at the start, banks a revive every 5s, and rises stronger each time with no cap |
@@ -165,6 +166,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 范闲 Fan Xian | 庆余年 Joy of Life | *Set 3.* Sniper: a telegraphed heavy shot at any range that the first body on the line absorbs |
 | 韩萧 Han Xiao | 超神机械师 The Legendary Mechanic | *Set 3.* Mech: fights inside a mech that explodes when destroyed and is rebuilt on a timer |
 | 牧尘 Mu Chen | 大主宰 The Great Ruler | *Set 3.* Immortal golden body: periodically becomes a bigger, harder-hitting, tougher giant |
+| 郑吒 Zheng Zha | 无限恐怖 Terror Infinity | *Set 3.* Gene lock: every 20% of HP lost unlocks a stage (four in all) of damage, speed and dodge that never locks again |
 
 Adding a hero = one new file in `characters/` + **one line in `manifest.js`** (never touch `index.html`). See **Project structure** below.
 加角色 = `characters/` 里加一个文件 + **在 `manifest.js` 里加一行**（不用动 index.html），详见下方「项目结构」。
@@ -187,7 +189,7 @@ Per-unit fine-tuning fields: `speedMul`, `hpMul`, `contactCD`, `critChance` / `c
 
 ## 🗺️ Roadmap / 路线图
 
-**V2 (done):** 80 heroes / 80 mechanics in three sets · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · EN/中 i18n · strength test lab.
+**V2 (done):** 81 heroes / 81 mechanics in three sets · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · EN/中 i18n · strength test lab.
 
 **V3 (next):**
 1. **Online multiplayer PvP**: needs a server + net-sync; a separate project.
@@ -208,6 +210,7 @@ js/engine.js        ← 引擎：物理 / 循环 / 渲染 / AI / 伤害 / UI / �
 js/emblems.js       ← 角色图腾（纯 Canvas 矢量，零素材）
 js/balance.js       ← 平衡微调表：角色 id → 血量倍率（强度测试自动收敛得到）
 js/online.js        ← 联机房间：同步队伍、地图和随机种子，两边各自算出同一场
+js/touch.js         ← 手机 / 触屏：选人界面折叠、操控模式的摇杆和技能键
 js/tags.js          ← 角色分类标签（选人界面的筛选用）
 js/aipick.js        ← 走位选择表：角色 id → 实测胜率最高的走位
 js/matchup.js       ← 逆风补偿表：1v1 里被完克的一方的血量和伤害倍率（自动测出来的）

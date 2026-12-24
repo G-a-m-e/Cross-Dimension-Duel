@@ -101,6 +101,7 @@ function cSrc(c){  return LANG==='en'&&c.i18n? c.i18n.src  : c.src;  }
 function cDesc(c){ return LANG==='en'&&c.i18n? c.i18n.desc : c.desc; }
 function applyLang(){
   if(window.BGM) BGM.label();
+  if(window.touchFold) touchFold();          // 手机选人界面的折叠提示跟着换语言
   ONLINE.render();
   renderFilters();
   document.querySelectorAll('[data-zh]').forEach(el=>{
@@ -400,6 +401,7 @@ function pal(){ return THEME[curTheme]||THEME.dark; }
 let fighters=[], projectiles=[], swords=[], explosions=[], meteors=[], bullets=[], bolts=[];
 let running=false, paused=false, lastT=0, animId=null, battleT=0, speedMul=1, headless=false;
 let controlMode=false, pvpMode=false, keyState={}, players={1:null,2:null};   // 操控/本地PvP
+const touchVec={1:{x:0,y:0},2:{x:0,y:0}};          // 触屏摇杆的方向（js/touch.js 写，这里读）；没碰摇杆时是 0,0
 /* ---------- 录制模式：出片用（隐藏UI、放大名字、飘伤害、开场标题卡）---------- */
 let recMode=false, floaters=[], introT=0, introInfo=null, lastWinSide=null;
 // recMode 管画布内的表现（大名字/飘伤害/标题卡）；hudHidden 单独管按钮栏是否隐藏。
@@ -734,6 +736,7 @@ function doReflect(f, amt, atk){
 // 单体攻击的额外落空判定：气运（概率落空）/ 星魂护体（挡掉一次，不论多大）。AoE 不走这里
 function luckOrBlock(f){
   if(f.c.luckDodge && Math.random()<f.c.luckDodge){ f.luckFlash=0.35; return true; }
+  if(f.dodgeP && Math.random()<f.dodgeP){ f.luckFlash=0.35; return true; }            // 对局里才有的闪避几率（郑吒的基因锁）
   if(f.blocks>0){ f.blocks--; f.blockFlash=0.3; return true; }
   return false;
 }
@@ -810,6 +813,7 @@ function update(dt){
     if(f.player){                         // 玩家操控：按该玩家的方向键定方向，无输入则滑行
       const K=P_KEYS[f.pnum]; let dx=0,dy=0;
       if(keyState[K.up])dy-=1; if(keyState[K.down])dy+=1; if(keyState[K.left])dx-=1; if(keyState[K.right])dx+=1;
+      const tv=touchVec[f.pnum]; if(tv && (tv.x||tv.y)){ dx=tv.x; dy=tv.y; }   // 触屏摇杆：任意角度
       if(dx||dy){ const m=Math.hypot(dx,dy); f.vx=dx/m*sp; f.vy=dy/m*sp; }
       else { const m=Math.hypot(f.vx,f.vy)||1; f.vx=f.vx/m*sp; f.vy=f.vy/m*sp; }
     }

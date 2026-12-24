@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>超时空对战 · V2</title>
 <link rel="icon" href="figures/favicon-64.png">
 <style>
@@ -108,6 +108,56 @@
   #result{display:none;flex-direction:column;align-items:center;gap:10px;
     background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:6px}
   #result h2{margin:0;font-size:22px}
+  /* ---------- 手机（窄屏 / 触屏） ---------- */
+  button, .opt, .chip, .card, .toggle{touch-action:manipulation}          /* 连点不放大页面 */
+  .side h2 .fold{display:none}
+  #pads{display:none}
+  .pad{position:fixed;z-index:30;display:flex;align-items:center;justify-content:space-between;left:0;right:0;padding:0 18px;pointer-events:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .pad.p1{bottom:calc(14px + env(safe-area-inset-bottom))}
+  .pad.p2{top:calc(14px + env(safe-area-inset-top));flex-direction:row-reverse}
+  .pad .stick{width:124px;height:124px;border-radius:50%;background:rgba(127,140,165,.20);border:2px solid rgba(160,175,200,.45);position:relative;pointer-events:auto;touch-action:none}
+  .pad .knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(190,205,230,.55)}
+  .pad .cast{width:88px;height:88px;border-radius:50%;background:rgba(74,163,255,.30);border:2px solid rgba(74,163,255,.75);color:#fff;font-size:16px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none}
+  .pad.p2 .cast{background:rgba(255,93,108,.30);border-color:rgba(255,93,108,.75)}
+  .pad .cast.down{filter:brightness(1.5)}
+  .pad.p2 .cast span{transform:rotate(180deg)}                              /* 对面那位是倒着看屏幕的 */
+  @media (max-width:640px){
+    #app{padding:10px 10px calc(86px + env(safe-area-inset-bottom))}
+    #topbar{flex-wrap:wrap;gap:6px;margin-bottom:8px}
+    h1{font-size:16px}
+    #topbar .tools{flex-wrap:wrap}
+    #topbar button{white-space:nowrap;padding:8px 10px}
+    #filters .chip, #filters button{padding:7px 10px;font-size:13px}
+    /* 选人：左右两队上下排，一次只展开一队的角色列表（点队伍标题切换），卡片就能用整行的宽度 */
+    .picker{grid-template-columns:1fr;gap:8px}
+    .side h2{cursor:pointer;margin-bottom:6px;align-items:center}
+    .side h2 .fold{display:inline;color:var(--dim);font-weight:400;font-size:12px;margin-left:6px}
+    .picker[data-show="L"] .side.R .list, .picker[data-show="L"] .side.R .search,
+    .picker[data-show="R"] .side.L .list, .picker[data-show="R"] .side.L .search{display:none}
+    .list{max-height:52vh;max-height:52dvh}
+    .card{padding:10px 12px}
+    .card .nm{font-size:16px} .desc{font-size:12.5px;line-height:1.45} .b{font-size:11px}
+    .chip{font-size:13px;padding:6px 10px}
+    .search{font-size:16px}                                                 /* 小于 16px 的输入框 iOS 会自动放大页面 */
+    .field{flex-direction:column;gap:6px}
+    .field>.lab{flex:none;padding-top:0}
+    .field>.body button, .actions button, .actions select, #packs .toggle, .opt{min-height:40px}
+    .opt{flex:1 1 100%}
+    #online input{font-size:16px}
+    /* 开始按钮钉在屏幕底部，不用划到最下面才找得到 */
+    #start{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;padding:14px;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+    #start:disabled{opacity:1;background:var(--panel2);color:var(--dim);border-color:var(--line)}
+    #battle{gap:8px}
+    #arena{max-height:max(220px, calc(100vh - 118px));max-height:max(220px, calc(100dvh - 118px))}
+    #hud{flex-wrap:wrap;justify-content:center;gap:8px}
+    #hud button{min-height:40px;padding:8px 14px}
+    #result{padding:14px;width:100%}
+    #result .row{flex-wrap:wrap;justify-content:center}
+    #testpanel .box{padding:12px;width:96%}
+  }
+  @media (pointer:coarse){ #speedhint{display:none} }
 </style>
 </head>
 <body>
@@ -151,15 +201,15 @@
   <!-- ============ 选人界面 ============ -->
   <div id="select">
     <div id="filters" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px"></div>
-    <div class="picker">
+    <div class="picker" data-show="L">
       <div class="side L">
-        <h2><span data-zh="左方队伍" data-en="Left Team">左方队伍</span> <span class="muted" id="lpick"></span></h2>
+        <h2 data-side="L"><span><span data-zh="左方队伍" data-en="Left Team">左方队伍</span><span class="fold"></span></span> <span class="muted" id="lpick"></span></h2>
         <div class="team" id="lteam"></div>
         <input class="search" id="lsearch" data-zh="搜索名字…" data-en="Search name…" placeholder="搜索名字…">
         <div class="list" id="llist"></div>
       </div>
       <div class="side R">
-        <h2><span data-zh="右方队伍" data-en="Right Team">右方队伍</span> <span class="muted" id="rpick"></span></h2>
+        <h2 data-side="R"><span><span data-zh="右方队伍" data-en="Right Team">右方队伍</span><span class="fold"></span></span> <span class="muted" id="rpick"></span></h2>
         <div class="team" id="rteam"></div>
         <input class="search" id="rsearch" data-zh="搜索名字…" data-en="Search name…" placeholder="搜索名字…">
         <div class="list" id="rlist"></div>
@@ -179,8 +229,8 @@
       <div class="field">
         <span class="lab" data-zh="玩法" data-en="Play"></span>
         <div class="body">
-          <label class="opt"><input type="checkbox" id="ctrlmode"><span><span class="t" data-zh="操控左方首位" data-en="Control Left's first"></span><span class="s" data-zh="WASD 移动 · J 放技能" data-en="WASD move · J skill"></span></span></label>
-          <label class="opt"><input type="checkbox" id="pvpmode"><span><span class="t" data-zh="本地双人 PvP" data-en="Local 2-player PvP"></span><span class="s" data-zh="左 WASD+J · 右 方向键+/" data-en="L: WASD+J · R: arrows + /"></span></span></label>
+          <label class="opt"><input type="checkbox" id="ctrlmode"><span><span class="t" data-zh="操控左方首位" data-en="Control Left's first"></span><span class="s" id="ctrlhint" data-zh="WASD 移动 · J 放技能" data-en="WASD move · J skill"></span></span></label>
+          <label class="opt"><input type="checkbox" id="pvpmode"><span><span class="t" data-zh="本地双人 PvP" data-en="Local 2-player PvP"></span><span class="s" id="pvphint" data-zh="左 WASD+J · 右 方向键+/" data-en="L: WASD+J · R: arrows + /"></span></span></label>
         </div>
       </div>
       <div class="field">
@@ -239,6 +289,12 @@
     </div>
   </div>
 
+  <!-- 触屏操控：摇杆 + 技能键。只在触屏设备的操控 / 本地双人模式里出现（js/touch.js） -->
+  <div id="pads">
+    <div class="pad p1" data-p="1"><div class="stick"><div class="knob"></div></div><div class="cast"><span data-zh="技能" data-en="Skill"></span></div></div>
+    <div class="pad p2" data-p="2"><div class="stick"><div class="knob"></div></div><div class="cast"><span data-zh="技能" data-en="Skill"></span></div></div>
+  </div>
+
   <!-- ============ 结算 ============ -->
   <div id="result">
     <h2 id="winnerText"></h2>
@@ -264,6 +320,7 @@
 <script src="js/bgm.js"></script>
 <script src="js/online.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/touch.js"></script>
 
 <!-- 内容清单：加角色/地图/机制只改 manifest.js，本文件永久不用动 -->
 <script src="manifest.js"></script>

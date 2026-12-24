@@ -223,6 +223,7 @@ const EMBLEMS = {
   mech(c,r){ c.strokeRect(-r*.5,-r*.35,r,r*.85); c.fillRect(-r*.3,-r*.8,r*.6,r*.4); c.beginPath(); c.moveTo(-r*.5,0); c.lineTo(-r*.9,r*.35); c.moveTo(r*.5,0); c.lineTo(r*.9,r*.35); c.stroke(); },
   pagoda(c,r){ for(const [y,w] of [[-.55,.35],[-.1,.6],[.35,.85]]){ c.beginPath(); c.moveTo(-w*r,y*r+r*.3); c.lineTo(0,y*r-r*.1); c.lineTo(w*r,y*r+r*.3); c.closePath(); c.fill(); } },
   vial(c,r){ c.beginPath(); c.moveTo(-r*.25,-r*.85); c.lineTo(r*.25,-r*.85); c.moveTo(-r*.18,-r*.85); c.lineTo(-r*.18,-r*.25); c.lineTo(-r*.65,r*.6); c.quadraticCurveTo(0,r*1.0,r*.65,r*.6); c.lineTo(r*.18,-r*.25); c.lineTo(r*.18,-r*.85); c.stroke(); c.beginPath(); c.moveTo(-r*.45,r*.25); c.lineTo(-r*.65,r*.6); c.quadraticCurveTo(0,r*1.0,r*.65,r*.6); c.lineTo(r*.45,r*.25); c.closePath(); c.fill(); },
+  genelock(c,r){ c.beginPath(); c.arc(0,-r*.2,r*.38,3.1416,0); c.stroke(); c.fillRect(-r*.6,-r*.2,r*1.2,r*.95); },
   // 召唤物通用：小圆点
   dot(c,r){ c.beginPath(); c.arc(0,0,r*.5,0,6.283); c.fill(); },
 };
