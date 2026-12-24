@@ -56,6 +56,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 - **Segmented HP bars** (one notch = 20 HP), shield bars, **1×–8× speed**, pause, and a 60s timeout rule so no match stalls forever.
 - **Win-rate tracking**: stores only match count + wins (compact). Copy / export / import as JSON.
 - **Movement AI picked by results**: eleven movement styles (chase, kite, hit-and-run, stall, orbit, cautious, flank, dive, bait, hold-centre, guard), plus one fixed rule: against a charge-up executioner, a hero with nobody to hide behind goes all in. `js/aipick.js` records, for each hero, the style that measured best across all matchups; heroes not listed keep their default.
+- **Custom heroes**: the Custom heroes button opens a designer. Pick any built-in hero's mechanic as a template, then change the name, colour, emblem, size, speed, HP, the mechanic's numbers (each within half to double the template's value), a few extras (one revive, control immunity, dodge) and the description. Auto-balance plays it against every built-in hero and tunes its HP multiplier towards a 50% win rate. Heroes are saved in the browser, can be downloaded as a `.hero.json` file and imported from one. A hero file is data only: it names a template and numbers, every field is checked on import, and nothing in it is executed. Custom heroes stay out of tournaments unless ticked in, and in online rooms their definitions travel with the team so the other side can run the same match.
 - **Phones and touch screens**: on a narrow screen the two team lists stack and open one at a time, the Start button stays pinned to the bottom, and control mode gets an on-screen stick and a skill button (two sets, one at each end of the phone, for local PvP).
 - **Map hazards are avoided**: on Searing Bounds the AI keeps off the electrified walls and circles inside them; on Lava Pit it routes around the lava pools instead of walking through, steps out if pushed in, and only cuts across when a fight has dragged past 30 seconds.
 - **Tournament draw weighting**: with more than 32 heroes enabled, earlier sets are favoured by default (each hero is twice as likely to be drawn as one from the next set); a checkbox makes the draw even.
@@ -212,6 +213,7 @@ js/emblems.js       ← 角色图腾（纯 Canvas 矢量，零素材）
 js/balance.js       ← 平衡微调表：角色 id → 血量倍率（强度测试自动收敛得到）
 js/online.js        ← 联机房间：同步队伍、地图和随机种子，两边各自算出同一场
 js/touch.js         ← 手机 / 触屏：选人界面折叠、操控模式的摇杆和技能键
+js/custom.js        ← 自制角色：设计器、本机保存、导出 / 导入文件（只有数据，不执行代码）
 js/tags.js          ← 角色分类标签（选人界面的筛选用）
 js/aipick.js        ← 走位选择表：角色 id → 实测胜率最高的走位
 js/matchup.js       ← 逆风补偿表：1v1 里被完克的一方的血量和伤害倍率（自动测出来的）

@@ -35,10 +35,10 @@ function registerHero(h){ ROSTER.push(h); }
    关掉的包不出现在选人列表、锦标赛和强度测试里。以后出第三弹只要给角色标上 pack:3 就行。 */
 const PACK_KEY='ctdz_packs_off';
 let packsOff=(()=>{ try{ return JSON.parse(localStorage.getItem(PACK_KEY))||[]; }catch(e){ return []; } })();
-function heroPack(c){ return c.pack||1; }
-function packList(){ return [...new Set(ROSTER.map(heroPack))].sort((a,b)=>a-b); }
+function heroPack(c){ return c.custom ? -1 : (c.pack||1); }                 // 自制角色（js/custom.js）不属于任何一弹，记作 -1
+function packList(){ return [...new Set(ROSTER.filter(c=>!c.custom).map(heroPack))].sort((a,b)=>a-b); }
 function activeRoster(){
-  const on=ROSTER.filter(c=>!packsOff.includes(heroPack(c)));
+  const on=ROSTER.filter(c=>!c.remote && !packsOff.includes(heroPack(c)));    // remote：联机时对方带来的自制角色，只在那一局里用，不进自己的名单
   return on.length ? on : ROSTER.slice();      // 存档里把包全关了的话就当没关，免得界面空掉
 }
 function registerSkill(type,def){ SKILLS[type]=def; }
@@ -168,6 +168,8 @@ function renderFilters(){
   const lab=document.createElement('span'); lab.textContent=L('筛选','Filter'); lab.style.cssText='color:var(--dim);font-size:12px;margin-right:2px'; box.appendChild(lab);
   const packs=packList().filter(n=>!packsOff.includes(n));
   if(packs.length>1) for(const n of packs) add(L('第'+(CN[n]||n)+'弹','Set '+n), listFilter.pack===n, ()=>{ listFilter.pack = listFilter.pack===n ? 0 : n; });
+  if(ROSTER.some(c=>c.custom && !c.remote)) add(L('自制','Custom'), listFilter.pack===-1, ()=>{ listFilter.pack = listFilter.pack===-1 ? 0 : -1; });
+  else if(listFilter.pack===-1) listFilter.pack=0;
   for(const k in TAG_NAMES) add(L(TAG_NAMES[k][0],TAG_NAMES[k][1]), listFilter.tag===k, ()=>{ listFilter.tag = listFilter.tag===k ? '' : k; });
 }
 function renderList(side){
@@ -1745,12 +1747,13 @@ function tourStart(mode){
   const m = mode || ($('#tourmode')? $('#tourmode').value : 'close');
   const run=()=>{
     // 参赛名额固定 TOUR_SIZE 人：角色比这多时每届随机抽，保证签表永远是满的（5 轮、没有轮空）
-    let ids=activeRoster().map(c=>c.id);
+    const withCustom = typeof CUSTOM!=='undefined' && CUSTOM.tourOn();           // 自制角色默认不参加锦标赛，勾了才进
+    let ids=activeRoster().filter(c=>!c.custom || withCustom).map(c=>c.id);
     if(ids.length>TOUR_SIZE){
       // 默认更出名的（更早的弹）更容易入选：每个角色的权重是下一弹角色的两倍。勾了"平均抽取"就人人一样
       // 带权不放回抽样：每人算 random^(1/权重)，取最大的 TOUR_SIZE 个
       const even=tourEven(), last=Math.max(...packList());
-      const key={}; for(const c of activeRoster()) key[c.id]=Math.pow(Math.random(), 1/(even? 1 : Math.pow(2, last-heroPack(c))));
+      const key={}; for(const c of activeRoster()) key[c.id]=Math.pow(Math.random(), 1/(even||c.custom ? 1 : Math.pow(2, last-heroPack(c))));   // 自制角色按最新一弹的权重算
       ids.sort((x,y)=>key[y]-key[x]);
       ids=ids.slice(0,TOUR_SIZE);
       for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }

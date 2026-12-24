@@ -18,7 +18,8 @@ const ONLINE={
   mySide(){ const r=this.role(); return r==='host' ? 'L' : r==='guest' ? 'R' : ''; },
   rng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15), t|1); t^=t+Math.imul(t^(t>>>7), t|61); return ((t^(t>>>14))>>>0)/4294967296; }; },
   useSeeded(){ if(this.seeded) Math.random=this.seeded; }, useNative(){ Math.random=this.native; },
-  ver(){ return ROSTER.length+'.'+Object.keys(MATCHUP).length+'.'+Object.keys(BALANCE_HP).length+'.'+Object.keys(AI_PICK).length; },
+  ver(){ const own=k=>!k.startsWith('u_'); return ROSTER.filter(c=>!c.custom).length+'.'+Object.keys(MATCHUP).length+'.'+Object.keys(BALANCE_HP).filter(own).length+'.'+Object.keys(AI_PICK).filter(own).length; },   // 自制角色不算版本
+  defs(ids){ return typeof CUSTOM!=='undefined' ? CUSTOM.defsFor(ids) : []; },          // 队伍里用到的自制角色定义，跟着队伍一起发给对方
   async call(path, body){
     const r=await fetch(this.url+path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body||{})});
     const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j;
@@ -56,9 +57,10 @@ const ONLINE={
     if(d.t==='hello' && this.role()==='host'){ if(!this.peers.includes(from)) this.peers.push(from);
       if(d.ver!==this.ver()) this.say('对方的游戏版本和你不一样，结果可能对不上', 'The other player runs a different game version; results may not match');
       else this.say('对方已加入（'+this.me.code+'）。两边选好后点开始', 'Player joined ('+this.me.code+'). Press Start when both teams are picked');
-      this.send(from, {t:'team', side:'L', ids:teams.L, map:curMap? curMap.id : null}); if(teams.R.length) this.send(from, {t:'team', side:'R', ids:teams.R});
+      this.send(from, {t:'team', side:'L', ids:teams.L, defs:this.defs(teams.L), map:curMap? curMap.id : null}); if(teams.R.length) this.send(from, {t:'team', side:'R', ids:teams.R, defs:this.defs(teams.R)});
       this.send(from, {t:'opt', ctrl:this.ctrl}); }
     else if(d.t==='team' && (d.side==='L'||d.side==='R') && Array.isArray(d.ids) && d.side!==this.mySide()){
+      if(d.defs && typeof CUSTOM!=='undefined') CUSTOM.adopt(d.defs);
       const ids=d.ids.filter(id=>ROSTER.some(c=>c.id===id)).slice(0, MAX_TEAM); this.remote[d.side]=ids; teams[d.side]=ids.slice();
       if(d.map){ const m=MAPS.find(m=>m.id===d.map); if(m && (!curMap || curMap.id!==m.id)){ applyMap(m); renderMaps(); } }
       if(this.role()==='host') for(const p of this.peers) if(p!==from) this.send(p, d);          // 房主转给观战的人
@@ -72,7 +74,7 @@ const ONLINE={
     if(!this.me || this._in) return; this._in=true;
     const mine=this.mySide();
     for(const s of ['L','R']){
-      if(s===mine){ if(JSON.stringify(teams[s])!==JSON.stringify(this.remote[s])){ this.remote[s]=teams[s].slice(); this.cast({t:'team', side:s, ids:teams[s], map:this.role()==='host' && curMap ? curMap.id : null}); } }
+      if(s===mine){ if(JSON.stringify(teams[s])!==JSON.stringify(this.remote[s])){ this.remote[s]=teams[s].slice(); this.cast({t:'team', side:s, ids:teams[s], defs:this.defs(teams[s]), map:this.role()==='host' && curMap ? curMap.id : null}); } }
       else if(JSON.stringify(teams[s])!==JSON.stringify(this.remote[s])){ teams[s]=this.remote[s].slice(); renderTeam(s); renderList(s); }
     }
     const b=document.getElementById('start');
@@ -82,13 +84,15 @@ const ONLINE={
   hostStart(){
     if(this.role()!=='host') return;
     if(running || !(teams.L.length && teams.R.length && this.peers.length)) return;
-    const d={t:'start', seed:(this.native()*4294967296)>>>0, L:teams.L.slice(), R:teams.R.slice(), map:curMap? curMap.id : null, ver:this.ver(),
+    const d={t:'start', seed:(this.native()*4294967296)>>>0, L:teams.L.slice(), R:teams.R.slice(), defs:this.defs(teams.L.concat(teams.R)), map:curMap? curMap.id : null, ver:this.ver(),
              ctrl:this.ctrl && this.linkOpen, rec:!!recMode};
     for(const p of this.peers){ if(p==='g1' && this.linkOpen) this.p2p(d); else this.send(p, d); }      // 直连通着就走直连，对方马上收到
     this.run(d);
   },
   run(d){
     const m=MAPS.find(m=>m.id===d.map); if(m) applyMap(m);
+    if(d.defs && typeof CUSTOM!=='undefined') CUSTOM.adopt(d.defs);
+    if(!d.L.concat(d.R).every(id=>ROSTER.some(c=>c.id===id))){ this.say('对方队伍里有这边没有的角色，开不了', 'The other team has a hero this side does not have'); return; }
     teams.L=d.L.slice(); teams.R=d.R.slice(); this.remote={L:d.L.slice(), R:d.R.slice()}; this.theirs=null; this.mine=null;
     if(d.ctrl && this.role()==='watch'){ this.say('这一局是联机操控，不能观战', 'This match is player-controlled and cannot be watched'); return; }
     this.sim=true; this.acc=0; this.seed=d.seed;
