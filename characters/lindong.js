@@ -45,6 +45,6 @@ registerSkill('devour', {
 registerHero({ id:'lindong', color:'#7d8cff', emblem:'vortex', name:'林动', src:'武动乾坤',
   size:'中', hp:'中', speed:'中', contact:'中', kiteDist:150,
   skill:{type:'devour', range:'大', castRange:260, cd:3.8, dur:2.4, pull:170, dps:42},
-  desc:'吞噬祖符：在最近敌人脚下开一个黑洞，持续2.4秒——范围内的敌人被往中心拽，并持续掉血。跑得慢的会被拖住，跑得快的能挣出去。',
+  desc:'吞噬祖符：在最近敌人脚下开一个黑洞，持续2.4秒，范围内的敌人被往中心拽，并持续掉血。跑得慢的会被拖住，跑得快的能挣出去。',
   i18n:{name:'Lin Dong', src:'Wu Dong Qian Kun',
-    desc:'Devouring Symbol: opens a black hole under the nearest enemy for 2.4s — enemies inside are dragged toward its centre and take damage over time. Slow heroes get held; fast ones can break out.'} });
+    desc:'Devouring Symbol: opens a black hole under the nearest enemy for 2.4s: enemies inside are dragged toward its centre and take damage over time. Slow heroes get held; fast ones can break out.'} });

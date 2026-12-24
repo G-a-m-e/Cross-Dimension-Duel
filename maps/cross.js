@@ -13,5 +13,5 @@ registerMap({
   ],
   hazards:[],
   desc:'四角封死只剩十字通道，正中立着四根小方柱。视线被切碎，走廊里贴脸遭遇战极多。',
-  descEn:'The corners are walled off into a cross of corridors with four small pillars at the crossing. Sight lines break constantly — expect point-blank ambushes.'
+  descEn:'The corners are walled off into a cross of corridors with four small pillars at the crossing. Sight lines break constantly, so expect point-blank ambushes.'
 });

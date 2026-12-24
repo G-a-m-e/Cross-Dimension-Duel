@@ -8,5 +8,5 @@ registerMap({
   ],
   hazards:[],
   desc:'又窄又长，两道错位隔墙把场地切成三段。躲无可躲，AoE 和撞击流的天堂。',
-  descEn:'Long and cramped, split into three segments by two staggered walls. Nowhere to run — heaven for AoE and rammers.'
+  descEn:'Long and cramped, split into three segments by two staggered walls. Nowhere to run: heaven for AoE and rammers.'
 });

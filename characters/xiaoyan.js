@@ -25,4 +25,4 @@ registerHero({ id:'xiaoyan', color:'#ff6b35', emblem:'flame', name:'萧炎', src
     skill:{type:'projectileAoe', throwCD:1.3, homing:1.6, proj:'中', aoeRange:'大', aoeDmg:'高'},
     desc:'佛怒火莲：间隔投掷火莲（轻微追踪），命中敌人或墙壁爆炸，大范围AoE（高伤害）。' ,
     i18n:{name:'Xiao Yan', src:'Battle Through the Heavens',
-    desc:"Buddha's Fury Lotus: periodically hurls a homing lotus that explodes on hitting an enemy or wall — large AoE, high damage."} });
+    desc:"Buddha's Fury Lotus: periodically hurls a homing lotus that explodes on hitting an enemy or wall, large AoE, high damage."} });

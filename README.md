@@ -6,12 +6,12 @@
 
 **▶️ [Play in your browser](https://larryzpl123.github.io/Cross-Dimension-Duel/) · 点这里直接在浏览器里玩**
 
-A dependency-free, build-free **ball-battle auto-simulator** in the style of the viral WeChat/Bilibili "little ball" fight videos — except every ball is a **simplified skill kit of a web-novel protagonist**. Balls bounce around an arena, use their abilities, and fight until one side is left standing.
+A dependency-free, build-free **ball-battle auto-simulator** in the style of the viral WeChat/Bilibili "little ball" fight videos, except every ball is a **simplified skill kit of a web-novel protagonist**. Balls bounce around an arena, use their abilities, and fight until one side is left standing.
 
-一个**零依赖、零构建**的小球对战模拟器，灵感来自微信视频号 / B 站上火的小球对战视频——只不过每个小球都是一位**玄幻小说主角的技能简化版**。小球在竞技场里弹跳、放技能，直到一方获胜。
+一个**零依赖、零构建**的小球对战模拟器，灵感来自微信视频号 / B 站上火的小球对战视频，只不过每个小球都是一位**玄幻小说主角的技能简化版**。小球在竞技场里弹跳、放技能，直到一方获胜。
 
-> Built with plain HTML + Canvas + vanilla JavaScript. No build step, no libraries, no server, no package manager — just open `index.html`.
-> 纯 HTML + Canvas + 原生 JS，无需构建、无依赖、无服务器、无包管理器——打开 `index.html` 即可。
+> Built with plain HTML + Canvas + vanilla JavaScript. No build step, no libraries, no server, no package manager. Just open `index.html`.
+> 纯 HTML + Canvas + 原生 JS，无需构建、无依赖、无服务器、无包管理器，打开 `index.html` 即可。
 > Modular by design: one file per hero, one per map, one per pluggable mechanic. Content is listed in a single `manifest.js`, so **adding a hero never touches `index.html`**.
 > 结构是模块化的：一角色一文件、一地图一文件、复杂机制一文件。所有内容登记在单个 `manifest.js` 里，**加角色永远不用动 `index.html`**。
 
@@ -39,14 +39,14 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 
 ## ✨ Features / 功能
 
-- **32 heroes, 32 distinct mechanics** — contact ram, sword volley, AoE lotus, melee sweep, self-heal, bind/DoT-spread, charge one-shot, self-shield + falling-peak stun, revolver + divination dodge, life-drain, chain lightning, execute, self-nova + scaling growth, summons, blink-strike + revive, whole-field rewind, skill-sealing silence, a 13-arrow limited quiver, a black-hole pull, random pills, HP-cost strikes, a telegraphed full-arena slash, and **mitosis** (a community-contributed pluggable mechanic).
-- **Tournament mode (🏆)** — a 32-hero single-elimination bracket that runs itself: 5 rounds, 31 matches, no byes. Default seeding uses the counter-matchup matrix to make every pairing as close to 50/50 as possible. A drawn match is replayed once; if the replay is drawn too, whoever had more HP on the frame before both fell advances (random only if that is equal as well). When it ends, a **full bracket** is drawn on the result screen (losers struck through, byes marked, champion highlighted) and can be exported as a 2× PNG. Tick **Auto-record video** on the select screen and any match — a single 1v1, an NvN team fight or a whole tournament run — is captured straight from the canvas into a video file (short side 1080 px; MP4 where the browser can encode it, otherwise WebM) that downloads when the match or tournament ends — no screen recorder needed. **Turbo record** renders frame by frame as fast as the encoder allows (not in real time) and still produces a normal-speed 60 fps MP4; it is skipped automatically when a human is playing (control mode / local PvP). Every recorded match opens with a card that names both sides and gives each hero's skill in one line, and ends with a winner card (a champion card for tournaments), so the video explains itself.
-- **Skill cooldown UI** — a ring around your controlled hero fills as the skill charges; green + "READY" when castable, with a seconds countdown.
-- **Team builder & NvN mix** — build each side from any mix of heroes (repeats and different heroes allowed), 1v1 up to large team fights.
-- **Control mode & local PvP** — drive a hero yourself (WASD + J), or **1v1 two-player local PvP** on one keyboard (P1 WASD+J / P2 arrows + /). Skills respect cooldown and are manual-only; basic attacks (e.g. Klein's revolver) stay automatic.
-- **Archetype AI** — melee chases, ranged kites, chargers flee, and one hero ("Han Li") flees & heals below half HP then re-engages.
-- **Randomness** — crits, damage variance, and lotus-radius variance swing individual matches.
-- **Strength Test Lab (⚙️)** — round-robin every hero vs every hero, 10/20/100 runs each, at 1v1–5v5, run instantly in the background into a power ranking. Exports JSON incl. a **counter-matchup matrix**. Scored separately from your real win-rate data.
+- **32 heroes, 32 distinct mechanics**: contact ram, sword volley, AoE lotus, melee sweep, self-heal, bind/DoT-spread, charge one-shot, self-shield + falling-peak stun, revolver + divination dodge, life-drain, chain lightning, execute, self-nova + scaling growth, summons, blink-strike + revive, whole-field rewind, skill-sealing silence, a 13-arrow limited quiver, a black-hole pull, random pills, HP-cost strikes, a telegraphed full-arena slash, and **mitosis** (a community-contributed pluggable mechanic).
+- **Tournament mode (🏆)**: a 32-hero single-elimination bracket that runs itself: 5 rounds, 31 matches, no byes. Default seeding uses the counter-matchup matrix to make every pairing as close to 50/50 as possible. A drawn match is replayed once; if the replay is drawn too, whoever had more HP on the frame before both fell advances (random only if that is equal as well). When it ends, a **full bracket** is drawn on the result screen (losers struck through, byes marked, champion highlighted) and can be exported as a 2× PNG. Tick **Auto-record video** on the select screen and any match (a single 1v1, an NvN team fight or a whole tournament run) is captured straight from the canvas into a video file (short side 1080 px; MP4 where the browser can encode it, otherwise WebM) that downloads when the match or tournament ends. No screen recorder needed. **Turbo record** renders frame by frame as fast as the encoder allows (not in real time) and still produces a normal-speed 60 fps MP4; it is skipped automatically when a human is playing (control mode / local PvP). Every recorded match opens with a card that names both sides and gives each hero's skill in one line, and ends with a winner card (a champion card for tournaments), so the video explains itself.
+- **Skill cooldown UI**: a ring around your controlled hero fills as the skill charges; green + "READY" when castable, with a seconds countdown.
+- **Team builder & NvN mix**: build each side from any mix of heroes (repeats and different heroes allowed), 1v1 up to large team fights.
+- **Control mode & local PvP**: drive a hero yourself (WASD + J), or **1v1 two-player local PvP** on one keyboard (P1 WASD+J / P2 arrows + /). Skills respect cooldown and are manual-only; basic attacks (e.g. Klein's revolver) stay automatic.
+- **Archetype AI**: melee chases, ranged kites, chargers flee, and one hero ("Han Li") flees & heals below half HP then re-engages.
+- **Randomness**: crits, damage variance, and lotus-radius variance swing individual matches.
+- **Strength Test Lab (⚙️)**: round-robin every hero vs every hero, 10/20/100 runs each, at 1v1–5v5, run instantly in the background into a power ranking. Exports JSON incl. a **counter-matchup matrix**. Scored separately from your real win-rate data.
 
 <p align="center">
   <img src="figures/shot-testlab.png" alt="强度测试台 / Strength test lab" width="520">
@@ -54,9 +54,9 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 <p align="center"><i>强度榜不是拍脑袋定的：300 组配对 × 每组数百局，跑的是真实游戏代码</i></p>
 
 - **Segmented HP bars** (one notch = 20 HP), shield bars, **1×–8× speed**, pause, and a 60s timeout rule so no match stalls forever.
-- **Win-rate tracking** — stores only match count + wins (compact). Copy / export / import as JSON.
-- **Light / dark theme** — sun/moon toggle (top-right), remembered like the language setting.
-- **Fits the window** — when the window is too short or narrow, the arena scales down proportionally so the whole field and the buttons stay on screen.
+- **Win-rate tracking**: stores only match count + wins (compact). Copy / export / import as JSON.
+- **Light / dark theme**: sun/moon toggle (top-right), remembered like the language setting.
+- **Fits the window**: when the window is too short or narrow, the arena scales down proportionally so the whole field and the buttons stay on screen.
 - **8 maps** with distinct shapes: rectangles, a circle, a diamond, cross-shaped corridors, plus hazard zones and an electrified boundary.
 
 ---
@@ -69,7 +69,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | **1 / 2 / 4 / 8** | Speed ×1 / ×2 / ×4 / ×8 |
 | **WASD** / **J** | P1: move / cast skill *(control & PvP)* |
 | **Arrows** / **/** | P2: move / cast skill *(local PvP)* |
-| **R** | Recording mode — hides all UI, big names, floating damage numbers |
+| **R** | Recording mode: hides all UI, big names, floating damage numbers |
 | **P** | Save a 2× high-res PNG screenshot of the current frame |
 
 ---
@@ -78,38 +78,38 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 
 | Hero | Source | Mechanic |
 |---|---|---|
-| 基石 Cornerstone | Pure Stats | Fast, tanky contact ram — can ram through shields |
+| 基石 Cornerstone | Pure Stats | Fast, tanky contact ram, can ram through shields |
 | 纪宁 Ji Ning | 莽荒纪 Desolate Era | Six orbiting swords charge → homing volley → regen → repeat |
-| 萧炎 Xiao Yan | 斗破苍穹 Battle Through the Heavens | Fire-lotus projectile, explodes on hit/wall — large AoE |
+| 萧炎 Xiao Yan | 斗破苍穹 Battle Through the Heavens | Fire-lotus projectile, explodes on hit/wall, large AoE |
 | 韩立 Han Li | 凡人修仙传 A Mortal's Journey | Slow heavy-blade sweep; "run & heal" 2nd phase below half HP |
 | 石昊 Shi Hao | 完美世界 Perfect World | High ram damage + steady self-heal |
 | 唐三 Tang San | 斗罗大陆 Douluo Dalu | Bind: slow + DoT that **spreads** to allies on contact |
 | 罗峰 Luo Feng | 吞噬星空 Swallowed Star | Long charge → one-shot; **charges faster with more enemies**, floored at 6.66s |
 | 克莱恩 Klein | 诡秘之主 Lord of the Mysteries | Revolver + divination → brief dodge of single-target attacks (not AoE) |
 | 磐岳 Panyue | 原创 Original | Thick self-refreshing shield + falling-peak petrify |
-| 赵千夜 Zhao Qianye | 永夜君王 Nightfall King | Blood drain — damage converts into own HP |
+| 赵千夜 Zhao Qianye | 永夜君王 Nightfall King | Blood drain: damage converts into own HP |
 | 林雷 Linley | 盘龙 Coiling Dragon | Chain lightning, up to 3 jumps with decay |
-| 方里 Fang Li | 直死无限 Infinite Death Perception | Execute — erases enemies below 35% HP (pierces shields) |
+| 方里 Fang Li | 直死无限 Infinite Death Perception | Execute: erases enemies below 35% HP (pierces shields) |
 | 叶凡 Ye Fan | 遮天 Shrouding the Heavens | Self-centred AoE nova + damage grows over the match |
 | 秦牧 Qin Mu | 牧神记 Records of the Human Emperor | Summons temporary herd spirits to fight |
 | 王林 Wang Lin | 仙逆 Renegade Immortal | Blink-strike + revives once at half HP |
-| 古尘沙 Gu Chensha | 龙符 Dragon Talisman | Enshrine — every enemy death permanently stacks +22% damage |
-| 陆离 Lu Li | 不灭龙帝 Immortal Dragon Emperor | Rage — the lower his HP the harder he hits, plus knockback |
-| 李七夜 Li Qiye | 帝霸 Emperor Domination | Undying — any single hit capped at 12% max HP; piercing line attack |
+| 古尘沙 Gu Chensha | 龙符 Dragon Talisman | Enshrine: every enemy death permanently stacks +22% damage |
+| 陆离 Lu Li | 不灭龙帝 Immortal Dragon Emperor | Rage: the lower his HP the harder he hits, plus knockback |
+| 李七夜 Li Qiye | 帝霸 Emperor Domination | Undying: any single hit capped at 12% max HP; piercing line attack |
 | 时宇 Shi Yu | 不科学御兽 Unscientific Beast Taming | One permanent pet that evolves the longer it lives |
-| 张衍 Zhang Yan | 大道争锋 Dao Contention | Counter window — reflects 100% of incoming damage |
-| 苏铭 Su Ming | 求魔 Beseech the Devil | Devil Mark — marked enemy takes +50% damage from ALL sources |
-| 江南 Jiang Nan | 帝尊 Di Zun | Aura — allies within radius deal +30% damage |
-| 方寒 Fang Han | 永生 Immortality | Eternal — max HP keeps growing all match |
-| 李越 Li Yue | 超时空穿越 Cross-Time Traveller | Time rewind — snaps HP & position back 4 seconds |
-| 古月方源 Fang Yuan | 蛊真人 Reverend Insanity | Spring Autumn Cicada — rewinds the WHOLE field 5→4→3→2→1s (5 uses), **reviving anyone who died in that window** and erasing summons/split cells that did not exist yet; he starts at 80% strength but his own +7%/s growth is never undone, and each use costs him 3% crit chance |
-| 细胞博士 Dr. Cell | 原创·哈利 Original by Harry | Mitosis — takes damage normally; every time the colony has lost another 20% of its starting HP, its healthiest cell splits into two (HP is conserved), up to 4 splits / 5 cells. AoE clears the colony fast; single-target attackers have to pick the cells off one by one. A community-contributed hero + the first **pluggable mechanic** |
-| 孟浩 Meng Hao | 我欲封天 I Shall Seal the Heavens | Seal — a hit silences the target for 1s: it cannot use its skill, only move and ram |
-| 宁缺 Ning Que | 将夜 Nightfall | Thirteen arrows — only 13 for the whole match; straight, non-homing, blocked by obstacles, and they hit harder the farther they fly. Out of arrows = weak ram only |
-| 林动 Lin Dong | 武动乾坤 Wu Dong Qian Kun | Devour — opens a black hole under the nearest enemy that drags enemies toward its centre and damages them over time |
-| 白小纯 Bai Xiaochun | 一念永恒 A Will Eternal | Alchemy — eats a random pill every 2s: heal / haste / power, or the furnace backfires (AoE around him, and he loses HP too) |
-| 李火旺 Li Huowang | 道诡异仙 Dao of the Bizarre Immortal | Pain for power — every strike costs 7% of his own current HP; the lower his HP, the harder the strike |
-| 陈平安 Chen Ping'an | 剑来 Sword of Coming | Sky-splitting sword — a telegraphed slash (the line turns red when it locks) that cuts from him to the far edge of the arena, ignoring obstacles |
+| 张衍 Zhang Yan | 大道争锋 Dao Contention | Counter window: reflects 100% of incoming damage |
+| 苏铭 Su Ming | 求魔 Beseech the Devil | Devil Mark: marked enemy takes +50% damage from ALL sources |
+| 江南 Jiang Nan | 帝尊 Di Zun | Aura: allies within radius deal +30% damage |
+| 方寒 Fang Han | 永生 Immortality | Eternal: max HP keeps growing all match |
+| 李越 Li Yue | 超时空穿越 Cross-Time Traveller | Time rewind: snaps HP & position back 4 seconds |
+| 古月方源 Fang Yuan | 蛊真人 Reverend Insanity | Spring Autumn Cicada: rewinds the WHOLE field 5→4→3→2→1s (5 uses), **reviving anyone who died in that window** and erasing summons/split cells that did not exist yet; he starts at 80% strength but his own +7%/s growth is never undone, and each use costs him 3% crit chance |
+| 细胞博士 Dr. Cell | 原创·哈利 Original by Harry | Mitosis: takes damage normally; every time the colony has lost another 20% of its starting HP, its healthiest cell splits into two (HP is conserved), up to 4 splits / 5 cells. AoE clears the colony fast; single-target attackers have to pick the cells off one by one. A community-contributed hero + the first **pluggable mechanic** |
+| 孟浩 Meng Hao | 我欲封天 I Shall Seal the Heavens | Seal: a hit silences the target for 1s: it cannot use its skill, only move and ram |
+| 宁缺 Ning Que | 将夜 Nightfall | Thirteen arrows: only 13 for the whole match; straight, non-homing, blocked by obstacles, and they hit harder the farther they fly. Out of arrows = weak ram only |
+| 林动 Lin Dong | 武动乾坤 Wu Dong Qian Kun | Devour: opens a black hole under the nearest enemy that drags enemies toward its centre and damages them over time |
+| 白小纯 Bai Xiaochun | 一念永恒 A Will Eternal | Alchemy: eats a random pill every 2s: heal / haste / power, or the furnace backfires (AoE around him, and he loses HP too) |
+| 李火旺 Li Huowang | 道诡异仙 Dao of the Bizarre Immortal | Pain for power: every strike costs 7% of his own current HP; the lower his HP, the harder the strike |
+| 陈平安 Chen Ping'an | 剑来 Sword of Coming | Sky-splitting sword: a telegraphed slash (the line turns red when it locks) that cuts from him to the far edge of the arena, ignoring obstacles |
 
 Adding a hero = one new file in `characters/` + **one line in `manifest.js`** (never touch `index.html`). See **Project structure** below.
 加角色 = `characters/` 里加一个文件 + **在 `manifest.js` 里加一行**（不用动 index.html），详见下方「项目结构」。
@@ -135,12 +135,12 @@ Per-unit fine-tuning fields: `speedMul`, `hpMul`, `contactCD`, `critChance` / `c
 **V2 (done):** 32 heroes / 32 mechanics · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · EN/中 i18n · strength test lab.
 
 **V3 (next):**
-1. **Online multiplayer PvP** — needs a server + net-sync; a separate project.
+1. **Online multiplayer PvP**: needs a server + net-sync; a separate project.
 2. NvN / mixed-team balance pass (current tuning targets 1v1).
 3. Polish: hero enable/disable UI (32 is a long list), skill SFX.
 
-📄 **[`tech_debrief.md`](tech_debrief.md)** — retrospective on four design calls I got wrong, and what caught each one (geometry bug disguised as an AI bug · balance that had fitted itself to that bug · a metric that measured the wrong thing · reasoning that got "fun" backwards).
-📄 **[`技术复盘.md`](技术复盘.md)** — 同一篇复盘的中文版。
+📄 **[`tech_debrief.md`](tech_debrief.md)**: retrospective on four design calls I got wrong, and what caught each one (geometry bug disguised as an AI bug · balance that had fitted itself to that bug · a metric that measured the wrong thing · reasoning that got "fun" backwards).
+📄 **[`技术复盘.md`](技术复盘.md)**: 同一篇复盘的中文版。
 
 ---
 
@@ -188,7 +188,7 @@ registerMap({ id:'x', name:'名字', nameEn:'Name', w:400, h:600,
   desc:'中文', descEn:'English' });
 ```
 
-> 用的是传统 `<script>` 标签而非 ES modules —— 这样双击 `index.html` 就能玩。ES modules 在 `file://` 下会被 CORS 拦死，必须起本地服务器。
+> 用的是传统 `<script>` 标签而非 ES modules，这样双击 `index.html` 就能玩。ES modules 在 `file://` 下会被 CORS 拦死，必须起本地服务器。
 
 ## 🗺️ Maps / 地图
 
@@ -208,7 +208,7 @@ registerMap({ id:'x', name:'名字', nameEn:'Name', w:400, h:600,
 ## 🛠️ Tech / 技术
 
 - No dependencies, no build step.
-- Circle-circle collision (no physics engine needed — balls are circles).
+- Circle-circle collision (no physics engine needed, since balls are circles).
 - Deterministic-enough simulation; the headless test loop reuses the exact game update code, so the balance lab matches real play.
 
 ---

@@ -26,6 +26,6 @@ registerSkill('blink', {
 registerHero({ id:'wanglin', color:'#a06cd5', emblem:'arrow', name:'王林', src:'仙逆',
     size:'中', hp:'中', speed:'中', contact:'中', revive:{hpFrac:0.5},
     skill:{type:'blink', dmg:'高', cd:2.4},
-    desc:'瞬移突袭：闪现到最近敌人身旁并重击（高伤）。逆天改命——阵亡时复活一次（半血）。' ,
+    desc:'瞬移突袭：闪现到最近敌人身旁并重击（高伤）。逆天改命：阵亡时复活一次（半血）。' ,
     i18n:{name:'Wang Lin', src:'Renegade Immortal',
-    desc:'Blink strike: teleports beside the nearest enemy and hits hard. Defies fate — revives once at half HP on death.'} });
+    desc:'Blink strike: teleports beside the nearest enemy and hits hard. Defies fate: revives once at half HP on death.'} });

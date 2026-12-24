@@ -9,5 +9,5 @@ registerMap({
     {x:430, y:430, r:52,  dps:8},
   ],
   desc:'中央一大片熔岩，对角还有两处小熔泉，站进去持续掉血。逼你在夹缝里周旋，回血/护盾流吃香。',
-  descEn:'A large central lava pool plus two smaller vents on the diagonal — standing in them drains HP. Forces edge-play; healers and shields thrive.'
+  descEn:'A large central lava pool plus two smaller vents on the diagonal; standing in them drains HP. Forces edge-play; healers and shields thrive.'
 });

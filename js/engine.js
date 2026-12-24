@@ -1341,8 +1341,8 @@ function showResultDom(winner){
   const idsShown=[...new Set([...teams.L,...teams.R])];
   $('#statLine').innerHTML = idsShown.map(id=>{
     const wr=winRate(id);
-    return L(nm(id)+'：'+stat(id).games+'场 / 胜率 '+(wr!==null?(wr*100).toFixed(0)+'%':'—'),
-             nm(id)+': '+stat(id).games+' games / '+(wr!==null?(wr*100).toFixed(0)+'%':'—')+' WR');
+    return L(nm(id)+'：'+stat(id).games+'场 / 胜率 '+(wr!==null?(wr*100).toFixed(0)+'%':'-'),
+             nm(id)+': '+stat(id).games+' games / '+(wr!==null?(wr*100).toFixed(0)+'%':'-')+' WR');
   }).join('　·　');
 }
 $('#pause').onclick=()=>{ paused=!paused; $('#pause').textContent=paused?L('继续','Resume'):L('暂停','Pause'); recSync(); };
@@ -1510,7 +1510,7 @@ function tourRematch(){
   teams.L=[a]; teams.R=[b];
   startBattle();
   setIntro(L('第'+roundNo+'轮 · 第'+matchNo+'场 · 加赛','Round '+roundNo+' · Match '+matchNo+' · Rematch'),
-           L('上一场平局，重打一场','Last game was a draw — play it again'));
+           L('上一场平局，重打一场','Last game was a draw. Play it again'));
   introT=2.0;                               // 加赛的两个人刚介绍过，开场卡不用再停那么久
 }
 function tourFinish(champId){

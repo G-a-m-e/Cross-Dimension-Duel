@@ -25,6 +25,6 @@ registerSkill('shield', {
 registerHero({ id:'panyue', color:'#d9a441', emblem:'shield', name:'磐岳', src:'原创',
   size:'大', hp:'中', speed:'慢', contact:'低',
   skill:{type:'shield', shieldAmt:85, shieldCD:3.0, meteorCD:13, meteorR:185, meteorDmg:'中', petrify:1.3},
-  desc:'磐岩护盾：极慢、伤害极低，但护盾每3秒刷满——持续输出不够就打不穿他。每13秒召落岳砸场，超大范围，命中石化定身1.3秒。',
+  desc:'磐岩护盾：极慢、伤害极低，但护盾每3秒刷满，持续输出不够就打不穿他。每13秒召落岳砸场，超大范围，命中石化定身1.3秒。',
   i18n:{name:'Panyue', src:'Original',
-    desc:'Bedrock Aegis: very slow with almost no damage, but his shield refills every 3s — sustained DPS below the threshold simply cannot break through. Every 13s he calls down a falling peak: huge AoE, petrifies for 1.3s.'} });
+    desc:'Bedrock Aegis: very slow with almost no damage, but his shield refills every 3s; sustained DPS below the threshold simply cannot break through. Every 13s he calls down a falling peak: huge AoE, petrifies for 1.3s.'} });

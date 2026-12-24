@@ -17,6 +17,6 @@ registerSkill('nova', {
 registerHero({ id:'yefan', color:'#cd7f32', emblem:'orb', name:'叶凡', src:'遮天',
     size:'大', hp:'高', speed:'中', contact:'中', growth:{rate:0.022, max:1.0},
     skill:{type:'nova', dmg:'高', range:'中', cd:2.4},
-    desc:'荒古圣体：以自身为中心的爆发（中范围AoE），且越战越强——伤害随对局时间成长，最高翻倍。' ,
+    desc:'荒古圣体：以自身为中心的爆发（中范围AoE），且越战越强：伤害随对局时间成长，最高翻倍。' ,
     i18n:{name:'Ye Fan', src:'Shrouding the Heavens',
     desc:'Primordial Sacred Body: a self-centred AoE burst, and grows stronger the longer the match runs (damage scales up to double).'} });

@@ -24,6 +24,6 @@ registerSkill('eternal', {
 registerHero({ id:'fanghan', color:'#a8e6cf', emblem:'infinity', name:'方寒', src:'永生',
   size:'中', hp:'中', speed:'中', contact:'中',
   skill:{type:'eternal', dmg:'高', range:'中', cd:1.4, growRate:0.028, growMax:1.2},
-  desc:'永生不朽：生命上限随对局时间持续增长（最高+120%，且同步补满增量）。开局普通，拖越久越难杀死——快攻队的噩梦。',
+  desc:'永生不朽：生命上限随对局时间持续增长（最高+120%，且同步补满增量）。开局普通，拖越久越难杀死，是快攻队的噩梦。',
   i18n:{name:'Fang Han', src:'Immortality',
-    desc:'Undying: his maximum HP keeps growing as the match runs (up to +120%, with the gain added to current HP). Ordinary early, nearly unkillable late — a nightmare for rush comps.'} });
+    desc:'Undying: his maximum HP keeps growing as the match runs (up to +120%, with the gain added to current HP). Ordinary early, nearly unkillable late, a nightmare for rush comps.'} });

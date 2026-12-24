@@ -26,4 +26,4 @@ registerHero({ id:'zhangyan', color:'#4dd0a7', emblem:'mirror', name:'张衍', s
   skill:{type:'counter', cd:4.2, dur:2.6},
   desc:'算尽天机：常驻反伤25%；开启反震窗口2.2秒，期间受到的伤害100%原样弹回攻击者。越猛的对手越怕他，但对持续小伤害的敌人收效有限。',
   i18n:{name:'Zhang Yan', src:'Dao Contention',
-    desc:'Calculates every move: 25% passive damage reflection; his counter window (2.2s) throws 100% of incoming damage straight back. The harder the enemy hits, the worse it is for them — but chip damage barely feeds it.'} });
+    desc:'Calculates every move: 25% passive damage reflection; his counter window (2.2s) throws 100% of incoming damage straight back. The harder the enemy hits, the worse it is for them, but chip damage barely feeds it.'} });

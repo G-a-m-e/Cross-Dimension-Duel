@@ -36,6 +36,6 @@ registerSkill('pierce', {
 registerHero({ id:'liqiye', color:'#6b6b7a', emblem:'skull', name:'李七夜', src:'帝霸',
   size:'中', hp:'中', speed:'中', contact:'低', capHit:0.12, kiteDist:200,
   skill:{type:'pierce', dmg:'高', cd:1.7, length:300, width:14},
-  desc:'万古不死：任何一次伤害最多只能削掉他12%总血——秒杀、斩杀、爆发全部无效，只能被慢慢磨死。剑指苍穹射出穿透直线，打中一条线上的所有敌人。',
+  desc:'万古不死：任何一次伤害最多只能削掉他12%总血，秒杀、斩杀、爆发全部无效，只能被慢慢磨死。剑指苍穹射出穿透直线，打中一条线上的所有敌人。',
   i18n:{name:'Li Qiye', src:'Emperor Domination',
-    desc:'Eternally undying: any single hit is capped at 12% of his max HP — one-shots, executes and burst are all neutralised; he can only be ground down. His piercing sword-line damages every enemy in a straight line.'} });
+    desc:'Eternally undying: any single hit is capped at 12% of his max HP: one-shots, executes and burst are all neutralised; he can only be ground down. His piercing sword-line damages every enemy in a straight line.'} });

@@ -48,6 +48,6 @@ registerHero({ id:'baixiaochun', color:'#ffd6a5', emblem:'cauldron', name:'白�
   size:'中', hp:'高', speed:'中', contact:'中', contactCD:0.6,
   skill:{type:'alchemy', cd:2.0, pHeal:0.30, pHaste:0.25, pPower:0.25,
          heal:0.20, haste:1.5, power:2.0, buffDur:3.0, range:'中', dmg:'高', backfire:0.08},
-  desc:'炼丹：每2秒吃一颗随机丹药——回春丹(回20%血) / 疾风丹(3秒加速50%) / 暴血丹(3秒伤害翻倍) / 炸炉(炸伤周围敌人，自己也掉8%血)。同一场对局，手气好坏差很多。',
+  desc:'炼丹：每2秒吃一颗随机丹药：回春丹(回20%血) / 疾风丹(3秒加速50%) / 暴血丹(3秒伤害翻倍) / 炸炉(炸伤周围敌人，自己也掉8%血)。同一场对局，手气好坏差很多。',
   i18n:{name:'Bai Xiaochun', src:'A Will Eternal',
-    desc:'Alchemy: every 2s he eats a random pill — Heal (+20% HP) / Haste (+50% speed for 3s) / Power (double damage for 3s) / Backfire (the furnace explodes: AoE damage around him, and he loses 8% HP). The same matchup swings a lot on luck.'} });
+    desc:'Alchemy: every 2s he eats a random pill: Heal (+20% HP) / Haste (+50% speed for 3s) / Power (double damage for 3s) / Backfire (the furnace explodes: AoE damage around him, and he loses 8% HP). The same matchup swings a lot on luck.'} });

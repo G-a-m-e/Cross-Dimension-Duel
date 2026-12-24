@@ -21,6 +21,6 @@ registerSkill('seal', {
 registerHero({ id:'menghao', color:'#f28482', emblem:'seal', name:'孟浩', src:'我欲封天',
   size:'中', hp:'中', speed:'中', contact:'中', kiteDist:100,
   skill:{type:'seal', dmg:'高', range:'大', cd:2.2, dur:1.0},
-  desc:'封印：命中最近的敌人并封住它1秒——期间它放不出任何技能，只能移动和撞击。专克靠技能吃饭的角色，对纯撞击型几乎没用。',
+  desc:'封印：命中最近的敌人并封住它1秒，期间它放不出任何技能，只能移动和撞击。专克靠技能吃饭的角色，对纯撞击型几乎没用。',
   i18n:{name:'Meng Hao', src:'I Shall Seal the Heavens',
-    desc:'Seal: strikes the nearest enemy and seals it for 1s — it cannot use its skill at all, only move and ram. Shuts down skill-reliant heroes; nearly useless against pure rammers.'} });
+    desc:'Seal: strikes the nearest enemy and seals it for 1s: it cannot use its skill at all, only move and ram. Shuts down skill-reliant heroes; nearly useless against pure rammers.'} });
