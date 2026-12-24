@@ -1278,7 +1278,8 @@ function checkEnd(){
    6) 渲染
    ===================================================================== */
 function draw(){
-  const P=pal();
+  const P=pal(); FX.sync();                 // 特效都在 js/fx.js：只画，不影响胜负
+
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle=P.bg; ctx.fillRect(0,0,W,H);
   // 场地形状：非矩形时把外侧挖空
@@ -1314,60 +1315,16 @@ function draw(){
     ctx.fillStyle=P.obs; ctx.fill();
     ctx.strokeStyle=P.obsEdge; ctx.lineWidth=2; ctx.stroke();
   }
-  // 爆炸
-  for(const ex of explosions){
-    const p=ex.t/ex.max;
-    ctx.beginPath(); ctx.arc(ex.x,ex.y,ex.r*p,0,6.29);
-    ctx.fillStyle=`rgba(255,140,60,${0.35*(1-p)})`; ctx.fill();
-    ctx.strokeStyle=`rgba(255,200,90,${0.9*(1-p)})`; ctx.lineWidth=3; ctx.stroke();
-  }
-  // 陨石（预警 → 冲击）
-  for(const m of meteors){
-    if(m.warn>0){
-      const p=1-m.warn/0.9;
-      ctx.beginPath(); ctx.arc(m.x,m.y,m.range,0,6.283);
-      ctx.setLineDash([7,7]); ctx.strokeStyle='rgba(255,175,80,.55)'; ctx.lineWidth=2; ctx.stroke(); ctx.setLineDash([]);
-      const fy=m.y-(1-p)*240;
-      ctx.beginPath(); ctx.arc(m.x,fy,17,0,6.283); ctx.fillStyle='#8a5636'; ctx.fill();
-      ctx.strokeStyle='#d99a5a'; ctx.lineWidth=2; ctx.stroke();
-    } else {
-      const p=m.flash/0.3;
-      ctx.beginPath(); ctx.arc(m.x,m.y,m.range*(1-0.12*p),0,6.283);
-      ctx.fillStyle=`rgba(255,150,70,${0.4*p})`; ctx.fill();
-      ctx.strokeStyle=`rgba(255,220,120,${p})`; ctx.lineWidth=4; ctx.stroke();
-    }
-  }
-  // 投掷物（火莲）
-  for(const p of projectiles){
-    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.29);
-    ctx.fillStyle='#ff8a3c'; ctx.fill();
-    ctx.strokeStyle='#ffd27a'; ctx.lineWidth=2; ctx.stroke();
-  }
-  // 连锁闪电
-  for(const b of bolts){
-    const a=b.t/0.22;
-    ctx.strokeStyle=`rgba(150,215,255,${a})`; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.moveTo(b.x1,b.y1); ctx.lineTo(b.x2,b.y2); ctx.stroke();
-    ctx.strokeStyle=`rgba(255,255,255,${a*0.8})`; ctx.lineWidth=1.2; ctx.stroke();
-  }
-  // 左轮子弹
-  for(const b of bullets){
-    ctx.beginPath(); ctx.arc(b.x,b.y,3.5,0,6.29); ctx.fillStyle='#ffd24a'; ctx.fill();
-    ctx.strokeStyle='#7a5a10'; ctx.lineWidth=1; ctx.stroke();
-  }
-  // 御剑
-  for(const s of swords){
-    const a=Math.atan2(s.vy,s.vx);
-    ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(a);
-    ctx.strokeStyle='#bfe3ff'; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.moveTo(-10,0); ctx.lineTo(10,0); ctx.stroke();
-    ctx.restore();
-  }
+  for(const ex of explosions) FX.explosion(ctx, ex);
+  for(const m of meteors) FX.meteor(ctx, m);                         // 陨石（预警 → 冲击）
+  for(const p of projectiles) FX.lotus(ctx, p.x, p.y, p.r*1.5, battleT*4, 1);
+  for(const b of bolts) FX.bolt(ctx, b.x1, b.y1, b.x2, b.y2, '150,215,255', b.t/0.22, (b.x2+b.y2)|0, 3);
+  for(const b of bullets) FX.bullet(ctx, b);
+  for(const s of swords) FX.flyingSword(ctx, s);
   // 蓝银缠绕连线（画在球体下层）
   for(const f of fighters){
     if(f.alive() && f.c.skill.type==='entangle' && f.sk.tetherT>0 && f.sk.tether && f.sk.tether.alive()){
-      ctx.strokeStyle='rgba(120,180,255,.75)'; ctx.lineWidth=3;
-      ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(f.sk.tether.x,f.sk.tether.y); ctx.stroke();
+      FX.vine(ctx, f.x, f.y, f.sk.tether.x, f.sk.tether.y, 0.9, 1);
     }
   }
   // 角色
@@ -1379,28 +1336,14 @@ function draw(){
       const prog=Math.max(0,1-f.sk.t/st.chargeTime);
       ctx.beginPath(); ctx.arc(f.x,f.y,f.r+5+prog*12,0,6.283*prog);
       ctx.strokeStyle=`rgba(255,90,120,${0.35+0.6*prog})`; ctx.lineWidth=3; ctx.stroke();
-      if(f.sk.beam){ ctx.strokeStyle='rgba(255,80,120,.95)'; ctx.lineWidth=6;
-        ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(f.sk.beam.x,f.sk.beam.y); ctx.stroke(); }
     }
+    FX.back(ctx, f);                                                   // 身后的装束（剑、翅膀、机甲、火焰……）
     // 技能自定义绘制：角色文件里的 draw(f,ctx,s) 钩子
     { const d=SKILLS[st.type]; if(d && d.draw) d.draw(f, ctx, st); }
     // 机制自定义绘制：mechanics/*.js 里的 draw(f,ctx,p) 钩子
     if(f.mechDef && f.mechDef.draw) f.mechDef.draw(f, ctx, f.mechP);
-    // 通用连线残影：任何设置了 sk.beam 的技能（蓄力秒杀有自己的画法）
-    if(f.sk.beam && st.type!=='chargeNuke'){
-      const a=Math.max(0,f.sk.beam.t/0.25);
-      const col=(SKILLS[st.type]||{}).beamColor || '200,200,255';
-      ctx.strokeStyle=`rgba(${col},${a})`; ctx.lineWidth=4;
-      ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(f.sk.beam.x,f.sk.beam.y); ctx.stroke();
-    }
     // 韩立重剑横扫
-    if(st.type==='meleeSwing' && f.sk.swinging){
-      const R=f.r+st.reach, a0=f.sk.aim-st.arc/2, cur=a0+st.arc*f.sk.swingProg;
-      ctx.strokeStyle='rgba(170,235,150,.25)'; ctx.lineWidth=9;
-      ctx.beginPath(); ctx.arc(f.x,f.y,R,a0,cur); ctx.stroke();
-      ctx.strokeStyle='rgba(190,245,170,.95)'; ctx.lineWidth=4;
-      ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(f.x+Math.cos(cur)*R,f.y+Math.sin(cur)*R); ctx.stroke();
-    }
+    if(st.type==='meleeSwing' && f.sk.swinging) FX.swing(ctx, f, st);
     // 石昊回血光环
     if(st.type==='regen' && f.hp<f.maxHp){
       ctx.beginPath(); ctx.arc(f.x,f.y,f.r+3,0,6.283);
@@ -1420,9 +1363,7 @@ function draw(){
       for(let k=0;k<s.count;k++){
         const ang=f.sk.ang+k*(Math.PI*2/s.count);
         const sx=f.x+Math.cos(ang)*s.orbitR, sy=f.y+Math.sin(ang)*s.orbitR;
-        ctx.save(); ctx.translate(sx,sy); ctx.rotate(ang+Math.PI/2);
-        ctx.strokeStyle='#9fd4ff'; ctx.lineWidth=2.5;
-        ctx.beginPath(); ctx.moveTo(0,-7); ctx.lineTo(0,7); ctx.stroke(); ctx.restore();
+        FX.sword(ctx, sx, sy, ang+Math.PI/2, 24, '95,180,240', 1);
       }
     }
     // 球体
@@ -1430,6 +1371,7 @@ function draw(){
     ctx.fillStyle=f.c.color || f.color; ctx.fill();          // 角色专属主色
     ctx.strokeStyle=f.color; ctx.lineWidth=3.5; ctx.stroke(); // 外圈=阵营色（蓝左/红右）
     if(f.c.emblem) drawEmblem(ctx, f.c.emblem, f.x, f.y, f.r*0.62, 'rgba(15,18,26,.82)'); // 图腾
+    FX.front(ctx, f);                                                  // 手里的武器、机甲的胳膊
     // 石化：灰岩覆盖
     if(f.stunT>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283);
       ctx.fillStyle='rgba(140,140,155,.6)'; ctx.fill(); }
@@ -1493,6 +1435,7 @@ function draw(){
   }
   // 盖在球体上层的技能绘制：角色文件里的 drawOver(f,ctx,s) 钩子（例如牢笼的栅栏要压在被关的人身上）
   for(const f of fighters){ const d=SKILLS[f.c.skill.type]; if(d && d.drawOver && f.alive()) d.drawOver(f, ctx, f.c.skill); }
+  FX.over(ctx);                                                        // 出手、命中、火星
   if(recMode || introT>0) drawRecOverlay();
   if(outroT>0 && outroInfo) drawOutro();
 }

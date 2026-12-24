@@ -27,8 +27,6 @@ registerSkill('prophet', {
     const k=f.sk;
     if(f.blocks>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r+7,0,6.283); ctx.setLineDash([4,5]);
       ctx.strokeStyle='rgba(150,235,255,.8)'; ctx.lineWidth=2; ctx.stroke(); ctx.setLineDash([]); }
-    if(k.ctr){ ctx.strokeStyle=`rgba(255,255,255,${k.ctr.t/0.25})`; ctx.lineWidth=4;
-      ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(k.ctr.x,k.ctr.y); ctx.stroke(); }
   }
 });
 registerHero({ id:'yien', pack:2, color:'#9be7f5', emblem:'seer', name:'伊恩', src:'高天之上',

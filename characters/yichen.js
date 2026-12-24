@@ -34,8 +34,7 @@ registerSkill('painChain', {
   },
   drawOver(f, ctx, s){
     const k=f.sk;
-    if(k.chain && k.chain.who.alive()){ const e=k.chain.who; ctx.setLineDash([5,3]); ctx.strokeStyle='rgba(210,215,225,.95)'; ctx.lineWidth=3;
-      ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(e.x,e.y); ctx.stroke(); ctx.setLineDash([]); }
+    if(k.chain && k.chain.who.alive()){ const e=k.chain.who; FX.chain(ctx, f.x, f.y, e.x, e.y, '215,220,230', 1, 5*Math.sin(battleT*30)); }
     if(k.bleed>0 && k.bleedAt){ const t=1-k.bleed/0.6; ctx.beginPath(); ctx.arc(k.bleedAt.x,k.bleedAt.y,14+46*t,0,6.283); ctx.strokeStyle='rgba(235,50,60,'+(1-t)+')'; ctx.lineWidth=5; ctx.stroke(); }
   }
 });
