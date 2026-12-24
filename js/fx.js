@@ -7,7 +7,7 @@ const FX=(function(){
   let last=-1, parts=[], strikes=[], seen=new WeakMap(), exSeen=new WeakMap(), seed=1;
   const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
   const hs=(a,b)=>{ const v=sin(a*127.1+b*311.7)*43758.5453; return v-Math.floor(v); };   // 固定的伪随机：同一道特效每一帧形状一致
-  const T=()=>battleT;
+  const T=()=>battleT+tailT;          // tailT：对局结束后定格那一会儿，特效接着走（engine.js）
   const rgba=(c,a)=>'rgba('+c+','+max(0,min(1,a)).toFixed(3)+')';
   const hexRgb=h=>{ const n=parseInt(String(h||'#c8c8ff').slice(1),16); return ((n>>16)&255)+','+((n>>8)&255)+','+(n&255); };
   const PMAX=260;
@@ -280,7 +280,7 @@ const FX=(function(){
     if(ty==='skySplit'){ if(k.flash && k.flash!==o.flash){ strike('sky',k.flash.x,k.flash.y,k.flash.x+cos(Math.atan2(k.flash.ey-k.flash.y,k.flash.ex-k.flash.x))*1100,k.flash.y+sin(Math.atan2(k.flash.ey-k.flash.y,k.flash.ex-k.flash.x))*1100,'255,228,150',{w:s.width}); } o.flash=k.flash; }
     if(ty==='mecha'){ if(o.had && !k.had) burst(f.x,f.y,16,190,'150,160,180',4,0.7,4); o.had=k.had; } }
   function sync(){
-    let dt=battleT-last; if(last<0 || dt<0 || dt>1.5){ reset(); dt=0; } last=battleT; if(dt<=0) return;
+    const now=T(); let dt=now-last; if(last<0 || dt<0 || dt>1.5){ reset(); dt=0; } last=now; if(dt<=0) return;
     for(const p of parts){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; const q=Math.pow(0.06,dt); p.vx*=q; p.vy*=q; } parts=parts.filter(p=>p.t<p.life);
     for(const s of strikes) s.t+=dt; strikes=strikes.filter(s=>s.t<s.dur);
     for(const f of fighters){ const o=rec(f), al=f.alive();

@@ -606,7 +606,7 @@ function drawIntroCards(p){
 }
 function startBattle(){
   if(window.BGM) BGM.start();               // 背景音乐（js/bgm.js）：极速录制和无画面测试时它自己不会响
-  fighters=[]; projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; battleT=0;
+  fighters=[]; projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; battleT=0; tailT=0; tailLeft=0;
   const spawn=(ids, side)=>{
     const cs=ids.map(id=>ROSTER.find(cc=>cc.id===id));
     const spots=spawnSpots(cs.length, side, Math.max(0, ...cs.map(c=>tier('size', c.size))));
@@ -664,7 +664,7 @@ function runHeadlessMatch(idL, idR, ts){
     fighters.push(new Fighter(cL,'L',W*0.22,yy));
     fighters.push(new Fighter(cR,'R',W*0.78,yy)); }
   applyMatchup();
-  projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; battleT=0; headless=true;
+  projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; battleT=0; tailT=0; tailLeft=0; headless=true;
   const maxSteps=Math.ceil(MATCH_MAX/0.016)+5;
   let winner='draw';
   for(let s=0;s<maxSteps;s++){
@@ -708,19 +708,28 @@ function runStrengthTestAsync(REP, ts, onProgress, onDone){
   chunk();
 }
 
+// 对局结束后战斗时间（battleT）停住，特效另外走自己的钟（tailT），不然最后一击的剑光、爆炸会停在第一帧。只管画面，不碰胜负和血量
+let tailT=0, tailLeft=0;
+function tailStep(dt){ tailT+=dt;
+  for(const ex of explosions) ex.t+=dt; explosions=explosions.filter(ex=>ex.t<ex.max);
+  for(const b of bolts) b.t-=dt; bolts=bolts.filter(b=>b.t>0);
+  for(const fl of floaters){ fl.t-=dt; fl.y-=26*dt; } floaters=floaters.filter(fl=>fl.t>0); }
+
 function loop(t){
   if(turbo) return;                      // 极速录制时由 turboLoop 驱动，不走实时帧循环
-  if(!running && outroT<=0) return;
+  if(!running && outroT<=0 && tailLeft<=0) return;
   let dt=(t-lastT)/1000; lastT=t; dt=Math.min(dt,0.033);
   // 一局刚打完：战斗已停，但还要继续出帧把"某某获胜"卡画出来
   if(outroT>0){
     // 倍速下这张卡也缩短，但最多按 2 倍缩——8 倍速下再按 8 倍缩就一闪而过看不清了
-    outroT -= dt*Math.min(speedMul,2);
+    outroT -= dt*Math.min(speedMul,2); tailStep(dt*Math.min(speedMul,2));
     draw(); recFrame();
     if(outroT<=0){ const go=outroNext; outroNext=null; outroInfo=null; if(go) go(); }
     else animId=requestAnimationFrame(loop);
     return;
   }
+  // 最后一击之后的定格：人不动，特效接着放完
+  if(!running){ const d=dt*Math.min(speedMul,2); tailLeft-=d; tailStep(d); draw(); recFrame(); if(tailLeft>0) animId=requestAnimationFrame(loop); return; }
   // 倍速 = 每帧多跑几个物理子步（不拉大单步，避免穿模）
   if(!paused || ONLINE.lock){                         // 联机操控时不能单方面暂停
     if(ONLINE.sim){                                   // 联机对战：固定步长 + 带种子的随机数，两边才能算出同一场。倍速只是多走几步，不影响结果
@@ -1280,7 +1289,7 @@ function ffaCheck(){
   ffa.rank=all;
   const w = live.length===0 ? L('同归于尽','Mutual destruction') : (over && live.length>1 ? L('时间到 · ','Time · ') : '')+nm(all[0].id)+(over && live.length>1 ? L(' 血量领先',' leads on HP') : '');
   ffa.draw = live.length===0;
-  if(turbo){ turbo.freezeT=0.5; turbo.freezeFn=showResult.bind(null,w); } else setTimeout(showResult.bind(null,w), 500/Math.min(speedMul,2));
+  if(turbo){ turbo.freezeT=0.5; turbo.freezeFn=showResult.bind(null,w); } else { tailLeft=0.5; setTimeout(showResult.bind(null,w), 500/Math.min(speedMul,2)); }
 }
 function checkEnd(){
   if(ffa) return ffaCheck();
@@ -1317,7 +1326,7 @@ function checkEnd(){
   recordResult(wIds, lIds);
   // 定格半秒看清最后一击；倍速下同样缩短（和结算卡一样最多按 2 倍缩）
   if(turbo){ turbo.freezeT=0.5; turbo.freezeFn=showResult.bind(null,winner); }   // 极速录制：定格也按游戏内时间走
-  else setTimeout(showResult.bind(null,winner), 500/Math.min(speedMul,2));
+  else { tailLeft=0.5; setTimeout(showResult.bind(null,winner), 500/Math.min(speedMul,2)); }
 }
 
 /* =====================================================================
@@ -1651,7 +1660,7 @@ function backToSelect(){
   ONLINE.quit();                           // 联机对局中途退出：告诉对方，并把随机数换回平常的
   recStop(0); turboStop(0);                // 中途退出：已录的部分照样存盘
   running=false; cancelAnimationFrame(animId); keyState={}; players={1:null,2:null};
-  tour=null; ffa=null; introT=0; outroT=0; outroInfo=null; outroNext=null;
+  tour=null; ffa=null; introT=0; tailLeft=0; outroT=0; outroInfo=null; outroNext=null;
   floaters=[]; hideBracket(); hudHidden=false; $('#hud').style.display='flex';
   $('#battle').style.display='none'; $('#result').style.display='none';
   $('#select').style.display='flex';
@@ -1732,7 +1741,7 @@ function ensureMatrix(cb){
     if(p<todo.length) setTimeout(chunk,0); else { btn.textContent=old; btn.disabled=false; done(); } })();
 }
 // 两两配对：按模式决定谁碰谁
-function makePairs(list, mode){
+function makePairs(list, mode, first){
   const pool=list.slice(), pairs=[];
   if(mode==='seed' && strengthRank){
     // 强弱分区：最强 vs 最弱，让顶尖种子尽量晚相遇（决赛才是最强对决）
@@ -1756,6 +1765,22 @@ function makePairs(list, mode){
     for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
     while(pool.length>=2) pairs.push([pool.shift(), pool.shift()]);
   }
+  // 第一轮任何签表都不排决一死战；势均力敌签表后面几轮也尽量不排。
+  // 上面是一对一对挑的，挑到最后可能只剩完克局，所以排完再拿它和别的对阵换人，换到没有为止
+  if(first || mode==='close'){
+    const bad=(a,b)=>!!(udMult(a,b)||udMult(b,a));
+    const gap=(a,b)=>{ const w=mode==='close' && matchupWR && (matchupWR[a]||{})[b]; return typeof w==='number' ? Math.abs(w-0.5) : 0; };
+    for(let g=0; g<200; g++){
+      const i=pairs.findIndex(p=>bad(p[0],p[1])); if(i<0) break;
+      const [a,b]=pairs[i]; let best=null, bs=1e9;
+      for(let j=0;j<pairs.length;j++){ if(j===i) continue; const [c,d]=pairs[j];
+        for(const [p,q] of [[[a,c],[d,b]],[[a,d],[c,b]]]){ if(bad(p[0],p[1])||bad(q[0],q[1])) continue;
+          const s=Math.max(gap(p[0],p[1]),gap(q[0],q[1])); if(s<bs){ bs=s; best=[j,p,q]; } } }
+      if(best){ pairs[i]=best[1]; pairs[best[0]]=best[2]; continue; }
+      if(!first || pairs.length<3) break;                                  // 人太少，换不开
+      const j=(i+1+Math.floor(Math.random()*(pairs.length-1)))%pairs.length, [c,d]=pairs[j]; pairs[i]=[a,c]; pairs[j]=[d,b];      // 一步换不开：先随便换一次再试
+    }
+  }
   return {pairs, bye: pool.length? pool[0] : null};   // 奇数人时剩一个轮空
 }
 const TOUR_EVEN_KEY='ctdz_tour_even';
@@ -1767,7 +1792,9 @@ function tourStart(mode){
   const m = mode || ($('#tourmode')? $('#tourmode').value : 'close');
   const run=()=>{
     // 参赛名额固定 TOUR_SIZE 人：角色比这多时每届随机抽，保证签表永远是满的（5 轮、没有轮空）
-    let ids=tourIds();                                   // 自制角色默认不参加锦标赛，勾了才进
+    let ids, r;
+    for(let tries=0; tries<40; tries++){                   // 抽到的 32 人偶尔怎么配都躲不开完克局：重抽，保证第一轮没有决一死战
+    ids=tourIds();                                         // 自制角色默认不参加锦标赛，勾了才进
     if(ids.length>TOUR_SIZE){
       // 默认更出名的（更早的弹）更容易入选：每个角色的权重是下一弹角色的两倍。勾了"平均抽取"就人人一样
       // 带权不放回抽样：每人算 random^(1/权重)，取最大的 TOUR_SIZE 个
@@ -1777,7 +1804,8 @@ function tourStart(mode){
       ids=ids.slice(0,TOUR_SIZE);
       for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
     }
-    const r=makePairs(ids, m);
+    r=makePairs(ids, m, true);
+    if(!r.pairs.some(([a,b])=>udMult(a,b)||udMult(b,a))) break; }
     // log: 每场比赛一条 {round,a,b,w}；byes: 每轮轮空的人。结束后靠这两样重建对阵树
     tour={ round:1, mode:m, pairs:r.pairs, idx:0, next:r.bye?[r.bye]:[], matchN:0,
            log:[], byes:{}, total:ids.length };
@@ -2010,10 +2038,10 @@ async function turboLoop(){
   while(turbo===T && !T.err){
     if(paused){ await new Promise(r=>setTimeout(r,100)); continue; }
     if(outroT>0){
-      outroT-=dt; turboFrame();
+      outroT-=dt; tailStep(dt); turboFrame();
       if(outroT<=0){ const go=outroNext; outroNext=null; outroInfo=null; if(go) go(); }
     } else if(T.freezeT>0){
-      T.freezeT-=dt; turboFrame();
+      T.freezeT-=dt; tailStep(dt); turboFrame();
       if(T.freezeT<=0){ const fn=T.freezeFn; T.freezeFn=null; if(fn) fn(); }
     } else if(running){
       update(dt); turboFrame();
