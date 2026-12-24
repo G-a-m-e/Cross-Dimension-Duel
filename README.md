@@ -112,7 +112,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 时宇 Shi Yu | 不科学御兽 Unscientific Beast Taming | One permanent pet that evolves the longer it lives |
 | 张衍 Zhang Yan | 大道争锋 Dao Contention | Counter window: reflects 100% of incoming damage |
 | 苏铭 Su Ming | 求魔 Beseech the Devil | Devil Mark: marked enemy takes +50% damage from ALL sources |
-| 江南 Jiang Nan | 帝尊 Di Zun | Aura: allies within radius deal +30% damage |
+| 江南 Jiang Nan | 帝尊 Di Zun | Aura: allies within radius deal +20% damage |
 | 方寒 Fang Han | 永生 Immortality | Eternal: max HP keeps growing all match |
 | 李越 Li Yue | 超时空穿越 Cross-Time Traveller | Time rewind: snaps HP & position back 4 seconds |
 | 古月方源 Fang Yuan | 蛊真人 Reverend Insanity | Spring Autumn Cicada: rewinds the WHOLE field 5→4→3→2→1s (5 uses), **reviving anyone who died in that window** and erasing summons/split cells that did not exist yet; he starts at 80% strength but his own +7%/s growth is never undone, and each use costs him 3% crit chance |

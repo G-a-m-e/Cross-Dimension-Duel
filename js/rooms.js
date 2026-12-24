@@ -30,14 +30,14 @@ const ROOMS={
     if(m.t==='you'){ this.n=m.n; this.busy=false; }
     else if(m.t==='no'){ const T={ gone:['没有这个房间，可能已经关了','No such room; it may have closed'], ver:['对方的游戏版本或数值和你不一样，进不去。两边都刷新一下页面','That room runs a different game version. Refresh both pages'], playing:['这间房正在打，等这局结束再进','That room is mid-match; join when it ends'], full:['房间满了','The room is full'] }[m.why]||['进不去','Could not join']; this.drop(); this.say(T[0],T[1]); this.refresh(); }
     else if(m.t==='closed'){ this.drop(); this.say('房间太久没动静，已经关闭','The room closed after being idle'); }
-    else if(m.t==='room'){ this.room=m; this.autoEnd=m.auto ? Date.now()+m.auto : 0; const s=m.seats.find(x=>x.n===this.n); if(s && !s.ok) this.pick=null;
+    else if(m.t==='room'){ this.room=m; this.autoEnd=m.auto ? Date.now()+m.auto : 0;            // 我刚选的人可能还在路上，所以这里不能看到"没选好"就清掉；清空只在一局结束时做
       if(m.map && curMap && curMap.id!==m.map && !this.live){ const x=MAPS.find(a=>a.id===m.map); if(x){ applyMap(x); renderMaps(); } }
       if(!m.map && m.host===this.n && curMap) this.tx({t:'opt', map:curMap.id});
       clearInterval(this.timer); this.timer = this.autoEnd ? setInterval(()=>this.clock(), 500) : null; this.draw(); }
     else if(m.t==='start') this.run(m);
-    else if(m.t==='end'){ if(!m.same) this.msg=L('注意：有设备算出来的结果不一样','Warning: some devices computed a different result'); this.draw(); }
+    else if(m.t==='end'){ this.pick=null; if(!m.same) this.msg=L('注意：有设备算出来的结果不一样','Warning: some devices computed a different result'); this.draw(); }
   },
-  choose(id){ const c=ROSTER.find(x=>x.id===id); if(!c || !this.room) return; this.pick=id; const def=c.custom ? CUSTOM.defsFor([id])[0]||null : null; this.tx({t:'pick', id, def}); this.draw(); },
+  choose(id){ const c=ROSTER.find(x=>x.id===id); if(!c || !this.room || this.room.phase!=='wait') return; this.pick=id; const def=c.custom ? CUSTOM.defsFor([id])[0]||null : null; this.tx({t:'pick', id, def}); this.draw(); },
 
   /* ---------- 开打 ---------- */
   ids(){ return this.live.ids; },

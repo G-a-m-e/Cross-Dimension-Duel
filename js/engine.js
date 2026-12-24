@@ -133,7 +133,7 @@ function badgeRow(c){
   const parts = [`${L('体型','Size')} ${T(c.size)}`, `${L('血','HP')} ${c.hp? T(c.hp) : c.hpRaw}`, `${L('速','Spd')} ${T(c.speed)}`, `${L('撞','Ram')} ${T(c.contact)}`];
   const s=c.skill, def=SKILLS[s.type];
   if(def&&def.badges) parts.push(...def.badges(s,L,tierL));
-  if(c.revive)                  parts.push((c.revive.times||1)>1 ? L('复活'+c.revive.times+'次','Revives x'+c.revive.times) : L('复活一次','Revive once'));
+  if(c.revive && !(c.revive.times>99)) parts.push((c.revive.times||1)>1 ? L('复活'+c.revive.times+'次','Revives x'+c.revive.times) : L('复活一次','Revive once'));
   if(c.growth)                  parts.push(L('越战越强','Scales up'));
   if(c.custom){ const pc=v=>Math.round(v*100)+'%';             // 自制角色加的通用属性也写在卡上
     if(c.unstoppable && !c.baseHas.unstoppable) parts.push(L('不吃控制','Control-immune'));
