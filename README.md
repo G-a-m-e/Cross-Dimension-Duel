@@ -282,7 +282,7 @@ registerMap({ id:'x', name:'名字', nameEn:'Name', w:400, h:600,
 
 ## 📜 License / 许可
 
-Copyright (C) 2026 Larry Zhong and Harry Zhong.
+Copyright (C) 2026 Peilin Larry Zhong and Henry Zhong.
 
 The code and the original characters are free software under the **GNU General Public License, version 3** (see [`LICENSE`](LICENSE)). You may use, modify and share them; any version you distribute has to stay under the same license, with its source available. There is no warranty.
 代码和原创角色以 **GNU 通用公共许可证第 3 版（GPL-3.0）** 发布（见 [`LICENSE`](LICENSE)）。可以自由使用、修改和分享；你发布的任何改版都必须沿用同一许可证并公开源码。不提供任何担保。
