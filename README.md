@@ -162,7 +162,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 天衍 Tianyan | 原创 Original | *Set 3.* Deduction: counters the opponent's movement style and sidesteps skills as they come out |
 | 风先生 Mr. Wind | 原创·哈利 Original by Harry | *Set 3.* Gale: accelerates without limit; ram damage scales with how deep he sinks into the target |
 | 孟川 Meng Chuan | 沧元图 Cang Yuan Tu | *Set 3.* Thunder: dashes through his target as lightning and lands behind it |
-| 邓肯 Duncan | 深海余烬 Deep Sea Embers | *Set 3.* Spirit fire: burns heroes, and turns any summon it touches to his side |
+| 邓肯·艾布诺马尔 Duncan Abnomar | 深海余烬 Deep Sea Embers | *Set 3.* Spirit fire: burns heroes, and turns any summon it touches to his side |
 | 范闲 Fan Xian | 庆余年 Joy of Life | *Set 3.* Sniper: a telegraphed heavy shot at any range that the first body on the line absorbs |
 | 韩萧 Han Xiao | 超神机械师 The Legendary Mechanic | *Set 3.* Mech: fights inside a mech that explodes when destroyed and is rebuilt on a timer |
 | 牧尘 Mu Chen | 大主宰 The Great Ruler | *Set 3.* Immortal golden body: periodically becomes a bigger, harder-hitting, tougher giant |
