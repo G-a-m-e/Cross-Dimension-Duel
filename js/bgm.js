@@ -1,6 +1,6 @@
 // js/bgm.js  对战背景音乐：用 Web Audio 现场合成，不带任何音频文件
 // 150 BPM，A 小调。结构：4 小节前奏 → A 段 8 小节（琶音 + 主题）→ B 段 8 小节（高八度旋律）→ 回到 A 段循环
-// 只在实时对战时播放；极速录制和强度测试是离线跑的，不出声。开关记在 localStorage。
+// 主界面和实时对战都播放（第一次点击或按键之后才能出声）；极速录制和强度测试是离线跑的，不出声。开关记在 localStorage。
 (function(){
   const KEY='ctdz_music';
   let on=(()=>{ try{ return localStorage.getItem(KEY)!=='0'; }catch(e){ return true; } })();
@@ -47,14 +47,14 @@
     // 鼓：四拍底鼓，二四拍军鼓，反拍踩镲；每四小节最后半拍军鼓滚奏
     if(s%4===0 && !(sec==='I' && bar===0 && s>0 && s<8)) kick(t);
     if(sec!=='I' || bar>=2){ if(s===4||s===12) noise(t,0.13,0.42,'bandpass',1900); }
-    if(sec!=='I' || bar>=1){ if(s%4===2) noise(t,0.045,0.16,'highpass',7500); else if(sec==='B' && s%2===1) noise(t,0.025,0.07,'highpass',9000); }
+    if(sec!=='I' || bar>=1){ if(s%4===2) noise(t,0.04,0.10,'highpass',7000); else if(sec==='B' && s%2===1) noise(t,0.02,0.035,'highpass',8000); }
     if(last && s>=12) noise(t,0.07,0.2+0.07*(s-12),'bandpass',2300);
     // 贝斯：八分音符推进，带八度跳
     if(s%2===0){ const pat=[0,0,12,0,0,12,0,7][e]; tone('sawtooth', hz(ch[0]+pat), t, S16*1.7, 0.30, 620); }
-    // 琶音：十六分音符，前奏后半段渐入
-    if(sec!=='I' || bar>=2){
-      const seq=[1,2,3,2,1,2,3,2, 3,2,1,2,3,2,1,3], oct=(s>=8 && sec==='B')?12:0;
-      tone('square', hz(ch[seq[s]]+12+oct), t, S16*0.85, sec==='I'?0.05:0.075, 2600);
+    // 琶音：三角波，压在后面当铺垫。A 段只走八分音符，B 段才加密到十六分；音色太亮太密会变成一串"滴滴"
+    if((sec!=='I' || bar>=2) && (sec==='B' || s%2===0)){
+      const seq=[1,2,3,2,1,2,3,2, 3,2,1,2,3,2,1,3];
+      tone('triangle', hz(ch[seq[s]]+12), t, S16*(sec==='B'?1.1:1.8), sec==='B'?0.05:0.06, 1500);
     }
     // 铺底：每小节一个长和弦（B 段更亮）
     if(s===0 && sec!=='I'){ for(let i=1;i<4;i++) tone('sawtooth', hz(ch[i]), t, S16*15.5, 0.035, sec==='B'?1700:1100, i*4-6); }
@@ -62,8 +62,8 @@
     if(mel && s%2===0 && mel[e]){
       let len=1; while(e+len<8 && !mel[e+len]) len++;
       const d=S16*2*len*0.92, m=mel[e];
-      tone('sawtooth', hz(m), t, d, 0.11, 3400, -7); tone('sawtooth', hz(m), t, d, 0.11, 3400, 7);
-      tone('square', hz(m-12), t, d, 0.03, 1500);
+      tone('sawtooth', hz(m), t, d, 0.10, 2300, -7); tone('sawtooth', hz(m), t, d, 0.10, 2300, 7);
+      tone('triangle', hz(m-12), t, d, 0.05, 1200);
     }
   }
   function tick(){
@@ -106,11 +106,14 @@
   function toggle(){
     on=!on; try{ localStorage.setItem(KEY, on?'1':'0'); }catch(e){}
     label();
-    if(!on) stop(); else if(typeof running!=='undefined' && running) start();
+    if(!on) stop(); else start();
   }
   window.BGM={ start, stop, toggle, label, isOn:()=>on, isPlaying:()=>!!timer, node:()=>master };
 
-  // 引擎在 startBattle / backToSelect / applyLang 里调用 BGM.start / stop / label
+  // 引擎在 startBattle / applyLang 里调用 BGM.start / label
   const btn=document.getElementById('music'); if(btn) btn.onclick=toggle;
+  // 主界面也播：浏览器不允许没有用户操作就出声，所以等第一次点击或按键再开始
+  const first=()=>{ start(); if(timer || !on){ removeEventListener('pointerdown',first,true); removeEventListener('keydown',first,true); } };
+  addEventListener('pointerdown',first,true); addEventListener('keydown',first,true);
   label();
 })();

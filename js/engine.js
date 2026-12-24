@@ -450,7 +450,7 @@ class Fighter{
   }
   alive(){ return this.hp>0; }
   curSpeed(){ return this.slowT>0 ? this.speed*this.slowMul : this.speed; }
-  enemies(){ return fighters.filter(f=>f.alive() && f.team!==this.team); }
+  enemies(){ const rm=this.realm||0; return fighters.filter(f=>f.alive() && f.team!==this.team && (f.realm||0)===rm); }   // realm：被拉进鬼域的人和域外的人互相选不中
   nearestEnemy(){
     let best=null,bd=1e9;
     for(const e of this.enemies()){ const d=(e.x-this.x)**2+(e.y-this.y)**2; if(d<bd){bd=d;best=e;} }
@@ -478,16 +478,18 @@ function spawnSpots(n, side, maxR){
 /* ---------- 开场卡：标题 + 双方每个角色的技能一句话 ---------- */
 // 技能一句话 = 角色描述的第一句
 function skillLine(c){
-  let t=(cDesc(c)||'').replace(/\*\*/g,'');
-  if(LANG==='en'){ const m=t.match(/^.*?[.!?](?=\s|$)/); if(m) t=m[0]; }
-  else { const i=t.indexOf('。'); if(i>0) t=t.slice(0,i+1); }
-  return t.trim();
+  const t=(cDesc(c)||'').replace(/\*\*/g,'').trim();
+  // 取开头的句子：第一句太短（讲不清机制）就把下一句也带上，够一定长度为止
+  const parts = LANG==='en' ? (t.match(/[^.!?]+[.!?]+(\s|$)/g)||[t]) : (t.match(/[^。]+。?/g)||[t]);
+  const need = LANG==='en' ? 90 : 30;
+  let out=''; for(const p of parts){ out+=p; if(out.trim().length>=need) break; }
+  return out.trim();
 }
 // 按宽度折行（中文逐字、英文逐词；标点不放行首），超过 maxLines 行就截断加省略号
 function wrapLines(c2d, text, maxW, maxLines){
   const toks=text.match(/[A-Za-z0-9%+.,;:'"()\-]+\s*|\s+|[^]/g)||[], lines=[]; let cur='';
   for(const tk of toks){
-    if(cur && !/^[。，、；：！？）》」”’.,;:!?)]/.test(tk) && c2d.measureText(cur+tk).width>maxW){ lines.push(cur.trimEnd()); cur=tk.trimStart(); }
+    if(cur && !/^[。，、；：！？）》」』】〕〉”’.,;:!?)\]}%]/.test(tk) && c2d.measureText(cur+tk).width>maxW){ lines.push(cur.trimEnd()); cur=tk.trimStart(); }
     else cur+=tk;
   }
   if(cur.trim()) lines.push(cur.trimEnd());
@@ -652,8 +654,9 @@ function rollDmg(base, atk){
   let v = base * (1 + (Math.random()*2-1)*DMG_VAR);
   const cc = atk ? atk.critChance : CRIT_CHANCE;
   const cm = atk ? atk.critMult   : CRIT_MULT;
-  if(Math.random() < cc) v *= cm;
-  return v;
+  // 暴击率超过 100% 的部分可以再暴击一次（200% 以上第三次，以此类推）：每多暴击一次再加一份暴击加成
+  let extra=0; for(let c=cc; c>0; c-=1){ if(Math.random() < c) extra += cm-1; }
+  return v * (1+extra);
 }
 // 统一掉血入口：先扣护盾，破盾后才扣血。所有伤害都走这里
 function hurt(f, amt){
@@ -726,6 +729,9 @@ function update(dt){
     if(f.silT>0) f.silT-=dt;                      // 封印
     if(f.cdSlowT>0) f.cdSlowT-=dt;                // 时空印记
     if(f.luckFlash>0) f.luckFlash-=dt; if(f.blockFlash>0) f.blockFlash-=dt;
+    // 压制回血（光阴之外的毒）：这一帧涨回来的血只算一部分
+    if(f.antiHealT>0){ f.antiHealT-=dt; if(f._hp0!==undefined && f.hp>f._hp0) f.hp=f._hp0+(f.hp-f._hp0)*(1-(f.antiHeal||0)); }
+    f._hp0=f.hp;
     f.weak=0;                                     // 领域压制每帧重算
     f.auraBuff=0;                                 // 光环每帧重算（由江南的 tick 填）
     if(f.dotT>0){ f.dotT-=dt; hurt(f, f.dot*dt); }// 缠绕持续伤害
@@ -739,6 +745,13 @@ function update(dt){
   // --- 移动 + 墙壁反弹（恒速手感）+ 轻度索敌 ---
   for(const f of fighters){
     if(!f.alive()) continue;
+    if(f.kb){                             // 被击退：快速滑出去，不是瞬间挪位置。滑行途中自己不能转向；撞到边界或障碍就停
+      const k=f.kb; f.x+=k.vx*dt; f.y+=k.vy*dt; k.t-=dt;
+      const vx0=f.vx, vy0=f.vy; let hit=confine(f); f.vx=vx0; f.vy=vy0;
+      if(!hit && obstacleAt(f.x,f.y,f.r)){ resolveObstacles(f); f.vx=vx0; f.vy=vy0; hit=true; }
+      if(hit || k.t<=0){ f.kb=null; if(hit && k.onSlam) k.onSlam(f); }
+      continue;
+    }
     if(f.stunT>0) continue;               // 石化：不动
     const e=f.nearestEnemy(), sp=f.curSpeed();
     if(f.player){                         // 玩家操控：按该玩家的方向键定方向，无输入则滑行
@@ -775,6 +788,7 @@ function update(dt){
     for(let j=i+1;j<fighters.length;j++){
       const a=fighters[i], b=fighters[j];
       if(!a.alive()||!b.alive()) continue;
+      if((a.realm||0)!==(b.realm||0)) continue;          // 鬼域内外互相穿过
       let dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy), min=a.r+b.r;
       if(d<min && d>0){
         // 分离
@@ -920,6 +934,10 @@ function nearestEnemyPoint(x,y,team){
   let best=null,bd=1e9;
   for(const e of fighters){ if(e.alive()&&e.team!==team){ const d=(e.x-x)**2+(e.y-y)**2; if(d<bd){bd=d;best=e;} } }
   return best;
+}
+// 击退：让目标在 dur 秒内朝 ang 方向滑 dist 这么远。onSlam(目标)：滑行途中撞到边界或障碍时调用
+function knockback(tg, ang, dist, dur, onSlam){
+  tg.kb={ vx:Math.cos(ang)*dist/dur, vy:Math.sin(ang)*dist/dur, t:dur, onSlam:onSlam||null };
 }
 function reflect(f,nx,ny){
   const dot=f.vx*nx+f.vy*ny;
@@ -1431,7 +1449,6 @@ $('#dlbracket').onclick=()=>{
   a.click();
 };
 function backToSelect(){
-  if(window.BGM) BGM.stop();
   recStop(0); turboStop(0);                // 中途退出：已录的部分照样存盘
   running=false; cancelAnimationFrame(animId); keyState={}; players={1:null,2:null};
   tour=null; introT=0; outroT=0; outroInfo=null; outroNext=null;

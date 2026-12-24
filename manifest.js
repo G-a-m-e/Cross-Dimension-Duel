@@ -34,5 +34,6 @@ window.GAME = {
     'handong', 'gaowen', 'chenchangsheng', 'chufeng', 'zhangruochen', 'mofan', 'qinyu', 'tengqingshan',
     'xueying', 'chennan', 'zhangxiaofan', 'xuqian', 'zhouyuan', 'linming', 'duwei', 'lvshu',
     'lichangshou', 'songshuhang', 'qinwentian', 'linfeng', 'zhongyue', 'mengqi',
+    'lusheng', 'weihe', 'yien', 'huaishi', 'fangping', 'liyao', 'renxiaosu', 'leilin', 'yangjian', 'xuqing',
   ],
 };

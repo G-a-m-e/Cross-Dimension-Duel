@@ -195,6 +195,17 @@ const EMBLEMS = {
     c.beginPath(); c.arc(0,0,r*.26,0,6.283); c.fill(); },
   // 孟奇：一半魔一半佛
   halves(c,r){ c.beginPath(); c.arc(0,0,r*.85,0,6.283); c.stroke(); c.beginPath(); c.arc(0,0,r*.85,-1.571,1.571); c.closePath(); c.fill(); },
+  // ---- 第二弹追加 ----
+  plus(c,r){ c.lineWidth=Math.max(2.5,r*.26); c.beginPath(); c.moveTo(-r*.7,0); c.lineTo(r*.7,0); c.moveTo(0,-r*.7); c.lineTo(0,r*.7); c.stroke(); },
+  bead(c,r){ c.beginPath(); c.arc(0,0,r*.8,0,6.283); c.stroke(); c.beginPath(); c.arc(0,0,r*.32,0,6.283); c.fill(); },
+  seer(c,r){ c.beginPath(); c.moveTo(-r*.9,0); c.quadraticCurveTo(0,-r*.8,r*.9,0); c.quadraticCurveTo(0,r*.8,-r*.9,0); c.stroke(); c.beginPath(); c.arc(0,0,r*.28,0,6.283); c.fill(); },
+  sun(c,r){ c.beginPath(); c.arc(0,0,r*.42,0,6.283); c.fill(); for(let k=0;k<8;k++){ const a=k*.7854; c.beginPath(); c.moveTo(Math.cos(a)*r*.6,Math.sin(a)*r*.6); c.lineTo(Math.cos(a)*r*.95,Math.sin(a)*r*.95); c.stroke(); } },
+  blood(c,r){ c.beginPath(); c.moveTo(0,-r*.9); c.quadraticCurveTo(r*.85,r*.15,0,r*.85); c.quadraticCurveTo(-r*.85,r*.15,0,-r*.9); c.fill(); },
+  hexarmor(c,r){ c.beginPath(); for(let k=0;k<6;k++){ const a=-1.571+k*1.0472; c[k?'lineTo':'moveTo'](Math.cos(a)*r*.85,Math.sin(a)*r*.85); } c.closePath(); c.stroke(); c.beginPath(); c.moveTo(0,-r*.4); c.lineTo(0,r*.4); c.moveTo(-r*.35,0); c.lineTo(r*.35,0); c.stroke(); },
+  palace(c,r){ c.beginPath(); c.moveTo(-r*.9,-r*.2); c.lineTo(0,-r*.85); c.lineTo(r*.9,-r*.2); c.closePath(); c.fill(); for(const x of [-r*.55,0,r*.55]){ c.beginPath(); c.moveTo(x,-r*.1); c.lineTo(x,r*.6); c.stroke(); } c.beginPath(); c.moveTo(-r*.85,r*.75); c.lineTo(r*.85,r*.75); c.stroke(); },
+  chip(c,r){ c.strokeRect(-r*.5,-r*.5,r,r); c.fillRect(-r*.18,-r*.18,r*.36,r*.36); for(const t of [-r*.25,r*.25]){ c.beginPath(); c.moveTo(t,-r*.5); c.lineTo(t,-r*.85); c.moveTo(t,r*.5); c.lineTo(t,r*.85); c.moveTo(-r*.5,t); c.lineTo(-r*.85,t); c.moveTo(r*.5,t); c.lineTo(r*.85,t); c.stroke(); } },
+  ghosteye(c,r){ c.beginPath(); c.moveTo(0,-r*.9); c.quadraticCurveTo(r*.75,0,0,r*.9); c.quadraticCurveTo(-r*.75,0,0,-r*.9); c.stroke(); c.beginPath(); c.ellipse(0,0,r*.14,r*.42,0,0,6.283); c.fill(); },
+  vial(c,r){ c.beginPath(); c.moveTo(-r*.25,-r*.85); c.lineTo(r*.25,-r*.85); c.moveTo(-r*.18,-r*.85); c.lineTo(-r*.18,-r*.25); c.lineTo(-r*.65,r*.6); c.quadraticCurveTo(0,r*1.0,r*.65,r*.6); c.lineTo(r*.18,-r*.25); c.lineTo(r*.18,-r*.85); c.stroke(); c.beginPath(); c.moveTo(-r*.45,r*.25); c.lineTo(-r*.65,r*.6); c.quadraticCurveTo(0,r*1.0,r*.65,r*.6); c.lineTo(r*.45,r*.25); c.closePath(); c.fill(); },
   // 召唤物通用：小圆点
   dot(c,r){ c.beginPath(); c.arc(0,0,r*.5,0,6.283); c.fill(); },
 };

@@ -30,6 +30,6 @@ registerSkill('meleeSwing', {
 registerHero({ id:'hanli', color:'#6bbf59', emblem:'blade', name:'韩立', src:'凡人修仙传',
     size:'中', hp:'高', speed:'中', speedMul:1.1, contact:'低', ai:'phase', fleeHeal:20,
     skill:{type:'meleeSwing', dmg:'高', reach:52, arc:1.7, swingCD:3.0},
-    desc:'青竹重剑：近战横扫高伤。二阶段"韩跑跑"：掉到半血就边逃边回血，回到55%以上再转回近战开打。' ,
+    desc:'韩跑跑：掉到半血就边逃边回血，回到55%以上再转回来接着打。平时用青竹重剑近战横扫（高伤）。' ,
     i18n:{name:'Han Li', src:"A Mortal's Journey",
-    desc:"Azure bamboo greatsword: slow heavy melee, sweeps a high-damage frontal arc. Phase 2 'run & heal': below half HP he flees and regenerates, re-engages above 55%."} });
+    desc:"Run and heal: below half HP he flees and regenerates, then re-engages above 55%. Otherwise he fights with the azure bamboo greatsword, a slow, heavy melee sweep (high)."} });

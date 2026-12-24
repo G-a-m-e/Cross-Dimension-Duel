@@ -16,9 +16,7 @@ registerSkill('berserk', {
         if(f.player) f.castQueued=false;
         hitSingle(tg, tier('dmg',s.dmg)*f.dmgMult, f);
         // 拉棺神力：命中把目标震开
-        const a=Math.atan2(tg.y-f.y,tg.x-f.x), kb=s.knock||90;
-        tg.x=Math.max(tg.r,Math.min(W-tg.r, tg.x+Math.cos(a)*kb));
-        tg.y=Math.max(tg.r,Math.min(H-tg.r, tg.y+Math.sin(a)*kb));
+        knockback(tg, Math.atan2(tg.y-f.y,tg.x-f.x), s.knock||90, 0.2);
         f.sk.beam={x:tg.x,y:tg.y,t:0.2}; f.sk.t=s.cd;
       } else if(!f.player){ f.sk.t=0.15; }
     }

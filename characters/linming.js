@@ -13,14 +13,10 @@ registerSkill('spearThrust', {
       if(tg && Math.hypot(tg.x-f.x,tg.y-f.y) < tier('range',s.range)+tg.r && okCast(f)){
         if(f.player) f.castQueued=false;
         if(hitSingle(tg, tier('dmg',s.dmg)*f.dmgMult, f)){
-          // 一小步一小步往后推，途中撞到边界或障碍就算"撞墙"
-          const a=Math.atan2(tg.y-f.y,tg.x-f.x); let slam=false;
-          for(let i=0;i<Math.ceil(s.knock/10) && !slam;i++){
-            tg.x+=Math.cos(a)*10; tg.y+=Math.sin(a)*10;
-            if(confine(tg)) slam=true;
-            else if(obstacleAt(tg.x,tg.y,tg.r)){ resolveObstacles(tg); slam=true; }
-          }
-          if(slam){ hurt(tg, rollDmg(tier('dmg',s.slamDmg)*f.dmgMult, f)); tg.stunT=Math.max(tg.stunT, s.stun); k.slamT=0.35; k.slamAt={x:tg.x,y:tg.y}; }
+          // 把人捅得滑出去，滑行途中撞到边界或障碍就算"撞墙"
+          knockback(tg, Math.atan2(tg.y-f.y,tg.x-f.x), s.knock, 0.22, (t)=>{
+            if(!f.alive()) return;
+            hurt(t, rollDmg(tier('dmg',s.slamDmg)*f.dmgMult, f)); t.stunT=Math.max(t.stunT, s.stun); k.slamT=0.35; k.slamAt={x:t.x,y:t.y}; });
         }
         k.beam={x:tg.x,y:tg.y,t:0.22}; k.t=s.cd;
       } else if(!f.player){ k.t=0.15; }

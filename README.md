@@ -39,7 +39,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 
 ## ✨ Features / 功能
 
-- **54 heroes, 54 distinct mechanics, in two sets**: contact ram, sword volley, AoE lotus, melee sweep, self-heal, bind/DoT-spread, charge one-shot, self-shield + falling-peak stun, revolver + divination dodge, life-drain, chain lightning, execute, self-nova + scaling growth, summons, blink-strike + revive, whole-field rewind, skill-sealing silence, a 13-arrow limited quiver, a black-hole pull, random pills, HP-cost strikes, a telegraphed full-arena slash, and **mitosis** (a community-contributed pluggable mechanic). Set 2 adds cages, turrets, ground arrays, mines, decoys, leashes, delayed damage, stat theft, luck, hit-count shields and more. Each set has its own checkbox on the select screen, and switched-off sets are left out of the hero list, tournaments and the test lab.
+- **64 heroes, 64 distinct mechanics, in two sets**: contact ram, sword volley, AoE lotus, melee sweep, self-heal, bind/DoT-spread, charge one-shot, self-shield + falling-peak stun, revolver + divination dodge, life-drain, chain lightning, execute, self-nova + scaling growth, summons, blink-strike + revive, whole-field rewind, skill-sealing silence, a 13-arrow limited quiver, a black-hole pull, random pills, HP-cost strikes, a telegraphed full-arena slash, and **mitosis** (a community-contributed pluggable mechanic). Set 2 adds cages, turrets, ground arrays, mines, decoys, leashes, delayed damage, stat theft, luck, hit-count shields and more. Each set has its own checkbox on the select screen, and switched-off sets are left out of the hero list, tournaments and the test lab.
 - **Tournament mode (🏆)**: a 32-hero single-elimination bracket that runs itself: 5 rounds, 31 matches, no byes. With more than 32 heroes enabled, each tournament draws 32 of them at random. Default seeding uses the counter-matchup matrix to make every pairing as close to 50/50 as possible. A drawn match is replayed once; if the replay is drawn too, whoever had more HP on the frame before both fell advances (random only if that is equal as well). When it ends, a **full bracket** is drawn on the result screen (losers struck through, byes marked, champion highlighted) and can be exported as a 2× PNG. Tick **Auto-record video** on the select screen and any match (a single 1v1, an NvN team fight or a whole tournament run) is captured straight from the canvas into a video file (short side 1080 px; MP4 where the browser can encode it, otherwise WebM) that downloads when the match or tournament ends. No screen recorder needed. **Turbo record** renders frame by frame as fast as the encoder allows (not in real time) and still produces a normal-speed 60 fps MP4; it is skipped automatically when a human is playing (control mode / local PvP). Every recorded match opens with a card that names both sides and gives each hero's skill in one line, and ends with a winner card (a champion card for tournaments), so the video explains itself.
 - **Skill cooldown UI**: a ring around your controlled hero fills as the skill charges; green + "READY" when castable, with a seconds countdown.
 - **Team builder & NvN mix**: build each side from any mix of heroes (repeats and different heroes allowed), 1v1 up to large team fights.
@@ -55,7 +55,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 
 - **Segmented HP bars** (one notch = 20 HP), shield bars, **1×–8× speed**, pause, and a 60s timeout rule so no match stalls forever.
 - **Win-rate tracking**: stores only match count + wins (compact). Copy / export / import as JSON.
-- **Background music**: an original 150 BPM synth track generated live with the Web Audio API (no audio files), toggled from the top bar. It plays during live matches only; recordings are video-only.
+- **Background music**: an original 150 BPM synth track generated live with the Web Audio API (no audio files), toggled from the top bar. It plays on the select screen and during live matches; recordings are video-only.
 - **Light / dark theme**: one icon (top-right) that shows the current state; dark by default, remembered once changed. The language follows the system language on first visit and is remembered once switched.
 - **Fits the window**: when the window is too short or narrow, the arena scales down proportionally so the whole field and the buttons stay on screen.
 - **8 maps** with distinct shapes: rectangles, a circle, a diamond, cross-shaped corridors, plus hazard zones and an electrified boundary.
@@ -133,6 +133,16 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 林枫 Lin Feng | 绝世武神 Peerless Martial God | *Set 2.* Nine Dragons Devouring: nine homing dragons whose bites also eat the target's max HP |
 | 钟岳 Zhong Yue | 人道至尊 Ren Dao Zhi Zun | *Set 2.* Fuxi's third eye: a locked beam that burns harder the longer it stays on one target |
 | 孟奇 Meng Qi | 一世之尊 Yi Shi Zhi Zun | *Set 2.* Demon-Buddha: more damage dealt and taken above half HP; damage reduction and regeneration below |
+| 路胜 Lu Sheng | 极道天魔 Way of the Devil | *Set 2.* Deep Blue points: starts weak; every 0.1s one random stat gains a point, with no cap, and crit above 100% can crit again |
+| 魏合 Wei He | 十方武圣 Martial Saint of the Ten Directions | *Set 2.* Breakthrough bead: every few seconds he breaks through and all his stats jump a tier, up to 4 times |
+| 伊恩 Ian | 高天之上 Above the High Heavens | *Set 2.* Prophet: periodically foresees and dodges the next single-target attack, then counters |
+| 槐诗 Huai Shi | 天启预报 Apocalypse Forecast | *Set 2.* Abyssal Sun: a black sun rises and burns every enemy on the field, harder over time |
+| 方平 Fang Ping | 全球高武 Global Martial Arts | *Set 2.* Vitality: max HP and damage rise steadily for the whole fight |
+| 李耀 Li Yao | 修真四万年 Forty Millenniums of Cultivation | *Set 2.* Crystal armor: starts with a thick shield and reforges it after a few seconds out of combat |
+| 任小粟 Ren Xiaosu | 第一序列 The First Order | *Set 2.* Mind palace: completes small tasks (3 hits in a row, 2.5s unhurt) for permanent stat rewards |
+| 雷林·法雷尔 Leylin Farlier | 巫界术士 Warlock of the Magus World | *Set 2.* Chip analysis: scans the nearest enemy; once analysed it takes more damage from him and deals less |
+| 杨戬 Yang Jian | 人间如狱 Hell on Earth | *Set 2.* Ghost realm: pulls himself and one enemy into a sealed duel that outsiders cannot target |
+| 许青 Xu Qing | 光阴之外 Outside of Time | *Set 2.* Poison: stacks never fade, and a poisoned target heals at half rate |
 
 Adding a hero = one new file in `characters/` + **one line in `manifest.js`** (never touch `index.html`). See **Project structure** below.
 加角色 = `characters/` 里加一个文件 + **在 `manifest.js` 里加一行**（不用动 index.html），详见下方「项目结构」。
@@ -155,7 +165,7 @@ Per-unit fine-tuning fields: `speedMul`, `hpMul`, `contactCD`, `critChance` / `c
 
 ## 🗺️ Roadmap / 路线图
 
-**V2 (done):** 54 heroes / 54 mechanics in two sets · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · EN/中 i18n · strength test lab.
+**V2 (done):** 64 heroes / 64 mechanics in two sets · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · EN/中 i18n · strength test lab.
 
 **V3 (next):**
 1. **Online multiplayer PvP**: needs a server + net-sync; a separate project.
