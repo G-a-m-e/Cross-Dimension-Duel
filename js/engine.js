@@ -66,7 +66,7 @@ function recordResult(winnerIds, loserIds){
    4) 选人界面
    ===================================================================== */
 let teams = {L:[], R:[]};        // 每方一个英雄id数组，可混搭、可重复
-const MAX_TEAM = 8;
+const MAX_TEAM = 10;
 const $ = s=>document.querySelector(s);
 
 /* ---------- 中/英 i18n ---------- */

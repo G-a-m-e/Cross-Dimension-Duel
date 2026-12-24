@@ -33,7 +33,8 @@ registerSkill('chronoCicada', {
   ai:'kite', beamColor:'170,255,190',
   // 团灭挽救：己方全灭时，即使方源自己已阵亡也能发动（不吃冷却，但消耗次数且需要足够历史）
   onWipe(f, s){ return cicadaRewind(f, s); },
-  init:(s)=>s.cd,
+  // 首次发动时间带 ±0.25 秒随机偏差：多个方源同场时不会全挤在同一帧发动（之后各自按自己的节奏走）
+  init:(s)=>s.cd + (Math.random()-0.5)*(s.jitter||0),
   cd:(f,s)=>({t:f.sk.t, total:s.cd}),
   // ---------- 2) 持续记录全场快照（位置/血量/护盾）----------
   // 放在 tickAlways 而不是 tick：他阵亡后也必须继续记录。否则快照停在他咽气那一刻，
@@ -111,7 +112,7 @@ registerSkill('chronoCicada', {
 registerHero({ id:'fangyuan', color:'#7fbf5f', emblem:'cicada', name:'古月方源', src:'蛊真人',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:170,
   skill:{type:'chronoCicada', dmg:'中', range:'大', atkCD:1.45,
-         cd:5.0, growBase:0.8, growPerSec:0.07, critLoss:0.03, depths:[5,4,3,2,1]},
+         cd:5.0, jitter:0.5, growBase:0.8, growPerSec:0.07, critLoss:0.03, depths:[5,4,3,2,1]},
   desc:'春秋蝉：每5秒可发动一次，让全场所有人回到 5→4→3→2→1 秒前（位置与血量全部倒流），五次用尽后彻底失效。他自己开局只有八成实力，之后每秒+7%全属性，这份成长按真实时间累积——**不会被自己的回溯抹掉**。代价是气运：每发动一次春秋蝉，暴击率掉3%（15%→0），五次用完再也不暴击。别人被反复推回原点，只有他一路变强。',
   i18n:{name:'Fang Yuan', src:'Reverend Insanity',
     desc:'Spring Autumn Cicada: every 5s, rewinds EVERY fighter on the field to 5→4→3→2→1 seconds ago (positions and HP alike); after five uses it is spent forever. He starts at 80% strength and then gains +7% to all stats every second, accumulated on real elapsed time — his growth is never undone by his own rewind. The price is luck: each Cicada use costs him 3% crit chance (15% → 0), so after five uses he never crits again. Everyone else keeps getting reset; only he keeps climbing.'} });
