@@ -542,7 +542,7 @@ function drawIntroCards(p){
   const Ls=I.cards.L.map(x=>mk(x,'120,180,255')), Rs=I.cards.R.map(x=>mk(x,'255,120,130'));
   // 1v1 里被克的一方有逆风补偿：在名字下面单独写一行，观众知道这一场他被加强了多少
   const one=I.cards.L.length===1 && I.cards.R.length===1 && Ls[0].n===1 && Rs[0].n===1;
-  if(one){ Ls[0].ud=MATCHUP[Ls[0].c.id+'>'+Rs[0].c.id]||0; Rs[0].ud=MATCHUP[Rs[0].c.id+'>'+Ls[0].c.id]||0; }
+  if(one){ Ls[0].ud=udMult(Ls[0].c.id,Rs[0].c.id); Rs[0].ud=udMult(Rs[0].c.id,Ls[0].c.id); }
   const bh=b=>nameF+6+(b.lines.length+(b.ud?1:0))*lineH+gap;
   const total=Ls.reduce((a,b)=>a+bh(b),0)+vsH+Rs.reduce((a,b)=>a+bh(b),0);
   const top=H*0.17, room=H*0.97-top;
@@ -608,10 +608,11 @@ function startBattle(){
 // ---- 强度测试台：后台跑一场（不渲染、不记录STATS）----
 // 逆风补偿（js/matchup.js）：只在 1v1 时生效。MATCHUP['a>b']=m 表示 a 打 b 这一场，a 的血量和伤害都乘 m。
 // 表里只有实测胜率不到 20% 的对阵，倍率是把弱的一方补到刚过 20% 的最小值。
+function udMult(a,b){ return MATCHUP[b+'>'+a] ? 0 : (MATCHUP[a+'>'+b]||0); }   // 一对里只会有一方逆风；两边都有就都不算
 function applyMatchup(){
   if(fighters.length!==2 || fighters[0].team===fighters[1].team) return;
   for(const [a,b] of [[fighters[0],fighters[1]],[fighters[1],fighters[0]]]){
-    const m=MATCHUP[a.c.id+'>'+b.c.id]; if(!m) continue;
+    const m=udMult(a.c.id,b.c.id); if(!m) continue;
     a.ud=m; a.maxHp*=m; a.hp=a.maxHp; a.contact*=m; a.baseContact*=m;
   }
 }
@@ -814,6 +815,7 @@ function update(dt){
     }
     else if(e){ let [dx,dy]=aiHeading(f,e,dt);     // 按各自AI求期望方向
       [dx,dy]=wallSlide(f,e,dx,dy);                 // 贴墙时别再往墙里顶，改为沿墙滑
+      [dx,dy]=avoidDanger(f,e,dx,dy);               // 带电的墙、熔岩：绕着走
       // 转向速率必须随速度提高，否则转弯半径(=速度/转向率)大过场地，单位只会绕圈撞不到人
       const turn=Math.max(f.seek, sp/TURN_RADIUS);
       const [nvx,nvy]=steer(f.vx,f.vy,dx,dy,sp,turn,dt); f.vx=nvx; f.vy=nvy; }
@@ -942,6 +944,75 @@ function wallSlide(f, e, dx, dy){
   const away=tx*(f.x-e.x)+ty*(f.y-e.y);
   const sgn = Math.abs(away)>1 ? Math.sign(away) : f.strafe;
   return [tx*sgn + nx*0.15, ty*sgn + ny*0.15];        // 略微带一点离墙的分量，免得贴着蹭
+}
+/* 躲地图上会掉血的东西（只影响 AI）：
+   带电的边界（灼界）：离墙还有一段就把"往墙里走"的分量去掉，越近越往场内推，所以逃跑/拉扯是沿着墙内侧兜圈，不是撞上去。
+   熔岩（熔岩坑）：路线要穿过熔岩就从边上绕；已经在里面就先出来。对手整个人站在熔岩里不出来时，才进去打。 */
+function avoidDanger(f, e, dx, dy){
+  if(!curMap) return [dx,dy];
+  const len=Math.hypot(dx,dy)||1; dx/=len; dy/=len;
+  if(curMap.edgeDamage){
+    const sp=f.curSpeed(), M=f.r+46+sp*0.22, cx=W/2, cy=H/2, s=arenaShape(), ws=[];   // ws：[指向场内的法线, 离墙的距离]
+    if(s==='circle'){ const R=Math.min(W,H)/2-2, d=Math.hypot(f.x-cx,f.y-cy)||1; ws.push([(cx-f.x)/d,(cy-f.y)/d,R-d]); }
+    else if(s==='diamond'){ const a=W/2-2, b=H/2-2, ox=f.x-cx, oy=f.y-cy, gx=-(Math.sign(ox)||1)/a, gy=-(Math.sign(oy)||1)/b, g=Math.hypot(gx,gy)||1;
+      ws.push([gx/g, gy/g, (1-Math.abs(ox)/a-Math.abs(oy)/b)/g]); }
+    else { ws.push([1,0,f.x],[-1,0,W-f.x],[0,1,f.y],[0,-1,H-f.y]); }
+    for(const [nx,ny,dist] of ws){ if(dist>=M) continue;
+      const dot=dx*nx+dy*ny; if(dot<0){ dx-=dot*nx; dy-=dot*ny; }
+      const w=Math.min(1,(M-dist)/(M-f.r))*1.6; dx+=nx*w; dy+=ny*w; }
+    if(Math.hypot(dx,dy)<0.2){ const ax=cx-f.x, ay=cy-f.y, ad=Math.hypot(ax,ay)||1; dx=ax/ad; dy=ay/ad; }
+  }
+  if(curMap.hazards && curMap.hazards.length){
+    const HZ=curMap.hazards;
+    // 每片熔岩留多宽的余量：平时 20px；夹在别的熔岩或墙之间的窄缝里就按缝有多宽来收，不然两边互相推，谁也过不去
+    const padOf=hz=>{ let room=Math.min(f.x,W-f.x,f.y,H-f.y)-f.r; for(const h of HZ) if(h!==hz) room=Math.min(room, Math.hypot(f.x-h.x,f.y-h.y)-h.r-f.r); return f.r+Math.max(0,Math.min(20,room)); };
+    const bad=(x,y,skip)=>{ const g=f.r+2; if(x<g || x>W-g || y<g || y>H-g || obstacleAt(x,y,f.r)) return true;
+      for(const h of HZ) if(h!==skip && Math.hypot(x-h.x,y-h.y) < h.r+f.r-3) return true; return false; };
+    let inside=false;
+    for(const hz of HZ){                                             // 已经踩进去了：先出来；贴着边走时别往里蹭
+      const R=hz.r+padOf(hz), ox=f.x-hz.x, oy=f.y-hz.y, od=Math.hypot(ox,oy)||1, ux=ox/od, uy=oy/od;
+      if(od<Math.min(R, hz.r+f.r+6)){ dx=ux*2+dx*0.3; dy=uy*2+dy*0.3; inside=true; }
+      else if(od<R+30){ const dot=dx*ux+dy*uy, w=Math.min(1,(R+30-od)/40); if(dot<0){ dx-=dot*ux*w; dy-=dot*uy*w; } dx+=ux*w*0.5; dy+=uy*w*0.5; }
+    }
+    // 路线要穿过熔岩：绕离得最近的那一片。拖太久（30 秒）就不绕了，直接踩过去拼命，免得隔着熔岩耗到超时
+    if(!inside && battleT-(f.rew||0) < 30){
+      const l2=Math.hypot(dx,dy)||1, hx=dx/l2, hy=dy/l2, look=Math.min(Math.hypot(e.x-f.x,e.y-f.y)+f.r, 260);
+      const firstHit=(hx,hy,look,skip)=>{ let best=null, bt=1e9;
+        for(const hz of HZ){ if(hz===skip) continue;
+          if(Math.hypot(e.x-hz.x,e.y-hz.y) < hz.r-e.r) continue;     // 对手整个人站在这片里不出来：进去打
+          const R=hz.r+padOf(hz), ox=f.x-hz.x, oy=f.y-hz.y, t=-(ox*hx+oy*hy); if(t<=0) continue;
+          const pd=Math.hypot(ox+hx*t, oy+hy*t); if(pd>=R) continue;
+          const ent=t-Math.sqrt(R*R-pd*pd); if(ent>look || ent>=bt) continue;
+          bt=ent; best=hz; }
+        return best; };
+      const best=firstHit(hx,hy,look,null);
+      const C=f.hzC && battleT<f.hzC.t ? f.hzC : null;               // 绕哪一边定了就坚持一会儿，不然会在原地左右摇摆
+      if(!best){ f.hzC=null; }
+      else {
+        const side=(hz,k)=>{ const ox=f.x-hz.x, oy=f.y-hz.y, od=Math.hypot(ox,oy)||1, ux=ox/od, uy=oy/od, R=hz.r+padOf(hz), near=Math.max(0, Math.min(1, (R+40-od)/40));
+          dx=-uy*k+ux*near*0.6; dy=ux*k+uy*near*0.6; };
+        const blocked=(hz,k)=>{ const ox=f.x-hz.x, oy=f.y-hz.y, od=Math.hypot(ox,oy)||1, ux=ox/od, uy=oy/od, R=hz.r+f.r+1;
+          for(const a of [0.45,0.9,1.35,1.8]){ const c=Math.cos(a), n=Math.sin(a)*k; if(bad(hz.x+(ux*c-uy*n)*R, hz.y+(uy*c+ux*n)*R, hz)) return true; } return false; };
+        if(C && (C.h===best || C.force)){ C.t=Math.max(C.t, battleT+0.6); side(C.h, C.k); }
+        else {
+          const ox=f.x-best.x, oy=f.y-best.y, od=Math.hypot(ox,oy)||1, ux=ox/od, uy=oy/od;
+          const sd=-uy*hx+ux*hy; let k = Math.abs(sd)<0.05 ? (f.strafe||1) : Math.sign(sd);   // 先挑和原方向更顺的一边
+          const b1=blocked(best,k), b2=blocked(best,-k);
+          if(b1 && !b2) k=-k;                                        // 这一边挤不过去（贴着墙，或者夹在两片熔岩中间）：走另一边
+          if(b1 && b2){                                              // 两边都过不去（墙角的小熔泉对大个子就是死路）：掉头，绕着最大的那片从另一头过去
+            let big=HZ[0]; for(const h of HZ) if(h!==best && h.r>big.r || big===best) big=h;
+            const bx=f.x-big.x, by=f.y-big.y, bd=Math.hypot(bx,by)||1, kk=(-by/bd*ux + bx/bd*uy)>=0 ? 1 : -1;
+            f.hzC={h:big, k:kk, t:battleT+2.5, force:true}; side(big, kk);
+          } else { f.hzC={h:best, k, t:battleT+0.8}; side(best, k); }
+        }
+        // 绕着这一片走的路上又撞上另一片（比如沿大熔岩外圈走到墙角的小熔泉）：再绕一次，挑过得去的那边
+        const cur=f.hzC ? f.hzC.h : best, m2=Math.hypot(dx,dy)||1, gx=dx/m2, gy=dy/m2, h2=firstHit(gx,gy,130,cur);
+        if(h2){ const ox=f.x-h2.x, oy=f.y-h2.y, od=Math.hypot(ox,oy)||1, sd=-oy/od*gx+ox/od*gy; let k=sd>=0?1:-1;
+          if(blocked(h2,k) && !blocked(h2,-k)) k=-k; side(h2,k); }
+      }
+    }
+  }
+  return [dx,dy];
 }
 // 把速度(vx,vy)朝目标方向(tx,ty)偏转，每帧最多转 rate*dt 弧度，保持速度大小
 function steer(vx,vy,tx,ty,speed,rate,dt){
