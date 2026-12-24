@@ -1726,7 +1726,9 @@ function makePairs(list, mode){
       let bi=0,bj=1,best=1e9;
       for(let i=0;i<pool.length;i++) for(let j=i+1;j<pool.length;j++){
         const wr=(matchupWR[pool[i]]||{})[pool[j]];
-        const d=(wr===undefined)?0.5:Math.abs(wr-0.5);
+        // 带逆风补偿的对阵是完克局（补完也只有两成左右），不算势均力敌：排到最后，实在没别的可配才用。
+        // 不这么做的话，8 局的小样本里碰巧打成 4:4 的完克局会被当成五五开挑出来
+        const d=(udMult(pool[i],pool[j])||udMult(pool[j],pool[i])) ? 1 : (wr===undefined)?0.5:Math.abs(wr-0.5);
         if(d<best){ best=d; bi=i; bj=j; }
       }
       const a=pool[bi], b=pool[bj];
@@ -1785,7 +1787,7 @@ function tourNextMatch(){
   const rn = (tour.pairs.length-tour.idx)*2 + tour.next.length + 2;   // 场上还剩多少人
   // 有矩阵就把预测胜率打在开场卡上——观众一眼知道这场是不是胶着
   let odds='';
-  if(matchupWR && matchupWR[a] && matchupWR[a][b]!==undefined){
+  if(matchupWR && matchupWR[a] && matchupWR[a][b]!==undefined && !udMult(a,b) && !udMult(b,a)){     // 完克局不打预测胜率：8 局的样本对它不准，卡上已经写了决一死战
     const p=Math.round(matchupWR[a][b]*100);
     odds='　'+p+'% vs '+(100-p)+'%';
   }
