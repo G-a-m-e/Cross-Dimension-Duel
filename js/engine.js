@@ -120,7 +120,7 @@ function applyLang(){
 
 function badgeRow(c){
   const T=tierL;
-  const parts = [`${L('体型','Size')} ${T(c.size)}`, `${L('血','HP')} ${T(c.hp)}`, `${L('速','Spd')} ${T(c.speed)}`, `${L('撞','Ram')} ${T(c.contact)}`];
+  const parts = [`${L('体型','Size')} ${T(c.size)}`, `${L('血','HP')} ${c.hp? T(c.hp) : c.hpRaw}`, `${L('速','Spd')} ${T(c.speed)}`, `${L('撞','Ram')} ${T(c.contact)}`];
   const s=c.skill, def=SKILLS[s.type];
   if(def&&def.badges) parts.push(...def.badges(s,L,tierL));
   if(c.revive)                  parts.push(L('复活一次','Revive once'));

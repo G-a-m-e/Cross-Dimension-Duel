@@ -12,5 +12,5 @@ const BALANCE_HP={
   panyue:1.324, lihuowang:1.083, linfeng:1.093, duwei:1.122, chenpingan:1.131, leilin:0.946,
   jishi:1.132, fangyuan:1.036, songshuhang:1.083, weihe:1.083, gaowen:1.063, fangping:1.101,
   lusheng:1.123, renxiaosu:1.163, mofan:1.064, xuqing:1.092, zhangruochen:1.045, xueying:1.036,
-  liyao:1.064, zhongyue:1.045, drcell:1.102, chufeng:1.045, huaishi:1.009, yien:1.018
+  liyao:1.064, zhongyue:1.045, drcell:1.102, chufeng:1.045, huaishi:1.009, yien:1.018, yangjian:0.876
 };
