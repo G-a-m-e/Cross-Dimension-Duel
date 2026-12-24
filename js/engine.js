@@ -699,7 +699,7 @@ function rollDmg(base, atk){
 }
 // 统一掉血入口：先扣护盾，破盾后才扣血。所有伤害都走这里
 function hurt(f, amt){
-  if(amt<=0) return;
+  if(amt<=0 || f.downT>0) return;                           // 倒地等复活的人不再挨打
   // 机制钩子：受伤时机制可自行处理（如细胞分裂——不掉血而是分裂）。返回 true = 已接管，不走常规掉血
   if(f.mechDef && f.mechDef.onHurt && f.mechDef.onHurt(f, amt, f.mechP)) return;
   if(f.markT>0) amt *= f.markMul;                          // 苏铭·魔印：受到伤害放大
@@ -771,6 +771,10 @@ function update(dt){
     // 压制回血（光阴之外的毒）：这一帧涨回来的血只算一部分
     if(f.antiHealT>0){ f.antiHealT-=dt; if(f._hp0!==undefined && f.hp>f._hp0) f.hp=f._hp0+(f.hp-f._hp0)*(1-(f.antiHeal||0)); }
     f._hp0=f.hp;
+    if(f.downT>0){                                // 倒地等复活：不能动、不能出手、谁也选不中他，时间到了站起来
+      f.downT-=dt; f.stunT=Math.max(f.stunT,0.05); f.realm=-1;
+      if(f.downT<=0){ f.realm=0; f.stunT=0; const d=SKILLS[f.c.skill.type]; if(d && d.onRise) d.onRise(f, f.c.skill); }
+    }
     if(f.confT>0) f.confT-=dt;                    // 精神混乱：乱走
     if(f.c.unstoppable){ f.stunT=0; f.slowT=0; f.silT=0; f.kb=null; f.confT=0; }   // 不吃任何控制（杀人魔）
     f.weak=0;                                     // 领域压制每帧重算
@@ -881,7 +885,8 @@ function update(dt){
   updateMeteors(dt);
   // --- 逆天改命：必须在结算之前，否则同帧就被判负了 ---
   for(const f of fighters){
-    if(f.hp<=0 && f.c.revive && (f.revives||0) < (f.c.revive.times||1)){   // times：能站起来几次（默认一次）
+    const rd=f.c.revive && SKILLS[f.c.skill.type];
+    if(f.hp<=0 && f.c.revive && (f.revives||0) < (f.c.revive.times||1) && (!rd || !rd.canRevive || rd.canRevive(f, f.c.skill))){   // times：能站起来几次（默认一次）；canRevive：技能自己再加条件
       f.revives=(f.revives||0)+1; f.revived=true; f.hp=f.maxHp*f.c.revive.hpFrac;
       f.dodgeT=Math.max(f.dodgeT,0.8);            // 复活瞬间短暂闪避
       const d=SKILLS[f.c.skill.type]; if(d && d.onRevive) d.onRevive(f, f.c.skill);

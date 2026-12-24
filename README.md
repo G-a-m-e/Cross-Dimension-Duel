@@ -150,9 +150,9 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 易辰 Yi Chen | 终末的绅士 The Gentleman of the End | *Set 3.* Pathogen: his hits infect; the disease spreads between enemies that touch, and he heals from it |
 | 威廉·贝伦斯 William Behrens | 终末的绅士 The Gentleman of the End | *Set 3.* William Cells: lost HP grows back as new cells, raising max HP, size and damage |
 | 迈尔斯 Myers | 终末的绅士 The Gentleman of the End | *Set 3.* Slasher: slow, immune to all control, stalks one marked prey, and gets back up once |
-| 原祖 Yuan Zu | 吞噬星空 Swallowed Star | *Set 3.* Will of the origin: a repelling field around him, and arena edges that burn enemies |
+| 原祖 Yuan Zu | 吞噬星空 Swallowed Star | *Set 3.* Will of the origin: a repelling field around him, and arena edges (any shape) that burn enemies |
 | 元 Yuan | 雪鹰领主 Lord Xue Ying | *Set 3.* Array technique: each attack splits into parallel bolts, more of them the longer the fight |
-| 乱古大帝 Emperor Luangu | 遮天 Shrouding the Heavens | *Set 3.* Beaten but unbowed: stands back up three times, stronger each time |
+| 乱古大帝 Emperor Luangu | 遮天 Shrouding the Heavens | *Set 3.* Beaten but unbowed: weakest at the start, banks a revive every 5s, and rises stronger each time with no cap |
 | 无始大帝 Emperor Wushi | 遮天 Shrouding the Heavens | *Set 3.* Wushi Bell: a toll that throws back and stuns nearby enemies while he is briefly untouchable |
 | 狠人大帝 The Ruthless Empress | 遮天 Shrouding the Heavens | *Set 3.* Heaven-Devouring Art: gains permanent damage whenever any enemy loses HP |
 | 霍雨浩 Huo Yuhao | 斗罗大陆2 Soul Land 2 | *Set 3.* Spirit shock: confuses the target so it wanders at random |

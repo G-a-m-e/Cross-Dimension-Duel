@@ -3,8 +3,8 @@
 // 来源：强度测试（每对 20 局）跑出胜率，低于 47% 的加血、高于 63% 的减血，重复 6 轮得到。
 // 加了新角色或者改了机制之后，这张表需要重新跑一遍。
 const BALANCE_HP={
-  yuanzu:0.731, wushi:0.716, william:0.829, yangjian:0.856, hanxiao:0.835, mrwind:0.883,
-  luangu:0.916, duncan:0.901, lindong:0.911, zhangyan:1.011, xiaoyan:0.98, mengchuan:0.937,
+  yuanzu:0.819, wushi:0.716, william:0.829, yangjian:0.856, hanxiao:0.835, mrwind:0.883,
+  luangu:0.759, duncan:0.901, lindong:0.911, zhangyan:1.011, xiaoyan:0.98, mengchuan:0.937,
   myers:0.955, tengqingshan:0.982, chenchangsheng:0.982, klein:1.054, tianyan:0.982, drcell:1.045,
   fanxian:1.027, chufeng:1.141, xueying:1.16, xuqian:1.224, handong:1.224, jishi:1.213,
   xuqing:1.201, zhongyue:1.151, yichen:1.225, shiyu:1.36, qinyu:1.213, lusheng:1.161,
