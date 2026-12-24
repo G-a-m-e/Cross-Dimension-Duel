@@ -516,7 +516,10 @@ function drawIntroCards(p){
   ctx.font=descF+'px sans-serif';
   const mk=(x,col)=>({ c:x.c, n:x.n, col:col, lines:wrapLines(ctx, skillLine(x.c), maxW, maxLines) });
   const Ls=I.cards.L.map(x=>mk(x,'120,180,255')), Rs=I.cards.R.map(x=>mk(x,'255,120,130'));
-  const bh=b=>nameF+6+b.lines.length*lineH+gap;
+  // 1v1 里被克的一方有逆风补偿：在名字下面单独写一行，观众知道这一场他被加强了多少
+  const one=I.cards.L.length===1 && I.cards.R.length===1 && Ls[0].n===1 && Rs[0].n===1;
+  if(one){ Ls[0].ud=MATCHUP[Ls[0].c.id+'>'+Rs[0].c.id]||0; Rs[0].ud=MATCHUP[Rs[0].c.id+'>'+Ls[0].c.id]||0; }
+  const bh=b=>nameF+6+(b.lines.length+(b.ud?1:0))*lineH+gap;
   const total=Ls.reduce((a,b)=>a+bh(b),0)+vsH+Rs.reduce((a,b)=>a+bh(b),0);
   const top=H*0.17, room=H*0.97-top;
   let y=top+Math.max(0,(room-total)/2);
@@ -532,6 +535,8 @@ function drawIntroCards(p){
     ctx.fillStyle=b.c.color||'#888'; ctx.globalAlpha=p; ctx.fill(); ctx.globalAlpha=1;
     ctx.fillStyle=`rgba(${b.col},${p})`; ctx.fillText(label, W/2, y);
     y+=6;
+    if(b.ud){ y+=lineH; ctx.font='bold '+descF+'px sans-serif'; ctx.fillStyle=`rgba(255,200,90,${p})`;
+      ctx.fillText(L('逆风 Buff：决一死战，血量和伤害 ×','Underdog buff: Last Stand, HP and damage ×')+b.ud, W/2, y); }
     ctx.font=descF+'px sans-serif'; ctx.fillStyle=`rgba(225,230,240,${p*0.92})`;
     for(const ln of b.lines){ y+=lineH; ctx.fillText(ln, W/2, y); }
     y+=gap;
@@ -550,6 +555,7 @@ function startBattle(){
     cs.forEach((c,i)=>{ fighters.push(new Fighter(c, side, spots[i][0], spots[i][1])); }); };
   spawn(teams.L,'L');
   spawn(teams.R,'R');
+  applyMatchup();
   players={1:null,2:null};
   if(controlMode||pvpMode){ const p=fighters.find(f=>f.team==='L'); if(p){ p.player=true; p.pnum=1; players[1]=p; } }
   if(pvpMode){ const p=fighters.find(f=>f.team==='R'); if(p){ p.player=true; p.pnum=2; players[2]=p; } }
@@ -576,6 +582,15 @@ function startBattle(){
 }
 
 // ---- 强度测试台：后台跑一场（不渲染、不记录STATS）----
+// 逆风补偿（js/matchup.js）：只在 1v1 时生效。MATCHUP['a>b']=m 表示 a 打 b 这一场，a 的血量和伤害都乘 m。
+// 表里只有实测胜率不到 20% 的对阵，倍率是把弱的一方补到刚过 20% 的最小值。
+function applyMatchup(){
+  if(fighters.length!==2 || fighters[0].team===fighters[1].team) return;
+  for(const [a,b] of [[fighters[0],fighters[1]],[fighters[1],fighters[0]]]){
+    const m=MATCHUP[a.c.id+'>'+b.c.id]; if(!m) continue;
+    a.ud=m; a.maxHp*=m; a.hp=a.maxHp; a.contact*=m; a.baseContact*=m;
+  }
+}
 function runHeadlessMatch(idL, idR, ts){
   ts=ts||1;
   const cL=ROSTER.find(c=>c.id===idL), cR=ROSTER.find(c=>c.id===idR);
@@ -583,6 +598,7 @@ function runHeadlessMatch(idL, idR, ts){
   for(let i=0;i<ts;i++){ const yy=H*(i+1)/(ts+1);
     fighters.push(new Fighter(cL,'L',W*0.22,yy));
     fighters.push(new Fighter(cR,'R',W*0.78,yy)); }
+  applyMatchup();
   projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; battleT=0; headless=true;
   const maxSteps=Math.ceil(MATCH_MAX/0.016)+5;
   let winner='draw';
@@ -648,6 +664,7 @@ function loop(t){
 
 // 伤害掷骰：浮动 + 暴击（atk 可传攻击者以用其自定义暴击）。返回最终伤害
 function rollDmg(base, atk){
+  if(atk && atk.ud) base *= atk.ud;                      // 逆风补偿
   if(atk && atk.auraBuff) base *= (1 + atk.auraBuff);   // 江南·玄天光环：友军增伤
   if(atk && atk.erode) base *= Math.pow(0.93, atk.erode); // 春秋蝉·时光侵蚀：每层-7%输出
   if(atk && (atk.weak || atk.sap)) base *= Math.max(0.2, (1-(atk.weak||0))*(1-(atk.sap||0)));   // 心之领域压制 / 噬魂偷走的伤害
@@ -1284,6 +1301,7 @@ function draw(){
     for(let k=1;k<segs;k++){ const gx=bx+bw*(k*SEG/f.maxHp);
       ctx.beginPath(); ctx.moveTo(gx,by); ctx.lineTo(gx,by+bh); ctx.stroke(); }
     ctx.strokeStyle='rgba(255,255,255,.45)'; ctx.strokeRect(bx,by,bw,bh); // 边框
+    if(f.ud){ ctx.font='bold 10px sans-serif'; ctx.textAlign='left'; ctx.fillStyle='rgba(255,200,90,.95)'; ctx.fillText(L('决一死战 ×','Last Stand ×')+f.ud, bx+bw+4, by+6); ctx.textAlign='center'; }
     // 护盾条（金色，画在血条上方）
     if(f.maxShield>0){
       const sy=by-4;
