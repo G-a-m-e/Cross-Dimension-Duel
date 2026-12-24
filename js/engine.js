@@ -128,6 +128,14 @@ function badgeRow(c){
   if(def&&def.badges) parts.push(...def.badges(s,L,tierL));
   if(c.revive)                  parts.push((c.revive.times||1)>1 ? L('复活'+c.revive.times+'次','Revives x'+c.revive.times) : L('复活一次','Revive once'));
   if(c.growth)                  parts.push(L('越战越强','Scales up'));
+  if(c.custom){ const pc=v=>Math.round(v*100)+'%';             // 自制角色加的通用属性也写在卡上
+    if(c.unstoppable && !c.baseHas.unstoppable) parts.push(L('不吃控制','Control-immune'));
+    if(c.luckDodge && !c.baseHas.luckDodge) parts.push(L('闪避 ','Dodge ')+pc(c.luckDodge));
+    if(c.resist) parts.push(L('减伤 ','Resist ')+pc(c.resist));
+    if(c.regen) parts.push(L('每秒回血 ','Regen ')+(Math.round(c.regen*1000)/10)+'%');
+    if(c.reflect && !c.baseHas.reflect) parts.push(L('反伤 ','Reflect ')+pc(c.reflect));
+    if(c.capHit && !c.baseHas.capHit) parts.push(L('单次伤害封顶 ','Hit cap ')+pc(c.capHit));
+    if(c.critChance!==undefined && !c.baseHas.critChance) parts.push(L('暴击 ','Crit ')+pc(c.critChance)); }
   return parts.map(t=>`<span class="b">${t}</span>`).join('');
 }
 function wrLine(c){
@@ -720,6 +728,7 @@ function hurt(f, amt){
   if(recMode && amt>=1) floaters.push({x:f.x, y:f.y-f.r-4, v:amt, t:0.85});  // 飘伤害数字
   if(f.erode) amt *= (1 + 0.06*f.erode);                   // 春秋蝉·时光侵蚀：每层+6%受伤
   if(f.takeMul!==1) amt *= f.takeMul;                      // 魔佛：入魔挨打更疼，转佛减伤
+  if(f.c.resist) amt *= 1-f.c.resist;                      // 自制角色的通用属性：受伤减免
   if(f.c.capHit) amt = Math.min(amt, f.maxHp*f.c.capHit);  // 李七夜·不死：单次伤害封顶
   if(f.shield>0){
     if(amt<=f.shield){ f.shield-=amt; return; }
@@ -786,6 +795,7 @@ function update(dt){
     // 压制回血（光阴之外的毒）：这一帧涨回来的血只算一部分
     if(f.antiHealT>0){ f.antiHealT-=dt; if(f._hp0!==undefined && f.hp>f._hp0) f.hp=f._hp0+(f.hp-f._hp0)*(1-(f.antiHeal||0)); }
     f._hp0=f.hp;
+    if(f.c.regen && f.hp>0 && !(f.downT>0) && f.hp<f.maxHp) f.hp=Math.min(f.maxHp, f.hp+f.maxHp*f.c.regen*dt);   // 自制角色的通用属性：每秒回血（放在上一行后面，压制回血的毒下一帧照样能压它）
     if(f.downT>0){                                // 倒地等复活：不能动、不能出手、谁也选不中他，时间到了站起来
       f.downT-=dt; f.stunT=Math.max(f.stunT,0.05); f.realm=-1;
       if(f.downT<=0){ f.realm=0; f.stunT=0; const d=SKILLS[f.c.skill.type]; if(d && d.onRise) d.onRise(f, f.c.skill); }
