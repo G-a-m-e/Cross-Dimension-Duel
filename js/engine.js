@@ -31,6 +31,16 @@ const MECH={};               // 机制注册表：name -> {init,onHurt,onAllyTou
 const MAPS=[];               // 地图注册表
 let pendingSpawns=[];        // 机制在碰撞循环中要新增的单位，循环结束后统一并入 fighters（避免边遍历边改数组）
 function registerHero(h){ ROSTER.push(h); }
+/* 角色包：每个角色可以写 pack:2 之类的编号（不写 = 第一弹）。选人界面每一弹一个勾选框，
+   关掉的包不出现在选人列表、锦标赛和强度测试里。以后出第三弹只要给角色标上 pack:3 就行。 */
+const PACK_KEY='ctdz_packs_off';
+let packsOff=(()=>{ try{ return JSON.parse(localStorage.getItem(PACK_KEY))||[]; }catch(e){ return []; } })();
+function heroPack(c){ return c.pack||1; }
+function packList(){ return [...new Set(ROSTER.map(heroPack))].sort((a,b)=>a-b); }
+function activeRoster(){
+  const on=ROSTER.filter(c=>!packsOff.includes(heroPack(c)));
+  return on.length ? on : ROSTER.slice();      // 存档里把包全关了的话就当没关，免得界面空掉
+}
 function registerSkill(type,def){ SKILLS[type]=def; }
 function registerMap(m){ MAPS.push(m); }
 // 机制插件接口：一个复杂机制（如细胞分裂）写成 mechanics/xxx.js，在此注册后，
@@ -83,6 +93,8 @@ const TIER_EN={小:'S',中:'M',大:'L',低:'Lo',高:'Hi',快:'Fast',慢:'Slow'};
 function tierL(v){ return LANG==='en'? (TIER_EN[v]||v) : v; }
 
 function cName(c){ return LANG==='en'&&c.i18n? c.i18n.name : c.name; }
+// 短名：球下面的标签用。只有带括号的长名字才需要单独给（如 克莱恩（周明瑞）→ 克莱恩），没给就用全名
+function cShort(c){ return LANG==='en'&&c.i18n ? (c.i18n.short||c.i18n.name) : (c.short||c.name); }
 function cSrc(c){  return LANG==='en'&&c.i18n? c.i18n.src  : c.src;  }
 function cDesc(c){ return LANG==='en'&&c.i18n? c.i18n.desc : c.desc; }
 function applyLang(){
@@ -93,7 +105,7 @@ function applyLang(){
     else el.innerHTML=s;
   });
   $('#lang').textContent = LANG==='en'? '中' : 'EN';
-  renderTeam('L'); renderTeam('R'); renderList('L'); renderList('R'); refreshStart(); renderMaps();
+  renderTeam('L'); renderTeam('R'); renderList('L'); renderList('R'); refreshStart(); renderMaps(); renderPacks();
   if($('#battle').style.display==='flex')
     $('#speedhint').textContent = pvpMode
       ? L('P1 WASD+J · P2 方向键+/ · 空格暂停','P1 WASD+J · P2 arrows+/ · Space pause')
@@ -135,7 +147,7 @@ function renderList(side){
   const q = $(side==='L'?'#lsearch':'#rsearch').value.trim().toLowerCase();
   const box = $(side==='L'?'#llist':'#rlist');
   box.innerHTML = '';
-  ROSTER.filter(c=> !q || c.name.toLowerCase().includes(q) || c.src.toLowerCase().includes(q)
+  activeRoster().filter(c=> !q || c.name.toLowerCase().includes(q) || c.src.toLowerCase().includes(q)
                  || heroSortKey(c).includes(q))
     .slice().sort((a,b)=> heroSortKey(a).localeCompare(heroSortKey(b)))
     .forEach(c=>{
@@ -444,6 +456,70 @@ function spawnSpots(n, side, maxR){
   }
   return out;
 }
+/* ---------- 开场卡：标题 + 双方每个角色的技能一句话 ---------- */
+// 技能一句话 = 角色描述的第一句
+function skillLine(c){
+  let t=(cDesc(c)||'').replace(/\*\*/g,'');
+  if(LANG==='en'){ const m=t.match(/^.*?[.!?](?=\s|$)/); if(m) t=m[0]; }
+  else { const i=t.indexOf('。'); if(i>0) t=t.slice(0,i+1); }
+  return t.trim();
+}
+// 按宽度折行（中文逐字、英文逐词），超过 maxLines 行就截断加省略号
+function wrapLines(c2d, text, maxW, maxLines){
+  const toks=text.match(/[A-Za-z0-9%+.,;:'"()\-]+\s*|\s+|[^]/g)||[], lines=[]; let cur='';
+  for(const tk of toks){
+    if(cur && c2d.measureText(cur+tk).width>maxW){ lines.push(cur.trimEnd()); cur=tk.trimStart(); }
+    else cur+=tk;
+  }
+  if(cur.trim()) lines.push(cur.trimEnd());
+  if(lines.length>maxLines){ lines.length=maxLines;
+    let last=lines[maxLines-1]; while(last && c2d.measureText(last+'…').width>maxW) last=last.slice(0,-1);
+    lines[maxLines-1]=last+'…'; }
+  return lines;
+}
+// 设置开场卡。停留时间随要介绍的角色数增加：1v1 约 4.5 秒，最多 8 秒
+function setIntro(title, sub){
+  const side=s=>{ const m=new Map(); for(const id of teams[s]) m.set(id,(m.get(id)||0)+1);
+    return [...m].map(([id,n])=>({ c:ROSTER.find(x=>x.id===id), n })).filter(x=>x.c); };
+  const cards={ L:side('L'), R:side('R') };
+  introInfo={ L:teamLabel('L'), R:teamLabel('R'), title:title, sub:sub, cards:cards };
+  introT=Math.min(8, 2.5 + 1.0*(cards.L.length+cards.R.length));
+}
+function drawIntroCards(p){
+  const I=introInfo, rows=I.cards.L.length+I.cards.R.length;
+  // 三档排版：两个人 → 大字多行；六个以内 → 中号两行；再多 → 小号一行
+  const big=rows<=2, mid=rows<=6;
+  const nameF=big?24:mid?16:13, descF=big?13:mid?11.5:10.5, lineH=descF+5, maxLines=big?4:mid?2:1;
+  const maxW=W-36, gap=big?16:mid?9:5, vsH=big?40:26;
+  ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+  ctx.font=descF+'px sans-serif';
+  const mk=(x,col)=>({ c:x.c, n:x.n, col:col, lines:wrapLines(ctx, skillLine(x.c), maxW, maxLines) });
+  const Ls=I.cards.L.map(x=>mk(x,'120,180,255')), Rs=I.cards.R.map(x=>mk(x,'255,120,130'));
+  const bh=b=>nameF+6+b.lines.length*lineH+gap;
+  const total=Ls.reduce((a,b)=>a+bh(b),0)+vsH+Rs.reduce((a,b)=>a+bh(b),0);
+  const top=H*0.17, room=H*0.97-top;
+  let y=top+Math.max(0,(room-total)/2);
+  ctx.fillStyle=`rgba(255,255,255,${p})`; ctx.font='bold 22px sans-serif';
+  ctx.fillText(I.title||'', W/2, H*0.085);
+  if(I.sub){ ctx.fillStyle=`rgba(180,190,205,${p})`; ctx.font='13px sans-serif'; ctx.fillText(I.sub, W/2, H*0.085+21); }
+  const block=b=>{
+    const label=cName(b.c)+(b.n>1?' ×'+b.n:'');
+    ctx.font='bold '+nameF+'px sans-serif';
+    const w=ctx.measureText(label).width, r=nameF*0.36;
+    y+=nameF;
+    ctx.beginPath(); ctx.arc(W/2-w/2-r-6, y-nameF*0.34, r, 0, 6.283);        // 角色主色圆点
+    ctx.fillStyle=b.c.color||'#888'; ctx.globalAlpha=p; ctx.fill(); ctx.globalAlpha=1;
+    ctx.fillStyle=`rgba(${b.col},${p})`; ctx.fillText(label, W/2, y);
+    y+=6;
+    ctx.font=descF+'px sans-serif'; ctx.fillStyle=`rgba(225,230,240,${p*0.92})`;
+    for(const ln of b.lines){ y+=lineH; ctx.fillText(ln, W/2, y); }
+    y+=gap;
+  };
+  Ls.forEach(block);
+  ctx.fillStyle=`rgba(255,255,255,${p*0.75})`; ctx.font='bold '+(big?20:15)+'px sans-serif';
+  ctx.fillText('VS', W/2, y+vsH*0.62); y+=vsH;
+  Rs.forEach(block);
+}
 function startBattle(){
   fighters=[]; projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; battleT=0;
   const spawn=(ids, side)=>{
@@ -458,10 +534,8 @@ function startBattle(){
   // 录制模式：清飘字、放开场标题卡、隐藏HUD按钮
   floaters=[]; introT=0; introInfo=null;
   outroT=0; outroInfo=null; outroNext=null;
-  if(recMode){
-    introT=2.0;
-    introInfo={ L:teamLabel('L'), R:teamLabel('R'),
-      title:L('谁更强？','WHO WINS?'), sub:curMap? mName(curMap):'' };
+  if(recMode || rec || turbo){              // 录制模式，或正在录像：放开场卡（带双方技能说明）
+    setIntro(L('谁更强？','WHO WINS?'), curMap? mName(curMap):'');
   }
   $('#select').style.display='none';
   $('#result').style.display='none';
@@ -507,7 +581,7 @@ function runHeadlessMatch(idL, idR, ts){
 // 分块异步跑完整个循环赛，避免大遍数时卡死界面；onProgress(0~1)，onDone(结果)
 function runStrengthTestAsync(REP, ts, onProgress, onDone){
   ts=ts||1;
-  const ids=ROSTER.map(c=>c.id);
+  const ids=activeRoster().map(c=>c.id);
   const rec={}; ids.forEach(id=>rec[id]={g:0,w:0,d:0});
   const beat={}; ids.forEach(a=>{ beat[a]={}; ids.forEach(b=>{ if(a!==b) beat[a][b]=0; }); }); // a 击败 b 的次数
   const jobs=[];
@@ -599,8 +673,14 @@ function hitSingle(f, base, atk){
   const v=rollDmg(base, atk); hurt(f, v); doReflect(f, v, atk); return true;
 }
 
+// 一方的平均剩余血量比例（含护盾，不算召唤物）
+function teamFrac(team){ let s=0,n=0;
+  for(const f of fighters) if(f.team===team && f.alive() && !f.isSummon){ s+=(f.hp+f.shield)/(f.maxHp+f.maxShield); n++; }
+  return n? s/n : 0; }
+let preFrac=null;       // 本帧开始时（= 上一帧结束时）双方的血量比例；锦标赛判平局时用
 function update(dt){
   if(introT>0){ introT-=dt; return; }        // 开场标题卡期间冻结战斗
+  if(tour && !headless) preFrac={ L:teamFrac('L'), R:teamFrac('R') };
   for(const fl of floaters){ fl.t-=dt; fl.y-=26*dt; }
   floaters=floaters.filter(fl=>fl.t>0);
   // --- 冷却计时 ---
@@ -634,7 +714,8 @@ function update(dt){
       if(dx||dy){ const m=Math.hypot(dx,dy); f.vx=dx/m*sp; f.vy=dy/m*sp; }
       else { const m=Math.hypot(f.vx,f.vy)||1; f.vx=f.vx/m*sp; f.vy=f.vy/m*sp; }
     }
-    else if(e){ const [dx,dy]=aiHeading(f,e,dt);   // 按各自AI求期望方向
+    else if(e){ let [dx,dy]=aiHeading(f,e,dt);     // 按各自AI求期望方向
+      [dx,dy]=wallSlide(f,e,dx,dy);                 // 贴墙时别再往墙里顶，改为沿墙滑
       // 转向速率必须随速度提高，否则转弯半径(=速度/转向率)大过场地，单位只会绕圈撞不到人
       const turn=Math.max(f.seek, sp/TURN_RADIUS);
       const [nvx,nvy]=steer(f.vx,f.vy,dx,dy,sp,turn,dt); f.vx=nvx; f.vy=nvy; }
@@ -707,6 +788,34 @@ function update(dt){
   if(!headless) checkEnd();   // 测试台自行判定，不走正式结算/不记录STATS
 }
 
+/* 贴墙滑行：逃跑/拉扯的 AI 想"远离敌人"，一旦背后是墙，期望方向就一直指向墙里——
+   撞墙被弹回来、马上又转回去再撞，结果就是贴着边界每秒抖好几下，看上去像卡住不跑。
+   这里把期望方向里"往墙里走"的分量去掉，只留沿墙的分量；如果正对着墙（分量几乎全没了），
+   就挑一个沿墙、且更远离敌人的方向滑走。只影响 AI，不影响玩家操控。 */
+function wallSlide(f, e, dx, dy){
+  const m=f.r+10, cx=W/2, cy=H/2, s=arenaShape(), ns=[];   // ns：此刻贴着的每面墙的法线（指向场内）
+  if(s==='circle'){
+    const R=Math.min(W,H)/2-2, d=Math.hypot(f.x-cx,f.y-cy)||1;
+    if(d > R-m) ns.push([(cx-f.x)/d, (cy-f.y)/d]);
+  } else if(s==='diamond'){
+    const a=W/2-2, b=H/2-2, ox=f.x-cx, oy=f.y-cy;
+    if(Math.abs(ox)/a+Math.abs(oy)/b > 1-m*(1/a+1/b)){
+      const gx=-(Math.sign(ox)||1)/a, gy=-(Math.sign(oy)||1)/b, g=Math.hypot(gx,gy)||1; ns.push([gx/g, gy/g]); }
+  } else {
+    if(f.x<m) ns.push([1,0]); else if(f.x>W-m) ns.push([-1,0]);
+    if(f.y<m) ns.push([0,1]); else if(f.y>H-m) ns.push([0,-1]);
+  }
+  if(!ns.length) return [dx,dy];
+  const len0=Math.hypot(dx,dy)||1;
+  for(const [nx,ny] of ns){ const dot=dx*nx+dy*ny; if(dot<0){ dx-=dot*nx; dy-=dot*ny; } }
+  if(Math.hypot(dx,dy) > 0.25*len0) return [dx,dy];
+  // 正对着墙：沿墙挑一个方向。两面墙的墙角 → 直接往场地中心走
+  if(ns.length>1) return [cx-f.x, cy-f.y];
+  const [nx,ny]=ns[0]; let tx=-ny, ty=nx;
+  const away=tx*(f.x-e.x)+ty*(f.y-e.y);
+  const sgn = Math.abs(away)>1 ? Math.sign(away) : f.strafe;
+  return [tx*sgn + nx*0.15, ty*sgn + ny*0.15];        // 略微带一点离墙的分量，免得贴着蹭
+}
 // 把速度(vx,vy)朝目标方向(tx,ty)偏转，每帧最多转 rate*dt 弧度，保持速度大小
 function steer(vx,vy,tx,ty,speed,rate,dt){
   const cur=Math.atan2(vy,vx), des=Math.atan2(ty,tx);
@@ -1076,8 +1185,8 @@ function draw(){
     const fs = recMode? 15 : 12;
     ctx.font='bold '+fs+'px sans-serif'; ctx.textAlign='center';
     ctx.lineWidth=3; ctx.strokeStyle=P.textOut;
-    ctx.strokeText(cName(f.c), f.x, f.y+f.r+fs+1);
-    ctx.fillStyle=P.text; ctx.fillText(cName(f.c), f.x, f.y+f.r+fs+1);
+    ctx.strokeText(cShort(f.c), f.x, f.y+f.r+fs+1);
+    ctx.fillStyle=P.text; ctx.fillText(cShort(f.c), f.x, f.y+f.r+fs+1);
     // 血条：每 20 血一格（像王者荣耀的分段），固定每格 6px 好数
     const SEG=20, PX=6, bh=6;
     const segs=Math.max(1, Math.ceil(f.maxHp/SEG));
@@ -1097,7 +1206,7 @@ function draw(){
       ctx.fillRect(bx,sy,bw*Math.max(0,Math.min(1,f.shield/f.maxShield)),3);
     }
   }
-  if(recMode) drawRecOverlay();
+  if(recMode || introT>0) drawRecOverlay();
   if(outroT>0 && outroInfo) drawOutro();
 }
 
@@ -1106,7 +1215,7 @@ function draw(){
 function drawOutro(){
   const o=outroInfo, P=pal();
   const inT=0.18, outT=0.25;                    // 进场/退场各淡一下，避免硬切
-  const age=1.15-outroT;
+  const age=(o.dur||1.15)-outroT;
   const a = Math.min(1, age/inT) * Math.min(1, outroT/outT);
 
   ctx.save();
@@ -1114,7 +1223,7 @@ function drawOutro(){
   ctx.fillStyle = P.bg; ctx.fillRect(0,0,W,H);
 
   const cy=H/2;
-  const col = o.draw ? '#c9d1e0'
+  const col = (o.draw || o.rematch || (o.single && !o.side)) ? '#c9d1e0'
             : ((ROSTER.find(h=>h.id===o.w)||{}).color || (o.side==='L'?'#5b8cff':'#ff5d6c'));
 
   // 一条横向色带，让胜者的颜色本身成为信息
@@ -1126,10 +1235,35 @@ function drawOutro(){
   ctx.globalAlpha = a;
   ctx.textAlign='center'; ctx.textBaseline='middle';
 
-  if(o.draw){
+  // 文字太长就缩小字号，直到放得下
+  const fit=(txt, px, weight)=>{ let f=px; do{ ctx.font=weight+' '+f+'px "PingFang SC",-apple-system,sans-serif'; f-=2; }
+    while(ctx.measureText(txt).width>W-28 && f>=12); };
+  if(o.champ){
+    ctx.fillStyle=col; fit('🏆 '+nm(o.champ), 34, 800);
+    ctx.fillText('🏆 '+nm(o.champ), W/2, cy-12);
+    ctx.fillStyle=P.text; ctx.globalAlpha=a*0.9;
+    ctx.font='700 20px "PingFang SC",-apple-system,sans-serif';
+    ctx.fillText(L('夺冠','CHAMPION'), W/2, cy+19);
+  } else if(o.single){
+    if(o.side){
+      ctx.fillStyle=col; fit(o.label, 34, 800);
+      ctx.fillText(o.label, W/2, cy-12);
+      ctx.fillStyle=P.text; ctx.globalAlpha=a*0.85;
+      ctx.font='700 18px "PingFang SC",-apple-system,sans-serif';
+      ctx.fillText(L((o.side==='L'?'左方':'右方')+' 获胜', (o.side==='L'?'Left':'Right')+' wins'), W/2, cy+18);
+    } else {
+      ctx.fillStyle=P.text; fit(o.text, 26, 700);
+      ctx.fillText(o.text, W/2, cy-3);
+    }
+  } else if(o.rematch){
     ctx.fillStyle=P.text;
     ctx.font='700 27px "PingFang SC",-apple-system,sans-serif';
-    ctx.fillText(L('平局 · 随机晋级','Draw · random advance'), W/2, cy-8);
+    ctx.fillText(L('平局 · 加赛','Draw · Rematch'), W/2, cy-3);
+  } else if(o.draw){
+    ctx.fillStyle=P.text;
+    ctx.font='700 24px "PingFang SC",-apple-system,sans-serif';
+    ctx.fillText(o.how==='hp' ? L('再次平局 · 血量占优晋级','Draw again · advances on HP')
+                              : L('再次平局 · 随机晋级','Draw again · random advance'), W/2, cy-8);
     ctx.fillStyle=col; ctx.globalAlpha=a*0.8;
     ctx.font='600 17px "PingFang SC",-apple-system,sans-serif';
     ctx.fillText(nm(o.w), W/2, cy+20);
@@ -1161,7 +1295,8 @@ function drawRecOverlay(){
   // 开场标题卡：左方 VS 右方
   if(introT>0 && introInfo){
     const p=Math.min(1, introT/0.4);                    // 最后0.4秒淡出
-    ctx.fillStyle=`rgba(6,8,12,${0.82*p})`; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=`rgba(6,8,12,${(introInfo.cards?0.9:0.82)*p})`; ctx.fillRect(0,0,W,H);
+    if(introInfo.cards){ drawIntroCards(p); return; }
     ctx.textAlign='center';
     ctx.fillStyle=`rgba(255,255,255,${p})`;
     ctx.font='bold 22px sans-serif';
@@ -1180,9 +1315,25 @@ function drawRecOverlay(){
 /* =====================================================================
    7) 结算 & 控制
    ===================================================================== */
+// 在画布上放一张结算卡（画在画布上所以录得进视频），放完调 next
+function showOutro(info, dur, next){
+  outroInfo=Object.assign({dur:dur}, info); outroT=dur; outroNext=next;
+  if(!turbo){ lastT=performance.now(); cancelAnimationFrame(animId); animId=requestAnimationFrame(loop); }
+}
 function showResult(winner){
   if(tour){ tourAdvance(lastWinSide); return; }   // 锦标赛：无缝进下一场
-  recStop(500); turboStop(0.5);                   // 普通对局录像：最后一帧多留半秒再存盘
+  if(rec || turbo){
+    // 正在录像：结算页是网页元素、录不进去，所以先在画布上放一张「谁赢了」的卡，录完这张再收尾
+    const ids = lastWinSide ? teams[lastWinSide] : [];
+    showOutro({ single:true, side:lastWinSide, text:winner,
+                label: lastWinSide ? teamLabel(lastWinSide) : null,
+                w: (lastWinSide && new Set(ids).size===1) ? ids[0] : null },
+              1.8, ()=>{ recStop(300); turboStop(0.3); showResultDom(winner); });
+    return;
+  }
+  showResultDom(winner);
+}
+function showResultDom(winner){
   hideBracket();                                  // 普通对局：别把上一次的对阵树留在结算页
   $('#battle').style.display='none';
   $('#result').style.display='flex';
@@ -1273,8 +1424,8 @@ function buildMatrix(res){
 // 需要矩阵时：有就用，没有就先后台快跑一轮循环赛
 const QUICK_REPS = 8;    // 自动分析的采样数：3遍只有0/33/67/100四档，分不出真正的胶着对局
 function ensureMatrix(cb){
-  if(matchupWR){ cb(); return; }
-  if(lastTest && lastTest.ts===1 && lastTest.REP>=QUICK_REPS){   // 复用齿轮台已跑过的高精度数据
+  if(matchupWR && activeRoster().every(c=>matchupWR[c.id])){ cb(); return; }
+  if(lastTest && lastTest.ts===1 && lastTest.REP>=QUICK_REPS && activeRoster().every(c=>lastTest.ids.includes(c.id))){   // 复用齿轮台已跑过的高精度数据
     buildMatrix(lastTest); cb(); return;
   }
   const btn=$('#tourney'), old=btn.textContent;
@@ -1311,7 +1462,7 @@ function tourStart(mode){
   const m = mode || ($('#tourmode')? $('#tourmode').value : 'close');
   const run=()=>{
     // 参赛名额固定 TOUR_SIZE 人：角色比这多时每届随机抽，保证签表永远是满的（5 轮、没有轮空）
-    let ids=ROSTER.map(c=>c.id);
+    let ids=activeRoster().map(c=>c.id);
     if(ids.length>TOUR_SIZE){
       for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
       ids=ids.slice(0,TOUR_SIZE);
@@ -1337,7 +1488,7 @@ function tourNextMatch(){
     if(!tour.pairs.length){ tourFinish(tour.next[0]); return; }
   }
   const [a,b]=tour.pairs[tour.idx++];
-  tour.cur=[a,b]; tour.matchN++;
+  tour.cur=[a,b]; tour.matchN++; tour.rematched=false;
   // 先把要显示的数据取出来：startBattle 之后 tour 可能已被 tourFinish 置空
   const roundNo=tour.round, matchNo=tour.matchN;
   const rn = (tour.pairs.length-tour.idx)*2 + tour.next.length + 2;   // 场上还剩多少人
@@ -1349,18 +1500,29 @@ function tourNextMatch(){
   }
   teams.L=[a]; teams.R=[b];
   startBattle();
-  introInfo={ L:nm(a), R:nm(b),
-    title:L('第'+roundNo+'轮 · 第'+matchNo+'场','Round '+roundNo+' · Match '+matchNo),
-    sub:L('还剩 '+rn+' 人','  '+rn+' left')+odds };
-  introT=2.0;
+  setIntro(L('第'+roundNo+'轮 · 第'+matchNo+'场','Round '+roundNo+' · Match '+matchNo),
+           L('还剩 '+rn+' 人','  '+rn+' left')+odds);
+}
+// 平局加赛：同一对、同一场次，原地重打
+function tourRematch(){
+  if(!tour) return;
+  const [a,b]=tour.cur, roundNo=tour.round, matchNo=tour.matchN;
+  teams.L=[a]; teams.R=[b];
+  startBattle();
+  setIntro(L('第'+roundNo+'轮 · 第'+matchNo+'场 · 加赛','Round '+roundNo+' · Match '+matchNo+' · Rematch'),
+           L('上一场平局，重打一场','Last game was a draw — play it again'));
+  introT=2.0;                               // 加赛的两个人刚介绍过，开场卡不用再停那么久
 }
 function tourFinish(champId){
+  // 先在画布上放一张冠军卡（录得进视频），放完再回到这里出结算页
+  if(tour && !tour.champShown){ tour.champShown=true;
+    showOutro({ champ:champId, w:champId }, 2.4, ()=>tourFinish(champId)); return; }
   const champ=champId;
   // 先把赛程存下来再清空 tour，否则对阵树就没数据了
   lastBracket = { log:tour.log.slice(), byes:Object.assign({},tour.byes),
                   champ:champ, total:tour.total, mode:tour.mode };
   tour=null;
-  recStop(500); turboStop(0.5);            // 最后一帧多留半秒再收尾，免得视频戛然而止
+  recStop(300); turboStop(0.3);            // 冠军卡放完，再留一点尾帧收尾
   $('#battle').style.display='none'; $('#result').style.display='flex';
   $('#winnerText').textContent='🏆 '+nm(champ)+L(' 夺冠',' is the champion');
   $('#statLine').textContent=L('锦标赛结束','Tournament complete');
@@ -1787,13 +1949,28 @@ function roundRectPath(c,x,y,w,h,r){
 // 每场结束后由 showResult 调用，隔一会自动开下一场
 function tourAdvance(winnerSide){
   if(!tour) return false;
-  const w = winnerSide==='L'? tour.cur[0] : winnerSide==='R'? tour.cur[1]
-          : (Math.random()<0.5? tour.cur[0] : tour.cur[1]);   // 平局随机晋级
+  /* 平局规则：
+       第一次平局 → 同一对原地加赛一场（只有这一次重赛机会）
+       加赛还是平局 → 比倒下前一帧的血量比例，高的晋级；连这个都一样才随机 */
+  let w, how=null;
+  if(winnerSide){ w = winnerSide==='L'? tour.cur[0] : tour.cur[1]; }
+  else if(!tour.rematched){
+    tour.rematched=true;
+    outroInfo = { rematch:true, draw:true };
+    outroT = 1.15;
+    outroNext = tourRematch;
+    lastT = performance.now(); cancelAnimationFrame(animId); animId = requestAnimationFrame(loop);
+    return true;
+  } else {
+    const d = preFrac ? preFrac.L-preFrac.R : 0;
+    if(Math.abs(d)>1e-9){ w = d>0 ? tour.cur[0] : tour.cur[1]; how='hp'; }
+    else { w = Math.random()<0.5 ? tour.cur[0] : tour.cur[1]; how='luck'; }
+  }
   tour.next.push(w);
-  tour.log.push({ round:tour.round, a:tour.cur[0], b:tour.cur[1], w:w, draw:!winnerSide });
+  tour.log.push({ round:tour.round, a:tour.cur[0], b:tour.cur[1], w:w, draw:!winnerSide, rematch:!!tour.rematched, how:how });
   // 结算卡：让人看清这场谁赢了，再进下一场。时长随倍速缩短（见 loop）
   const loser = (w===tour.cur[0]) ? tour.cur[1] : tour.cur[0];
-  outroInfo = { w:w, loser:loser, draw:!winnerSide,
+  outroInfo = { w:w, loser:loser, draw:!winnerSide, how:how,
                 side:(w===tour.cur[0])?'L':'R',
                 left:tour.next.length + (tour.pairs.length-tour.idx)*2 };
   outroT = 1.15;
@@ -1806,6 +1983,30 @@ function tourAdvance(winnerSide){
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
   return true;
+}
+
+/* ---------- 角色包勾选 UI ---------- */
+function renderPacks(){
+  const box=$('#packs'); if(!box) return;
+  const CN=['零','一','二','三','四','五','六','七','八','九','十'];
+  box.innerHTML='';
+  const packs=packList();
+  box.parentNode.style.display = packs.length>1 ? '' : 'none';    // 只有一个包时这一行没意义，不显示
+  packs.forEach(n=>{
+    const lab=document.createElement('label'); lab.className='toggle';
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!packsOff.includes(n);
+    const cnt=ROSTER.filter(c=>heroPack(c)===n).length;
+    cb.onchange=()=>{
+      const off=packsOff.filter(x=>x!==n); if(!cb.checked) off.push(n);
+      if(off.length>=packs.length){ cb.checked=true; return; }     // 至少留一个包开着
+      packsOff=off; try{ localStorage.setItem(PACK_KEY, JSON.stringify(packsOff)); }catch(e){}
+      matchupWR=null; strengthRank=null;                          // 参赛名单变了，克制矩阵要重算
+      renderList('L'); renderList('R');
+    };
+    lab.appendChild(cb);
+    lab.appendChild(document.createTextNode(' '+L('第'+(CN[n]||n)+'弹','Set '+n)+' ('+cnt+')'));
+    box.appendChild(lab);
+  });
 }
 
 /* ---------- 地图选择 UI ---------- */

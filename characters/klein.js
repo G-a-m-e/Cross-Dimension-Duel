@@ -25,10 +25,10 @@ registerSkill('revolver', {
   }
 });
 
-registerHero({ id:'klein', color:'#b9a7ff', emblem:'gun', name:'克莱恩', src:'诡秘之主',
+registerHero({ id:'klein', color:'#b9a7ff', emblem:'gun', name:'克莱恩（周明瑞）', short:'克莱恩', src:'诡秘之主',
     size:'中', hp:'中', speed:'中', contact:'低', kiteDist:190,
     skill:{type:'revolver', fireCD:0.75, bulletDmg:'中', bulletSpeed:520,
       divineCD:4.0, divineChance:0.55, dodgeDur:1.6},
     desc:'占卜家：左轮定时射击（中伤，追踪）。每4秒占卜一次，约55%成功，成功则短暂闪避——躲开一切单体攻击（但躲不了AoE/爆炸/陨石）。' ,
-    i18n:{name:'Klein', src:'Lord of the Mysteries',
+    i18n:{name:'Klein (Zhou Mingrui)', short:'Klein', src:'Lord of the Mysteries',
     desc:'Seer: revolver fires on a timer (homing). Divines every 4s (~55% success) → brief evasion, dodging all single-target attacks (but not AoE / explosions / meteors).'} });
