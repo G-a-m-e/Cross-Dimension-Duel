@@ -61,8 +61,8 @@
   .card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;
     padding:9px 10px;cursor:pointer;transition:.12s}
   .card:hover{border-color:var(--dim)}
-  .card.sel{outline:2px solid var(--accent);background:var(--selL)}
-  .side.R .card.sel{outline-color:var(--red);background:var(--selR)}
+  .card.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--selL)}
+  .side.R .card.sel{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:var(--selR)}
   .card .nm{font-weight:700;font-size:15px}
   .card .src{font-size:11px;color:var(--dim);margin-left:6px}
   .badges{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
