@@ -297,12 +297,12 @@ function testJSON(res){
 let testTs=1;
 function updateTsLabel(){ $('#tsVal').textContent=testTs+'v'+testTs; }
 $('#tsMinus').onclick=()=>{ testTs=Math.max(1,testTs-1); updateTsLabel(); };
-$('#tsPlus').onclick =()=>{ testTs=Math.min(5,testTs+1); updateTsLabel(); };
-function runTest(REP){
+$('#tsPlus').onclick =()=>{ testTs=Math.min(MAX_TEAM,testTs+1); updateTsLabel(); };
+async function runTest(REP){
   running=false; cancelAnimationFrame(animId);
   setRepBtns(true); $('#testexport').style.display='none'; $('#testresults').innerHTML='';
-  const t0=performance.now();
-  runStrengthTestAsync(REP, testTs,
+  const t0=performance.now(), ts=testTs; await loadTeamRates(ts);
+  runStrengthTestAsync(REP, ts,
     prog=>{ $('#testprog').textContent=L('测试中… ','Testing… ')+Math.round(prog*100)+'%'; },
     res=>{ fighters=[]; projectiles=[]; swords=[]; explosions=[]; meteors=[];
       lastTest=res;
@@ -510,10 +510,11 @@ class Fighter{
   }
   alive(){ return this.hp>0; }
   curSpeed(){ return this.slowT>0 ? this.speed*this.slowMul : this.speed; }
-  enemies(){ const rm=this.realm||0; return fighters.filter(f=>f.alive() && f.team!==this.team && (f.realm||0)===rm); }   // realm：被拉进鬼域的人和域外的人互相选不中
+  enemies(){ const F=fighters, rm=this.realm||0, tm=this.team, o=[]; for(let i=0;i<F.length;i++){ const f=F[i]; if(f.hp>0 && f.team!==tm && (f.realm||0)===rm) o.push(f); } return o; }   // realm：被拉进鬼域的人和域外的人互相选不中
   nearestEnemy(){
     let best=null,bd=1e9;
-    for(const e of this.enemies()){ const d=(e.x-this.x)*(e.x-this.x)+(e.y-this.y)*(e.y-this.y); if(d<bd){bd=d;best=e;} }
+    const F=fighters, rm=this.realm||0, x=this.x, y=this.y, tm=this.team;
+    for(let i=0;i<F.length;i++){ const e=F[i]; if(!(e.hp>0) || e.team===tm || (e.realm||0)!==rm) continue; const d=(e.x-x)*(e.x-x)+(e.y-y)*(e.y-y); if(d<bd){bd=d;best=e;} }
     return best;
   }
 }
@@ -702,21 +703,21 @@ function runHeadlessMatch(idL, idR, ts){
   return winner;
 }
 // 分块异步跑完整个循环赛，避免大遍数时卡死界面；onProgress(0~1)，onDone(结果)
-// 1v1 时内置角色之间直接用提前打好的胜率表（js/winrates.js，和锦标赛同一份），只现场打有自制角色的那些对局；
-// 勾了「全部重新打」、打 2v2 以上、或者数值改过表已经作废时，全部现场打。
+// 内置角色之间直接用提前打好的胜率表（1v1 是 js/winrates.js，和锦标赛同一份；2v2 到 10v10 是 js/winrates/ 里的，点到才加载），只现场打有自制角色的那些对局；
+// 勾了「全部重新打」、或者数值改过表已经作废时，全部现场打。
 function runStrengthTestAsync(REP, ts, onProgress, onDone){
   ts=ts||1;
-  const redo=$('#testredo'), saved = ts===1 && !(redo && redo.checked) ? bakedMatrix() : null;
+  const redo=$('#testredo'), saved = !(redo && redo.checked) ? bakedMatrix(ts) : null, reps = saved ? (ts===1 ? WINRATES : WINRATES_TEAM[ts]).reps : 0;
   const ids=activeRoster().map(c=>c.id), row=v=>{ const o={}; ids.forEach(a=>{ o[a]={}; ids.forEach(b=>{ if(a!==b) o[a][b]=v; }); }); return o; };
   const rec={}; ids.forEach(id=>rec[id]={g:0,w:0,d:0});
   const beat=row(0), runs=row(REP);                    // a 赢 b 的次数、这一对打了几局
   const jobs=[]; let used=0;
   for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){ const a=ids[i], b=ids[j];
-    if(saved && saved[a] && saved[b]){ const n=WINRATES.reps, x=Math.round(saved[a][b]*n), y=Math.round(saved[b][a]*n); used++;
+    if(saved && saved[a] && saved[b]){ const n=reps, x=Math.round(saved[a][b]*n), y=Math.round(saved[b][a]*n); used++;
       runs[a][b]=runs[b][a]=n; beat[a][b]=x; beat[b][a]=y; rec[a].g+=n; rec[b].g+=n; rec[a].w+=x; rec[b].w+=y; rec[a].d+=n-x-y; rec[b].d+=n-x-y; }
     else for(let r=0;r<REP;r++) jobs.push([i,j,r]); }
   const total=jobs.length; let p=0;
-  const end=()=>onDone({rec, beat, runs, ids, REP, ts, baked:used?WINRATES.reps:0, live:total});
+  const end=()=>onDone({rec, beat, runs, ids, REP, ts, baked:used?reps:0, live:total});
   if(!total){ end(); return; }
   function chunk(){
     const t0=performance.now();
@@ -1797,12 +1798,16 @@ function statKey(){
   const own=o=>Object.keys(o).filter(k=>!k.includes('u_')).sort().map(k=>k+o[k]).join(), s=own(BALANCE_HP)+own(MATCHUP.maps)+own(AI_PICK)
     +ROSTER.filter(c=>!c.custom).map(c=>JSON.stringify([c.id,c.size,c.hp,c.hpRaw,c.hpMul,c.speed,c.speedMul,c.contact,c.contactRaw,c.contactCD,c.skill,c.revive,c.ai])).sort().join();
   let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
-let _bakedOK=null;
-function bakedMatrix(){
-  if(typeof WINRATES==='undefined' || !curMap || !WINRATES.maps[curMap.id]) return null;
-  if(_bakedOK===null) _bakedOK = WINRATES.key===statKey(); if(!_bakedOK) return null;
-  const ids=WINRATES.ids, t=WINRATES.maps[curMap.id], m={}; ids.forEach(a=>{ m[a]={}; }); let p=0;
-  for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){ m[ids[i]][ids[j]]=(t.charCodeAt(p++)-65)/WINRATES.reps; m[ids[j]][ids[i]]=(t.charCodeAt(p++)-65)/WINRATES.reps; }   // 一对两个字母：各赢了几局（A=0）
+const WINRATES_TEAM={};        // 2v2 到 10v10 的表：js/winrates/NvN.js 加载后自己填进来
+function loadTeamRates(ts){ if(ts<2 || WINRATES_TEAM[ts] || typeof WINRATES==='undefined') return Promise.resolve();
+  return new Promise(ok=>{ const s=document.createElement('script'); s.src='js/winrates/'+ts+'v'+ts+'.js'; s.onload=s.onerror=()=>ok(); document.head.appendChild(s); }); }      // 加载不到就现场打
+let _bakedKey=null;
+function bakedMatrix(ts){
+  const D = !ts || ts===1 ? (typeof WINRATES==='undefined' ? null : WINRATES) : WINRATES_TEAM[ts];
+  if(!D || !curMap || !D.maps[curMap.id]) return null;
+  if(_bakedKey===null) _bakedKey=statKey(); if(D.key!==_bakedKey) return null;
+  const ids=D.ids, t=D.maps[curMap.id], m={}; ids.forEach(a=>{ m[a]={}; }); let p=0;
+  for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){ m[ids[i]][ids[j]]=(t.charCodeAt(p++)-65)/D.reps; m[ids[j]][ids[i]]=(t.charCodeAt(p++)-65)/D.reps; }   // 一对两个字母：各赢了几局（A=0）
   return m; }
 function tourIds(){ const withCustom = typeof CUSTOM!=='undefined' && CUSTOM.tourOn(); return activeRoster().filter(c=>!c.custom || withCustom).map(c=>c.id); }
 function ensureMatrix(cb){
@@ -2042,7 +2047,7 @@ function recStop(tailMs){
 
 /* =====================================================================
    极速录制：不按真实时间跑，而是「算一帧 → 画一帧 → 编码一帧」尽快往前推，
-   每帧固定代表 1/60 秒的游戏时间，所以出来的视频仍是正常 1 倍速、帧间隔绝对均匀。
+   每帧固定代表 1/30 或 1/60 秒的游戏时间，所以出来的视频仍是正常 1 倍速、帧间隔绝对均匀。
    用 WebCodecs 的 VideoEncoder 编 H.264，再自己封成标准 MP4（零依赖，见 turboMux）。
    浏览器没有 VideoEncoder 时这个选项不可用，自动退回上面的实时录制。
    ===================================================================== */
@@ -2050,20 +2055,22 @@ const TURBO_KEY='ctdz_turborec';
 const TURBO_OK = !!(window.VideoEncoder && window.VideoFrame);
 let turboRec = TURBO_OK && (()=>{ try{ return localStorage.getItem(TURBO_KEY)==='1'; }catch(e){ return false; } })();
 let turbo=null;         // 正在极速录制时：{enc, cv, ctx, fps, frames, samples, desc, freezeT, freezeFn, err}
-const TURBO_FPS=60;
+// 慢在编码，不在比赛：算和画能跑到 100 多倍速，但显卡的视频编码器一秒只吃得下两三百帧。所以快慢只看一秒视频有多少帧、每帧多大
+const TURBO_Q={ hd30:{s:1080,l:1920,fps:30,br:8e6}, sd30:{s:720,l:1280,fps:30,br:5e6}, hd60:{s:1080,l:1920,fps:60,br:8e6} }, TURBOQ_KEY='ctdz_turboq';
+let turboQ=(()=>{ try{ const v=localStorage.getItem(TURBOQ_KEY); return TURBO_Q[v]?v:'hd30'; }catch(e){ return 'hd30'; } })();
 
 async function turboStart(){
   if(turbo || !TURBO_OK) return false;
-  const k=Math.min(1080/Math.min(W,H), 1920/Math.max(W,H));          // 和实时录制同一套输出尺寸
+  const Q=TURBO_Q[turboQ], k=Math.min(Q.s/Math.min(W,H), Q.l/Math.max(W,H));
   const w=Math.floor(W*k/2)*2, h=Math.floor(H*k/2)*2;
   let cfg=null;
   for(const codec of ['avc1.64002a','avc1.640032','avc1.640033','avc1.4d002a','avc1.4d0033','avc1.42002a','avc1.420033']){
-    const c={ codec:codec, width:w, height:h, bitrate:8e6, framerate:TURBO_FPS, avc:{format:'avc'} };
+    const c={ codec:codec, width:w, height:h, bitrate:Q.br, framerate:Q.fps, avc:{format:'avc'} };
     try{ const r=await VideoEncoder.isConfigSupported(c); if(r && r.supported){ cfg=c; break; } }catch(e){}
   }
   if(!cfg) return false;
   const c=document.createElement('canvas'); c.width=w; c.height=h;
-  const T={ cv:c, ctx:c.getContext('2d'), fps:TURBO_FPS, frames:0, samples:[], desc:null,
+  const T={ cv:c, ctx:c.getContext('2d'), fps:Q.fps, frames:0, samples:[], desc:null,
             freezeT:0, freezeFn:null, err:null, t0:performance.now(), kind:recKind };
   try{
     T.enc=new VideoEncoder({
@@ -2094,8 +2101,9 @@ function turboFrame(){
   if(T.frames%6===0){                                  // 屏幕上每 6 帧刷新一次，让你看得到进度
     draw();
     const d=$('#recdot');
-    if(d) d.textContent = tour ? L('● 极速录制 第','● TURBO REC match ')+tour.matchN+'/'+(tour.total-1)+L('场','')
-                               : L('● 极速录制','● TURBO REC');
+    const sp=(T.frames/T.fps/((performance.now()-T.t0)/1000)).toFixed(1)+'×';          // 实际几倍速
+    if(d) d.textContent = tour ? L('● 极速录制 '+sp+' 第','● TURBO REC '+sp+' match ')+tour.matchN+'/'+(tour.total-1)+L('场','')
+                               : L('● 极速录制 ','● TURBO REC ')+sp;
   }
 }
 function turboPush(T){
@@ -2111,18 +2119,19 @@ const turboYield=(()=>{ let ch=null, q=[];
 // 极速主循环：和 loop() 走同样的三个阶段（对战 / 定格 / 结算卡），只是时间由帧数决定
 async function turboLoop(){
   const T=turbo; if(!T) return;
-  const dt=1/T.fps; let n=0;
+  // 比赛永远按 1/60 秒一步算（换帧率不影响结果），30 帧的视频就是每两步画一帧
+  const dt=1/60, sub=Math.round(60/T.fps); let n=0;
+  const step=()=>{                                     // 往前走一步；没有事可做了返回 false
+    if(outroT>0){ outroT-=dt; tailStep(dt); if(outroT<=0) return ()=>{ const go=outroNext; outroNext=null; outroInfo=null; if(go) go(); }; }
+    else if(T.freezeT>0){ T.freezeT-=dt; tailStep(dt); if(T.freezeT<=0) return ()=>{ const fn=T.freezeFn; T.freezeFn=null; if(fn) fn(); }; }
+    else if(running) update(dt);
+    else return false;                                 // 冠军已产生，或被中途打断
+    return true; };
   while(turbo===T && !T.err){
     if(paused){ await new Promise(r=>setTimeout(r,100)); continue; }
-    if(outroT>0){
-      outroT-=dt; tailStep(dt); turboFrame();
-      if(outroT<=0){ const go=outroNext; outroNext=null; outroInfo=null; if(go) go(); }
-    } else if(T.freezeT>0){
-      T.freezeT-=dt; tailStep(dt); turboFrame();
-      if(T.freezeT<=0){ const fn=T.freezeFn; T.freezeFn=null; if(fn) fn(); }
-    } else if(running){
-      update(dt); turboFrame();
-    } else break;                                      // 冠军已产生，或被中途打断
+    let r=true; for(let s=0;s<sub && r===true;s++) r=step();
+    if(r===false) break;
+    turboFrame(); if(typeof r==='function') r();       // 换场面要等这一帧画完
     // 编码器跟不上时等它一下，否则待编码的帧会在内存里越堆越多
     while(turbo===T && !T.err && T.enc.encodeQueueSize>6) await turboYield();
     if(++n%3===0) await turboYield();
@@ -2200,6 +2209,7 @@ function turboMux(T){
 }
 (()=>{
   const box=$('#turborec'); if(!box) return;
+  const q=$('#turboq'); if(q){ q.value=turboQ; q.disabled=!TURBO_OK; q.onchange=()=>{ turboQ=q.value; try{ localStorage.setItem(TURBOQ_KEY, turboQ); }catch(e){} }; }
   box.checked=turboRec;
   if(!TURBO_OK){ box.disabled=true; box.parentNode.title='VideoEncoder (WebCodecs) not supported in this browser'; }
   box.onchange=e=>{ turboRec=e.target.checked; try{ localStorage.setItem(TURBO_KEY, turboRec?'1':'0'); }catch(err){}
