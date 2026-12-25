@@ -101,9 +101,10 @@ function L(zh,en){ return LANG==='en'? en : zh; }
 const TIER_EN={小:'S',中:'M',大:'L',低:'Lo',高:'Hi',快:'Fast',慢:'Slow'};
 function tierL(v){ return LANG==='en'? (TIER_EN[v]||v) : v; }
 
-function cName(c){ return LANG==='en'&&c.i18n? c.i18n.name : c.name; }
+// 自制角色的名字一律带上"自制"：名字和图标可以随便起，不标的话能冒充内置角色
+function cName(c){ return c.custom ? c.name+L('（自制）',' (custom)') : LANG==='en'&&c.i18n? c.i18n.name : c.name; }
 // 短名：球下面的标签用。只有带括号的长名字才需要单独给（如 克莱恩（周明瑞）→ 克莱恩），没给就用全名
-function cShort(c){ return LANG==='en'&&c.i18n ? (c.i18n.short||c.i18n.name) : (c.short||c.name); }
+function cShort(c){ return c.custom ? L('自制·','Custom·')+c.name : LANG==='en'&&c.i18n ? (c.i18n.short||c.i18n.name) : (c.short||c.name); }
 function cSrc(c){  return LANG==='en'&&c.i18n? c.i18n.src  : c.src;  }
 function cDesc(c){ return LANG==='en'&&c.i18n? c.i18n.desc : c.desc; }
 function applyLang(){
@@ -432,7 +433,8 @@ const P_KEYS={ 1:{up:'w',down:'s',left:'a',right:'d',cast:'j'},
                2:{up:'arrowup',down:'arrowdown',left:'arrowleft',right:'arrowright',cast:'/'} };
 const MATCH_MAX=60;   // 单局上限(秒)，防止双护盾流等无限僵持
 
-function tier(kind, key){ return M[kind][key]; }
+let dmgK=1;        // 正在出手的角色的伤害倍率：只有强制平衡过的自制角色才不是 1（见 tickSkill）
+function tier(kind, key){ return kind==='dmg' ? M.dmg[key]*dmgK : M[kind][key]; }
 
 // 每个角色固定的一点走位个性（由 id 算出，每局都一样，不影响平衡测试的可重复性）：
 // 同一类 AI 的角色速度、转向、拉扯距离、绕行幅度各差一点，不然同屏几个人动作完全同步
@@ -449,7 +451,7 @@ class Fighter{
     // 血量/撞击：默认走档位；也允许 hpRaw/contactRaw 直接给精确值（机制型角色用）
     this.maxHp = (c.hpRaw!==undefined ? c.hpRaw : tier('hp', c.hp)) * (c.hpMul||1) * (BALANCE_HP[c.id]||1);   // BALANCE_HP：js/balance.js 里的平衡微调表
     this.hp = this.maxHp;
-    this.contact = (c.contactRaw!==undefined ? c.contactRaw : tier('dmg', c.contact));
+    this.contact = (c.contactRaw!==undefined ? c.contactRaw : M.dmg[c.contact]) * (c.atkMul||1);
     this.baseContact = this.contact;              // 成长型用
     this.revived = false;                         // 复活是否已用
     this.contactCD = c.contactCD || CONTACT_CD;   // 可按单位自定义撞击冷却
@@ -1190,7 +1192,7 @@ function reflect(f,nx,ny){
 function okCast(f){ return !f.player || f.castQueued; }
 // 主动技能的冷却读数：{t:剩余, total:总时长}；无主动技能返回 null
 function skillCD(f){ const s=f.c.skill, d=SKILLS[s.type]; return d&&d.cd? d.cd(f,s) : null; }
-function tickSkill(f, dt){ const s=f.c.skill, d=SKILLS[s.type]; if(d&&d.tick) d.tick(f,dt,s); }
+function tickSkill(f, dt){ const s=f.c.skill, d=SKILLS[s.type]; if(d&&d.tick){ dmgK=f.c.atkMul||1; d.tick(f,dt,s); dmgK=1; } }
 
 function updateProjectiles(dt){
   for(const p of projectiles){
@@ -1290,11 +1292,15 @@ function ffaCheck(){
   const frac=t=>{ let s=0,n=0; for(const f of fighters) if(f.team===t && f.alive() && !f.isSummon){ s+=(f.hp+f.shield)/(f.maxHp+f.maxShield); n++; } return n?s/n:0; };
   const all=ffa.ids.map((id,i)=>({i, id, t:ffa.out[String(i+1)], hp:frac(String(i+1))}));
   all.sort((a,b)=> (b.t===undefined?1e9+b.hp:b.t)-(a.t===undefined?1e9+a.hp:a.t) || a.i-b.i);
+  // 同一步倒下的分不出先后：并列。place 是名次，tie 表示有人和他并列
+  all.forEach((r,k)=>{ const p=all[k-1]; r.place = p && p.t===r.t && p.hp===r.hp ? p.place : k+1; }); all.forEach(r=>{ r.tie=all.filter(x=>x.place===r.place).length>1; });
   ffa.rank=all;
   const w = live.length===0 ? L('同归于尽','Mutual destruction') : (over && live.length>1 ? L('时间到 · ','Time · ') : '')+nm(all[0].id)+(over && live.length>1 ? L(' 血量领先',' leads on HP') : '');
   ffa.draw = live.length===0;
   if(turbo){ turbo.freezeT=0.5; turbo.freezeFn=showResult.bind(null,w); } else { tailLeft=0.5; setTimeout(showResult.bind(null,w), 500/Math.min(speedMul,2)); }
 }
+// 名次那几个字：第 1 名 / 并列第 1 名
+function placeText(r){ return r.tie ? L('并列第 '+r.place+' 名　','Tied #'+r.place+'  ') : L('第 '+r.place+' 名　','#'+r.place+'  '); }
 function checkEnd(){
   if(ffa) return ffaCheck();
   const lAlive=teamAlive('L');
@@ -1634,8 +1640,8 @@ function showResultDom(winner){
   if(ffa){ const box=$('#statLine'); box.innerHTML='';                       // 大乱斗：列名次，不算进胜率（人数不同，胜率没法和 1v1 放一起比）
     ffa.rank.forEach((r,k)=>{ const d=document.createElement('div'); d.style.cssText='display:flex;gap:10px;justify-content:center;align-items:center;margin:3px 0';
       const me=ONLINE.drv && ONLINE.drv.num===r.i+1; const dot=document.createElement('span'); dot.style.cssText='width:10px;height:10px;border-radius:50%;background:'+TEAM_COL[r.i+1];
-      const t=document.createElement('span'); if(me||k===0) t.style.cssText='font-weight:700;color:var(--text)';
-      t.textContent=L('第 '+(k+1)+' 名　','#'+(k+1)+'  ')+nm(r.id)+(ONLINE.drv ? L('（'+(me?'你':(r.i+1)+'号')+'）',' ('+(me?'you':'player '+(r.i+1))+')') : '')+(r.t===undefined ? '' : L('　撑了 '+r.t.toFixed(1)+' 秒','  lasted '+r.t.toFixed(1)+'s'));
+      const t=document.createElement('span'); if(me||r.place===1) t.style.cssText='font-weight:700;color:var(--text)';
+      t.textContent=placeText(r)+nm(r.id)+(ONLINE.drv ? L('（'+(me?'你':(r.i+1)+'号')+'）',' ('+(me?'you':'player '+(r.i+1))+')') : '')+(r.t===undefined ? '' : L('　撑了 '+r.t.toFixed(1)+' 秒','  lasted '+r.t.toFixed(1)+'s'));
       d.appendChild(dot); d.appendChild(t); box.appendChild(d); });
     return; }
   const idsShown=[...new Set([...teams.L,...teams.R])];

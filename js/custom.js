@@ -11,6 +11,7 @@ const CUSTOM=(function(){
   const NOCRIT=['chronoCicada','deepBlue'];        // 这两个机制自己管暴击率，加了也会被盖掉
   // 模板自己已经有的属性不能再加（加了就是改模板的机制了）
   const traitOff=(b,k)=> k==='reflect' ? !!(b.reflect||b.counterRatio) : k==='capHit' ? !!b.capHit : k==='crit' ? (b.critChance!==undefined || NOCRIT.includes(b.skill.type)) : false;
+  const ATK=[0.5,1];                             // 强制平衡能把伤害压到几成
   let defs=[];                                   // 本机保存的自制角色（定义，不是 ROSTER 里的角色对象）
   const builtin=()=>ROSTER.filter(c=>!c.custom);
   const txt=(v,n,d)=>{ const s=String(v===undefined||v===null ? '' : v).replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim().slice(0,n); return s || d || ''; };
@@ -42,6 +43,7 @@ const CUSTOM=(function(){
       if(typeof v==='number'){ const [lo,hi]=bounds(v); d.params[k]=num(rp[k],lo,hi,v); }
       else if(typeof v==='string') d.params[k]=strOpts(k).includes(rp[k]) ? rp[k] : v; }
     for(const k in TRAITS){ const [lo,hi,off]=TRAITS[k]; if(traitOff(b,k)) continue; const v=num(raw[k],lo,hi,off); if(v!==off) d[k]=v; }      // 只在真的加了的时候才写进定义（旧角色的编号不变）
+    { const a=num(raw.atk,ATK[0],ATK[1],1); if(a!==1) d.atk=a; }                         // 伤害倍率：只有强制平衡会写
     if(typeof raw.ai==='string' && raw.ai && AIS.some(o=>o[0]===raw.ai)) d.ai=raw.ai;      // 打法：不填就跟模板一样（不写这个字段，旧角色的编号不变）
     d.id='u_'+hash(JSON.stringify(d));           // 编号由内容算出来：内容一样编号就一样，联机两边才对得上
     return d;
@@ -56,6 +58,8 @@ const CUSTOM=(function(){
     if(d.revive) h.revive={hpFrac:0.4, times:1}; if(d.unstoppable) h.unstoppable=true; if(d.dodge>0) h.luckDodge=d.dodge;
     h.baseHas={unstoppable:!!b.unstoppable, luckDodge:!!b.luckDodge, reflect:!!(b.reflect||b.counterRatio), capHit:!!b.capHit, critChance:b.critChance!==undefined};
     if(d.resist) h.resist=d.resist; if(d.regen) h.regen=d.regen; if(d.reflect) h.reflect=d.reflect; if(d.capHit) h.capHit=d.capHit; if(d.crit) h.critChance=d.crit;
+    if(d.atk){ h.atkMul=d.atk; if(h.windRam) h.windRam*=d.atk;       // 按档位取的伤害在 engine.js 的 tier 里乘；直接写成数字的伤害在这里乘
+      const ty=h.skill.type; for(const k in h.skill) if(typeof h.skill[k]==='number' && (['dps','burn','bite','poison','dot','bulletDmg','dmg0'].includes(k) || (ty==='deepBlue' && k==='dmgUp') || (['abyssSun','thirdEye'].includes(ty) && ['base','ramp','maxDps'].includes(k)))) h.skill[k]*=d.atk; }
     h.i18n={name:d.name, src:d.src, desc:d.desc};
     return h;
   }
@@ -124,6 +128,40 @@ const CUSTOM=(function(){
       fighters=[]; teams.L=sT.L; teams.R=sT.R; if(m0) applyMap(m0); renderMaps();
     }
     return {balance:bal, wr};
+  }
+
+  /* 强制平衡（联机大乱斗用）：不管作者存的倍率是多少，都调到和全体内置角色对打总胜率 50% 左右。
+     先调血量；血量压到 0.7 倍还太强，就改压伤害（最低 0.5 倍）；还不够再接着压血量（最低 0.4 倍）。
+     返回 {def, wr, hp, atk}；压到底还超过 FAIR_MAX 的 def 是 null（太强了，不让上场）；中途被叫停返回 null。
+     stop()：返回 true 就马上停手，别再碰场上的东西（可能已经开打了）。结果按角色存在本机，同一个角色只算一次。 */
+  const FKEY='ctdz_fair', FAIR_MAX=0.55, HP_SOFT=0.7;
+  async function fair(raw, prog, stop){
+    const d=clean(raw); if(!d) return null; const key=d.id+'.'+statKey(); let memo={}; try{ memo=JSON.parse(localStorage.getItem(FKEY))||{}; }catch(e){}
+    const pack=r=>{ const x=Object.assign({}, d, {balance:r.hp}); delete x.atk; if(r.atk<1) x.atk=r.atk; return { def:r.wr>FAIR_MAX ? null : clean(x), wr:r.wr, hp:r.hp, atk:r.atk }; };
+    if(memo[key]) return pack(memo[key]);
+    const m0=curMap, opp=builtin().map(c=>c.id), REP=4, was=new Set(ROSTER.map(c=>c.id)); let halted=false, step=0;
+    const rate=async(hp,atk)=>{ const x=Object.assign({}, d, {balance:hp}); delete x.atk; if(atk<1) x.atk=atk; const q=clean(x); let w=0; step++;
+      const mine=!was.has(q.id); if(mine) register(q,true); applyMap(MAPS[0]);
+      try{ for(let i=0;i<opp.length;i++){ for(let r=0;r<REP;r++){ const o=(r%2) ? runHeadlessMatch(opp[i],q.id,1) : runHeadlessMatch(q.id,opp[i],1); if(o===q.id) w++; }
+        if(i%6===5){ prog(step, Math.round((i+1)/opp.length*100)); await new Promise(r=>setTimeout(r,0)); if(stop()){ halted=true; return 0; } applyMap(MAPS[0]); } } }
+      finally { if(mine && !halted) unregister(q.id); }
+      return w/(opp.length*REP); };
+    let hp=Math.max(HP_SOFT,Math.min(BAL[1],d.balance)), atk=1, wr=0, best=null;
+    try{
+      for(let it=0; it<14; it++){
+        wr=await rate(hp,atk); if(halted) return null;
+        { const miss=w=>Math.abs(w-0.5)+(w>FAIR_MAX?1:0); if(!best || miss(wr)<=miss(best.wr)) best={hp,atk,wr}; }
+        if(Math.abs(wr-0.5)<=0.03) break;
+        const k=1+0.9*(0.5-wr);
+        if(wr>0.5){                                          // 太强：血量 → 伤害 → 血量
+          if(hp>HP_SOFT) hp=num(hp*k,HP_SOFT,BAL[1],1); else if(atk>ATK[0]) atk=num(atk*k,ATK[0],1,1); else if(hp>BAL[0]) hp=num(hp*k,BAL[0],BAL[1],1); else break;
+        } else {                                             // 太弱：先把压掉的伤害还回去，再加血量
+          if(hp<HP_SOFT) hp=num(hp*k,BAL[0],HP_SOFT,1); else if(atk<1) atk=num(atk*k,ATK[0],1,1); else if(hp<BAL[1]) hp=num(hp*k,BAL[0],BAL[1],1); else break;
+        }
+      }
+    } finally { if(!halted){ fighters=[]; if(m0) applyMap(m0); renderMaps(); } }
+    const ks=Object.keys(memo); if(ks.length>60) delete memo[ks[0]]; memo[key]=best; try{ localStorage.setItem(FKEY, JSON.stringify(memo)); }catch(e){}
+    return pack(best);
   }
 
   /* 找打法：每种打法都和全体内置角色打一遍，前三名再加赛，取胜率最高的。和模板自带的打法差不到两个点就留用模板的。回调 prog(文字) */
@@ -336,6 +374,6 @@ const CUSTOM=(function(){
   // 接到页面上：按钮、开局时加载存档
   const btn=document.getElementById('maker'); if(btn) btn.onclick=open;
   { const _boot=boot; boot=function(){ _boot(); load(); }; }
-  return { load, clean, upsert, remove, download, importText, defsFor, adopt, tourOn, autoBalance, open, close, list:()=>defs.slice(),
+  return { load, clean, upsert, remove, download, importText, defsFor, adopt, fair, tourOn, autoBalance, open, close, list:()=>defs.slice(),
            draft, firstBase, toText, bounds, strOpts, label:lab, AIS, aiName, findAI, TRAITS, traitOff, traitName, TIER, HP, DODGE, builtin };
 })();

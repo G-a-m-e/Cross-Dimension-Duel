@@ -5,9 +5,10 @@
 const ROOMS={
   url:'https://ctd-rooms.larryzhong.workers.dev',
   ws:null, n:0, room:null, pick:null, msg:'', list:null, timer:null, autoEnd:0, wantPub:true, wantMode:'auto', q:'', busy:false,
+  cus:'bal', from:null, fairNo:0, fairPct:'', fairTxt:'',      // 房间里自制角色的规则：bal 强制平衡、off 不能用、free 不限制；from 是平衡前的原版编号
   // 正在打的这一局（挂在 ONLINE.drv 上，引擎按这几个名字来问）
   INTRO:5, num:0, live:null, turns:[], step:0, sender:null, lastIn:'', sent:false,
-  ver(){ return '1.'+ONLINE.ver()+'.'+statKey(); },          // 版本和数值不一样的人不会进到同一间房
+  ver(){ return '2.'+ONLINE.ver()+'.'+statKey(); },          // 版本和数值不一样的人不会进到同一间房
   $(id){ return document.getElementById(id); },
   say(zh,en){ this.msg=L(zh,en); this.draw(); },
   async api(path, body){ const r=await fetch(this.url+path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; },
@@ -23,21 +24,41 @@ const ROOMS={
     ws.onclose=()=>{ if(this.ws!==ws) return; const was=this.room; this.drop(); if(this.live) this.cut(); if(!this.msg) this.msg = was ? L('和房间断开了','Disconnected from the room') : L('没连上房间','Could not join the room'); this.draw(); this.refresh(); };
     this.draw(); },
   tx(m){ if(this.ws && this.ws.readyState===1) this.ws.send(JSON.stringify(m)); },
-  drop(){ const w=this.ws; this.ws=null; this.busy=false; if(w){ w.onclose=null; try{ w.close(); }catch(e){} } this.room=null; this.pick=null; this.autoEnd=0; clearInterval(this.timer); this.timer=null; },
+  drop(){ const w=this.ws; this.ws=null; this.busy=false; if(w){ w.onclose=null; try{ w.close(); }catch(e){} } this.room=null; this.unpick(); this.cus='bal'; this.autoEnd=0; clearInterval(this.timer); this.timer=null; },
+  // 收回选的人；正在算的强制平衡也作废（fairNo 变了，它自己会停）
+  unpick(){ this.pick=null; this.from=null; this.fairNo++; this.fairPct=''; this.fairTxt=''; },
   leave(){ this.drop(); this.msg=''; },
   got(m){
     if(m.k!==undefined){ if(this.live) this.turns.push(m); return; }
     if(m.t==='you'){ this.n=m.n; this.busy=false; }
     else if(m.t==='no'){ const T={ gone:['没有这个房间，可能已经关了','No such room; it may have closed'], ver:['对方的游戏版本或数值和你不一样，进不去。两边都刷新一下页面','That room runs a different game version. Refresh both pages'], playing:['这间房正在打，等这局结束再进','That room is mid-match; join when it ends'], full:['房间满了','The room is full'] }[m.why]||['进不去','Could not join']; this.drop(); this.say(T[0],T[1]); this.refresh(); }
     else if(m.t==='closed'){ this.drop(); this.say('房间太久没动静，已经关闭','The room closed after being idle'); }
-    else if(m.t==='room'){ this.room=m; this.autoEnd=m.auto ? Date.now()+m.auto : 0;            // 我刚选的人可能还在路上，所以这里不能看到"没选好"就清掉；清空只在一局结束时做
+    else if(m.t==='room'){ const old=this.cus; this.cus=['bal','off','free'].includes(m.cus)?m.cus:'bal'; this.room=m;
+      if(old!==this.cus && this.isCus(this.from||this.pick)){ this.unpick(); this.tx({t:'unpick'}); this.msg=L('房主改了自制角色的规则，重新选一个','The host changed the custom hero rule; pick again'); }
+      this.autoEnd=m.auto ? Date.now()+m.auto : 0;            // 我刚选的人可能还在路上，所以这里不能看到"没选好"就清掉；清空只在一局结束时做
       if(m.map && curMap && curMap.id!==m.map && !this.live){ const x=MAPS.find(a=>a.id===m.map); if(x){ applyMap(x); renderMaps(); } }
       if(!m.map && m.host===this.n && curMap) this.tx({t:'opt', map:curMap.id});
       clearInterval(this.timer); this.timer = this.autoEnd ? setInterval(()=>this.clock(), 500) : null; this.draw(); }
     else if(m.t==='start') this.run(m);
-    else if(m.t==='end'){ this.pick=null; if(!m.same) this.msg=L('注意：有设备算出来的结果不一样','Warning: some devices computed a different result'); this.draw(); }
+    else if(m.t==='end'){ this.unpick(); if(!m.same) this.msg=L('注意：有设备算出来的结果不一样','Warning: some devices computed a different result'); this.draw(); }
   },
-  choose(id){ const c=ROSTER.find(x=>x.id===id); if(!c || !this.room || this.room.phase!=='wait') return; this.pick=id; const def=c.custom ? CUSTOM.defsFor([id])[0]||null : null; this.tx({t:'pick', id, def}); this.draw(); },
+  choose(id){ const c=ROSTER.find(x=>x.id===id); if(!c || !this.room || this.room.phase!=='wait') return; this.msg='';
+    if(!c.custom){ this.unpick(); this.pick=id; this.tx({t:'pick', id, def:null}); this.draw(); return; }
+    if(this.cus==='off') return; const def=CUSTOM.defsFor([id])[0]; if(!def) return;
+    if(this.cus==='free'){ this.unpick(); this.pick=id; this.tx({t:'pick', id, def}); this.draw(); return; }
+    this.balance(id, def); },
+  isCus(id){ const c=id && ROSTER.find(x=>x.id===id); return !!(c && c.custom); },
+  // 强制平衡：先算好平衡过的版本，再把那一版交上去；原版不动
+  async balance(id, def){ if(this.fairPct && this.from===id) return; if(this.pick) this.tx({t:'unpick'}); this.unpick(); this.from=id; const no=this.fairNo; this.fairPct='0%'; this.draw();
+    let r=null, err=false; try{ r=await CUSTOM.fair(def, (s,p)=>{ if(no!==this.fairNo) return; this.fairPct=L('第 '+s+' 轮 ','round '+s+' ')+p+'%'; const e=this.$('fairpct'); if(e) e.textContent=this.fairNote(); }, ()=>no!==this.fairNo || !!this.live); }catch(e){ err=true; }
+    if(no!==this.fairNo) return; this.fairPct='';
+    if(this.live || !this.room){ this.from=null; return; }
+    { const x=MAPS.find(a=>a.id===this.room.map); if(x && curMap!==x){ applyMap(x); renderMaps(); } }          // 算的时候借用了竞技场
+    if(!r || err){ this.from=null; this.say('这个角色没平衡成，再选一次试试','Balancing failed; pick it again'); return; }
+    if(!r.def){ this.from=null; this.say('「'+def.name+'」太强了：血量和伤害压到底，胜率还有 '+Math.round(r.wr*100)+'%，上不了场。先去改低它的数值','"'+def.name+'" is too strong: even at the lowest HP and damage it wins '+Math.round(r.wr*100)+'%. Lower its numbers first'); return; }
+    CUSTOM.adopt([r.def]); this.pick=r.def.id; this.fairTxt=L('已强制平衡：血量 ×'+r.hp+(r.atk<1?'，伤害 ×'+r.atk:''),'Balanced: HP ×'+r.hp+(r.atk<1?', damage ×'+r.atk:'')); this.tx({t:'pick', id:r.def.id, def:r.def, fair:true}); this.draw(); },
+  fairNote(){ return L('正在强制平衡（和全部内置角色对打）：','Balancing against every built-in hero: ')+this.fairPct; },
+  cusName(v){ return v==='off' ? L('自制角色：不能用','Custom heroes: not allowed') : v==='free' ? L('自制角色：不限制','Custom heroes: no limits') : L('自制角色：强制平衡','Custom heroes: auto-balanced'); },
 
   /* ---------- 开打 ---------- */
   ids(){ return this.live.ids; },
@@ -46,6 +67,7 @@ const ROOMS={
     if(!Array.isArray(m.ids) || !m.ids.every(id=>ROSTER.some(c=>c.id===id))){ this.tx({t:'out'}); this.say('有人用了你这边没有的角色，这局看不了','Someone picked a hero this device does not have'); return; }
     const map=MAPS.find(x=>x.id===m.map); if(map) applyMap(map);
     this.live=m; this.num=m.num; this.turns=[]; this.step=0; this.lastIn='0,0'; this.sent=false; this.msg='';
+    this.fairNo++; this.fairPct=''; if(!this.num){ this.pick=null; this.from=null; }          // 还在算平衡就开打了：停下，这局看着
     controlMode=false; pvpMode=false; ONLINE.drv=this; ONLINE.sim=true; ONLINE.acc=0; ONLINE.seed=m.seed; ONLINE.lock = m.mode==='ctrl'; ONLINE.castLocal=false; keyState={};
     ONLINE.in={}; for(let i=1;i<=10;i++) ONLINE.in[i]={x:0,y:0};
     this.$('roompanel').style.display='none';
@@ -90,19 +112,20 @@ const ROOMS={
       b.append(row(inp, btn(L('用房间码加入','Join by code'),()=>this.join(inp.value),{disabled:this.busy})));
       b.append(row(el('b',{textContent:L('公开房间','Public rooms')}), btn(L('刷新','Refresh'),()=>{ this.msg=''; this.refresh(); })));
       if(this.list && !this.list.length) b.append(note(L('现在没有公开房间在等人。点快速匹配会新开一间等人来。','No public room is waiting. Quick match opens one for you.')));
-      for(const r of this.list||[]){ const m=MAPS.find(x=>x.id===r.map); b.append(el('div',{className:'open'}, el('span',{textContent:r.code+'　'+r.n+'/'+r.max+'　'+modeName(r.mode)+(m?'　'+mName(m):'')}), btn(L('加入','Join'),()=>this.join(r.code)))); }
+      for(const r of this.list||[]){ const m=MAPS.find(x=>x.id===r.map); b.append(el('div',{className:'open'}, el('span',{textContent:r.code+'　'+r.n+'/'+r.max+'　'+modeName(r.mode)+(m?'　'+mName(m):'')}), el('span',{className:'note',css:r.cus==='free'?'color:var(--gold);font-weight:700':'',textContent:this.cusName(r.cus)}), btn(L('加入','Join'),()=>this.join(r.code)))); }
       return; }
     const R=this.room, host=R.host===this.n, ok=R.seats.filter(s=>s.ok).length;
     b.append(row(el('span',{className:'code',textContent:R.code}), btn(L('复制房间码','Copy code'),e=>{ navigator.clipboard && navigator.clipboard.writeText(R.code).then(()=>{ e.target.textContent=L('已复制','Copied'); },()=>{}); }), el('span',{className:'note',textContent:R.pub?L('公开','Public'):L('不公开，凭房间码进','Private: code only')})));
     b.append(el('div',{className:'seats'}, ...R.seats.map(s=>el('span',{className:'seat',css:'border-left-color:'+TEAM_COL[s.n],textContent:L(s.n+' 号','Player '+s.n)+(s.n===this.n?L('（你）',' (you)'):'')+(s.n===R.host?L(' 房主',' host'):'')+'　'+(s.ok?L('已选好','ready'):L('选人中','picking'))}))));
     if(R.phase==='play') b.append(note(L('房间里还有人没打完，等一下就能选下一局','Someone is still in the last match; the next one opens in a moment')));
     else if(this.autoEnd){ b.append(el('div',{id:'roomclock',className:'note',css:'color:var(--accent);margin-top:8px'})); }
+    const cusSel=el('select',{id:'roomcus',disabled:!host,onchange:()=>{ this.tx({t:'opt',cus:cusSel.value}); }}); for(const v of ['bal','off','free']) cusSel.append(el('option',{value:v,textContent:this.cusName(v),selected:v===this.cus}));
     const maps=el('select',{disabled:!host,onchange:()=>this.tx({t:'opt',map:maps.value})}); for(const m of MAPS) maps.append(el('option',{value:m.id,textContent:mName(m),selected:m.id===R.map}));
-    b.append(row(maps, modeSel(R.mode,v=>this.tx({t:'opt',mode:v}),!host), check(L('公开','Public'),R.pub,v=>this.tx({t:'opt',pub:v}),!host),
+    b.append(row(maps, modeSel(R.mode,v=>this.tx({t:'opt',mode:v}),!host), check(L('公开','Public'),R.pub,v=>this.tx({t:'opt',pub:v}),!host), cusSel,
       host ? btn(L('开始（'+ok+' 人选好）','Start ('+ok+' ready)'),()=>this.tx({t:'start'}),{className:'primary',disabled:ok<2||R.phase!=='wait'}) : el('span',{className:'note',textContent:L('地图和打法由房主定','The host sets map and mode')})));
-    const mine=ROSTER.find(c=>c.id===this.pick); b.append(row(el('b',{textContent:mine?L('你选了 '+cName(mine),'You picked '+cName(mine)):L('选一个角色','Pick a hero')}), el('span',{className:'note',textContent:mine?L('别人看不到。开打前可以换','Hidden from others. You can change it until the start'):''}),
-      btn(L('随机','Random'),()=>{ const p=activeRoster().filter(c=>!c.remote); this.choose(p[Math.floor(Math.random()*p.length)].id); })));
-    const grid=el('div',{className:'heroes'}), fill=()=>{ grid.innerHTML=''; const q=this.q.trim().toLowerCase(); for(const c of activeRoster().filter(c=>!c.remote && (!q || cName(c).toLowerCase().includes(q) || (cSrc(c)||'').toLowerCase().includes(q) || c.name.includes(q) || heroSortKey(c).includes(q))).sort((x,y)=>heroSortKey(x).localeCompare(heroSortKey(y)))){ const d=el('div',{className:'hero'+(c.id===this.pick?' on':''),title:cDesc(c),onclick:()=>this.choose(c.id)}, heroAvatar(c,38), el('span',{textContent:cShort(c)})); d.dataset.id=c.id; grid.append(d); } };
+    const mine=ROSTER.find(c=>c.id===this.pick); b.append(row(el('b',{textContent:mine?L('你选了 '+cName(mine),'You picked '+cName(mine)):L('选一个角色','Pick a hero')}), el('span',{className:'note',id:'fairpct',textContent:this.fairPct?this.fairNote():mine?(this.fairTxt?this.fairTxt+L('。','. '):'')+L('别人看不到。开打前可以换','Hidden from others. You can change it until the start'):''}),
+      btn(L('随机','Random'),()=>{ const p=activeRoster().filter(c=>!c.remote && (!c.custom || this.cus!=='off')); this.choose(p[Math.floor(Math.random()*p.length)].id); })));
+    const grid=el('div',{className:'heroes'}), fill=()=>{ grid.innerHTML=''; const q=this.q.trim().toLowerCase(); for(const c of activeRoster().filter(c=>!c.remote && (!c.custom || this.cus!=='off') && (!q || cName(c).toLowerCase().includes(q) || (cSrc(c)||'').toLowerCase().includes(q) || c.name.includes(q) || heroSortKey(c).includes(q))).sort((x,y)=>heroSortKey(x).localeCompare(heroSortKey(y)))){ const d=el('div',{className:'hero'+(c.id===(this.from||this.pick)?' on':''),title:cDesc(c),onclick:()=>this.choose(c.id)}, heroAvatar(c,38), el('span',{textContent:cShort(c)})); d.dataset.id=c.id; grid.append(d); } };
     const s=el('input',{type:'text',value:this.q,placeholder:L('搜索名字或书名','Search name or source'),css:'width:100%;margin-bottom:8px',oninput:()=>{ this.q=s.value; fill(); }}); s.onkeydown=e=>e.stopPropagation();
     fill(); b.append(s,grid); grid.scrollTop=sc; if(this.autoEnd) this.clock();
   }
