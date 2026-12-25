@@ -31,6 +31,10 @@ const MECH={};               // 机制注册表：name -> {init,onHurt,onAllyTou
 const MAPS=[];               // 地图注册表
 let pendingSpawns=[];        // 机制在碰撞循环中要新增的单位，循环结束后统一并入 fighters（避免边遍历边改数组）
 function registerHero(h){ ROSTER.push(h); }
+// 引擎每一步都要读角色设定里的这些可选字段。每个角色写的字段不一样，读起来就慢；上场时统一换成字段齐全、顺序相同的一份（没写的是 undefined）
+const HERO_OPT=['id','name','size','hp','hpRaw','hpMul','speed','speedMul','contact','contactRaw','contactCD','atkMul','skill','ai','kiteDist','growth','revive','capHit','reflect','counterRatio','critChance','critMult','luckDodge','unstoppable','windRam','resist','regen','fleeHeal','stallT','mechanic','mechParams','color','emblem'];
+const _full=new WeakMap();
+function fullHero(c){ let o=_full.get(c); if(!o){ o={}; for(const k of HERO_OPT) o[k]=undefined; Object.assign(o,c); _full.set(c,o); _full.set(o,o); } return o; }
 /* 角色包：每个角色可以写 pack:2 之类的编号（不写 = 第一弹）。选人界面每一弹一个勾选框，
    关掉的包不出现在选人列表、锦标赛和强度测试里。以后出第三弹只要给角色标上 pack:3 就行。 */
 const PACK_KEY='ctdz_packs_off';
@@ -453,7 +457,10 @@ function moveStyle(id){
 const _moveStyles={};
 class Fighter{
   constructor(c, team, x, y){
-    this.c=c; this.team=team; this.id=c.id;
+    c=fullHero(c); this.c=c; this.team=team; this.id=c.id;
+    // 各种技能后来才会往身上加的字段，先全部占好位：所有角色长得一样，引擎读字段快得多（值还是 undefined，不影响任何判断）
+    this.realm=this.downT=this.rew=this.kb=this.confT=this.confA=this.revives=this.colony=this.isSummon=this.summonLife=this.owner=this._hp0=this.hzC=this.cornerDir=this.cornerT=this.blockFlash=
+      this.flipT=this.flipFlash=this._scd=this.dodgeP=this.luckFlash=this.burst=this.bornAt=this.xqPoison=this.antiHeal=this.antiHealT=this.ud=this._u=undefined;
     this.r = tier('size', c.size);
     // 血量/撞击：默认走档位；也允许 hpRaw/contactRaw 直接给精确值（机制型角色用）
     this.maxHp = (c.hpRaw!==undefined ? c.hpRaw : tier('hp', c.hp)) * (c.hpMul||1) * (BALANCE_HP[c.id]||1);   // BALANCE_HP：js/balance.js 里的平衡微调表

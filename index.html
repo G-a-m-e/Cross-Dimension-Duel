@@ -191,7 +191,7 @@
   <div id="topbar">
     <h1 data-zh="超时空对战 <span class='muted'>· V2</span>" data-en="Cross-Dim Duel <span class='muted'>· V2</span>">超时空对战 <span class="muted">· V2</span></h1>
     <div class="tools">
-      <button id="rooms" data-zh="联机大乱斗" data-en="Online brawl"></button>
+      <button id="rooms" data-zh="联机" data-en="Online"></button>
       <button id="maker" data-zh="自制角色" data-en="Custom heroes"></button>
       <button id="gear" data-zh="强度测试" data-en="Power test"></button>
       <button id="music" title="背景音乐 · Background music"></button>
@@ -208,7 +208,7 @@
   <!-- ============ 强度测试台 ============ -->
   <div id="testpanel"><div class="box">
     <h2 data-zh="强度测试台" data-en="Power Test Lab"></h2>
-    <div class="muted" style="font-size:12px;line-height:1.5" data-zh="每个角色和其他所有角色两两对打，排出强度榜。有自制角色、2v2 以上或勾了「全部重新打」时会慢一些。<b style='color:var(--gold)'>独立计分，不影响你的正式胜率数据。</b>" data-en="Every hero against every other, sorted into a power ranking. It takes longer with custom heroes, with 2v2 and up, or with Play everything again ticked. <b style='color:var(--gold)'>Scored separately, so it does not touch your real win-rate data.</b>"></div>
+    <div class="muted" style="font-size:12px;line-height:1.5" data-zh="每个角色和其他所有角色两两对打，排出强度榜。<b style='color:var(--gold)'>独立计分，不影响你的正式胜率数据。</b>" data-en="Every hero against every other, sorted into a power ranking. <b style='color:var(--gold)'>Scored separately, so it does not touch your real win-rate data.</b>"></div>
     <div class="row" style="margin:10px 0 4px;gap:6px;align-items:center;flex-wrap:wrap">
       <span class="muted" style="font-size:12px" data-zh="对战规模" data-en="Team size"></span>
       <button id="tsMinus">−</button>
@@ -269,8 +269,8 @@
           <label class="opt"><input type="checkbox" id="pvpmode"><span><span class="t" data-zh="本地双人 PvP" data-en="Local 2-player PvP"></span><span class="s" id="pvphint" data-zh="左 WASD+J · 右 方向键+/" data-en="L: WASD+J · R: arrows + /"></span></span></label>
         </div>
       </div>
-      <div class="field">
-        <span class="lab" data-zh="联机" data-en="Online"></span>
+      <div class="field" id="onlinerow" style="display:none">
+        <span class="lab" data-zh="组队房间" data-en="Team room"></span>
         <div class="body"><div id="online" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div></div>
       </div>
       <div class="field">
