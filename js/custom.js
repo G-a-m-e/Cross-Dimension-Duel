@@ -80,8 +80,7 @@ const CUSTOM=(function(){
     if(d.revive) h.revive={hpFrac:0.4, times:1}; if(d.unstoppable) h.unstoppable=true; if(d.dodge>0) h.luckDodge=d.dodge;
     h.baseHas={unstoppable:!!b.unstoppable, luckDodge:!!b.luckDodge, reflect:!!(b.reflect||b.counterRatio), capHit:!!b.capHit, critChance:b.critChance!==undefined};
     if(d.resist) h.resist=d.resist; if(d.regen) h.regen=d.regen; if(d.reflect) h.reflect=d.reflect; if(d.capHit) h.capHit=d.capHit; if(d.crit) h.critChance=d.crit;
-    if(d.atk){ h.atkMul=d.atk; if(h.windRam) h.windRam*=d.atk;       // 按档位取的伤害在 engine.js 的 tier 里乘；直接写成数字的伤害在这里乘
-      const ty=h.skill.type; for(const k in h.skill) if(typeof h.skill[k]==='number' && (['dps','burn','bite','poison','dot','bulletDmg','dmg0'].includes(k) || (ty==='deepBlue' && k==='dmgUp') || (['abyssSun','thirdEye'].includes(ty) && ['base','ramp','maxDps'].includes(k)))) h.skill[k]*=d.atk; }
+    if(d.atk) scaleSkill(h, d.atk);
     h.i18n={name:d.name, src:d.src, desc:d.desc};
     return h;
   }

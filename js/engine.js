@@ -50,7 +50,7 @@ function activeRoster(){
 }
 function registerSkill(type,def){ SKILLS[type]=def; }
 // 代码角色（js/script.js）接进来的几个点；没有这个文件的版本（小游戏）全是空的
-const HOOK={hurt:null, ram:null, die:null, heading:null, paint:null, reset:null};
+const HOOK={ghosts:null, hurt:null, ram:null, die:null, heading:null, paint:null, reset:null};
 function registerMap(m){ MAPS.push(m); }
 // 机制插件接口：一个复杂机制（如细胞分裂）写成 mechanics/xxx.js，在此注册后，
 // 任何角色只要写 mechanic:'xxx' 就能用，完全不必改引擎。钩子见下方 hurt()/碰撞循环。
@@ -469,7 +469,7 @@ class Fighter{
     c=fullHero(c); this.c=c; this.team=team; this.id=c.id;
     // 各种技能后来才会往身上加的字段，先全部占好位：所有角色长得一样，引擎读字段快得多（值还是 undefined，不影响任何判断）
     this.realm=this.downT=this.rew=this.kb=this.confT=this.confA=this.revives=this.colony=this.isSummon=this.summonLife=this.owner=this._hp0=this.hzC=this.cornerDir=this.cornerT=this.blockFlash=
-      this.flipT=this.flipFlash=this._scd=this.dodgeP=this.luckFlash=this.burst=this.bornAt=this.xqPoison=this.antiHeal=this.antiHealT=this.ud=this.tb=this.pick=this._u=this.boS=this.boP=this.boK=this.go=this.mh0=undefined; this.boT=0;
+      this.flipT=this.flipFlash=this._scd=this.dodgeP=this.luckFlash=this.burst=this.bornAt=this.xqPoison=this.antiHeal=this.antiHealT=this.ud=this.tb=this.pick=this._u=this.boS=this.boP=this.boK=this.go=this.mh0=this.gx=this.skin=undefined; this.boT=0;
     this.r = tier('size', c.size);
     // 血量/撞击：默认走档位；也允许 hpRaw/contactRaw 直接给精确值（机制型角色用）
     this.maxHp = (c.hpRaw!==undefined ? c.hpRaw : tier('hp', c.hp)) * (c.hpMul||1) * (BALANCE_HP[c.id]||1);   // BALANCE_HP：js/balance.js 里的平衡微调表
@@ -518,7 +518,7 @@ class Fighter{
     if(this.mechDef && this.mechDef.init) this.mechDef.init(this, this.mechP);
   }
   alive(){ return this.hp>0; }
-  curSpeed(){ const s=this.boT>0 ? this.speed*this.boS : this.speed; return this.slowT>0 ? s*this.slowMul : s; }
+  curSpeed(){ let s=this.boT>0 ? this.speed*this.boS : this.speed; if(this.gx!==undefined) s*=this.gx.s; return this.slowT>0 ? s*this.slowMul : s; }
   enemies(){ const F=fighters, rm=this.realm||0, tm=this.team, o=[]; for(let i=0;i<F.length;i++){ const f=F[i]; if(f.hp>0 && f.team!==tm && (f.realm||0)===rm) o.push(f); } return o; }   // realm：被拉进鬼域的人和域外的人互相选不中
   nearestEnemy(){
     let best=null,bd=1e9;
@@ -814,6 +814,7 @@ function hurt(f, amt){
   if(recMode && amt>=1) floaters.push({x:f.x, y:f.y-f.r-4, v:amt, t:0.85});  // 飘伤害数字
   if(f.erode) amt *= (1 + 0.06*f.erode);                   // 春秋蝉·时光侵蚀：每层+6%受伤
   if(f.takeMul!==1) amt *= f.takeMul;                      // 魔佛：入魔挨打更疼，转佛减伤
+  if(f.gx!==undefined) amt *= f.gx.t;                      // 借来的技能带来的减伤 / 易伤
   if(f.boT>0) amt *= f.boK;                                // 代码角色给的临时易伤 / 减伤
   if(f.c.resist) amt *= 1-f.c.resist;                      // 自制角色的通用属性：受伤减免
   if(f.c.capHit) amt = Math.min(amt, f.maxHp*f.c.capHit);  // 李七夜·不死：单次伤害封顶
@@ -831,12 +832,13 @@ function spreadEnt(src, dst){
 }
 // 张衍·反震：把一部分伤害弹回攻击者（反伤本身不再触发反伤，避免无限循环）
 function doReflect(f, amt, atk){
-  const rf = (f.c.reflect||0) + (f.counterT>0 ? (f.c.counterRatio||1) : 0);
+  const rf = (f.gx!==undefined ? f.gx.r : 0) + (f.c.reflect||0) + (f.counterT>0 ? (f.c.counterRatio||1) : 0);
   if(rf>0 && atk && atk!==f && atk.alive && atk.alive()) hurt(atk, amt*rf);
 }
 // 单体攻击的额外落空判定：气运（概率落空）/ 星魂护体（挡掉一次，不论多大）。AoE 不走这里
 function luckOrBlock(f){
   if(f.c.luckDodge && Math.random()<f.c.luckDodge){ f.luckFlash=0.35; return true; }
+  if(f.gx!==undefined && f.gx.d>0 && Math.random()<f.gx.d){ f.luckFlash=0.35; return true; }
   if(f.dodgeP && Math.random()<f.dodgeP){ f.luckFlash=0.35; return true; }            // 对局里才有的闪避几率（郑吒的基因锁）
   if(f.blocks>0){ f.blocks--; f.blockFlash=0.3; return true; }
   return false;
@@ -970,8 +972,8 @@ function update(dt){
           // 风先生：撞进去多深就多疼。这一帧两个球重叠了多少像素，就额外造成多少伤害（速度越快一帧撞得越深）
           if(a.c.windRam) hurt(b, (min-d)*a.c.windRam*a.dmgMult*(a.ud||a.tb||1));
           if(b.c.windRam) hurt(a, (min-d)*b.c.windRam*b.dmgMult*(b.ud||b.tb||1));
-          damage(b, a.contact, b.cd, 'ct_'+i, a.contactCD, a);
-          damage(a, b.contact, a.cd, 'ct_'+j, b.contactCD, b);
+          damage(b, a.gx===undefined ? a.contact : a.contact*a.gx.c, b.cd, 'ct_'+i, a.contactCD, a);
+          damage(a, b.gx===undefined ? b.contact : b.contact*b.gx.c, a.cd, 'ct_'+j, b.contactCD, b);
         } else {
           // 同队相撞 → 蓝银缠绕蔓延：被缠者传染给未被缠的队友（0.8倍衰减，自限）
           if(a.entTag && a.slowT>0 && b.slowT<=0) spreadEnt(a,b);
@@ -990,7 +992,7 @@ function update(dt){
   // 否则他一死快照就停更，回溯深度会变成"退回我死的那一刻"而不是规定的 n 秒）
   for(const f of fighters){
     const d=f.c.def;
-    if(d && d.tickAlways) d.tickAlways(f, dt, f.c.skill);
+    if(d && d.tickAlways){ dmgK=f.c.atkMul||1; d.tickAlways(f, dt, f.c.skill); dmgK=1; }
   }
   // --- 投掷物（火莲/暗器）---
   updateProjectiles(dt);
@@ -1284,6 +1286,10 @@ function reflect(f,nx,ny){
 function okCast(f){ return !f.player || f.castQueued; }
 // 主动技能的冷却读数：{t:剩余, total:总时长}；无主动技能返回 null
 function skillCD(f){ const s=f.c.skill, d=f.c.def; return d&&d.cd? d.cd(f,s) : null; }
+// 把一份角色设定的伤害整体乘 k：按档位取的伤害在 tier 里乘；直接写成数字的伤害在这里乘。强制平衡和代码角色借技能都用它
+function scaleSkill(h, k){ h.atkMul=k; if(h.windRam) h.windRam*=k; const ty=h.skill.type;
+  for(const q in h.skill) if(typeof h.skill[q]==='number' && (['dps','burn','bite','poison','dot','bulletDmg','dmg0'].includes(q) || (ty==='deepBlue' && q==='dmgUp') || (['abyssSun','thirdEye'].includes(ty) && ['base','ramp','maxDps'].includes(q)))) h.skill[q]*=k;
+  return h; }
 function tickSkill(f, dt){ const s=f.c.skill, d=f.c.def; if(d&&d.tick){ dmgK=f.c.atkMul||1; d.tick(f,dt,s); dmgK=1; } }
 
 function updateProjectiles(dt){
@@ -1434,6 +1440,43 @@ function checkEnd(){
 /* =====================================================================
    6) 渲染
    ===================================================================== */
+// 一个单位身上技能自带的画面（球体下层）。full：连身后的装束一起画
+function skillArt(f, st, full){
+    // 罗峰蓄力环 + 秒杀光束
+    if(st.type==='chargeNuke'){
+      const prog=Math.max(0,1-f.sk.t/st.chargeTime);
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r+5+prog*12,0,6.283*prog);
+      ctx.strokeStyle=`rgba(255,90,120,${0.35+0.6*prog})`; ctx.lineWidth=3; ctx.stroke();
+    }
+    if(full) FX.back(ctx, f);                                                   // 身后的装束（剑、翅膀、机甲、火焰……）
+    // 技能自定义绘制：角色文件里的 draw(f,ctx,s) 钩子
+    { const d=f.c.def; if(d && d.draw) d.draw(f, ctx, st); }
+    // 机制自定义绘制：mechanics/*.js 里的 draw(f,ctx,p) 钩子
+    if(f.mechDef && f.mechDef.draw) f.mechDef.draw(f, ctx, f.mechP);
+    // 韩立重剑横扫
+    if(st.type==='meleeSwing' && f.sk.swinging) FX.swing(ctx, f, st);
+    // 石昊回血光环
+    if(st.type==='regen' && f.hp<f.maxHp){
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r+3,0,6.283);
+      ctx.strokeStyle='rgba(120,230,150,.5)'; ctx.lineWidth=2; ctx.stroke();
+    }
+    // 护盾环（按剩余盾量画弧）
+    if(st.type==='shield' && f.shield>0){
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r+5,-Math.PI/2,-Math.PI/2+6.283*(f.shield/f.maxShield));
+      ctx.strokeStyle='rgba(255,200,90,.9)'; ctx.lineWidth=4; ctx.stroke();
+    }
+    // 绕身飞剑（视觉，仅蓄力阶段显示）
+    if(f.c.skill.type==='orbitSwords' && f.sk.phase==='orbit'){
+      const s=f.c.skill;
+      for(let k=0;k<s.count;k++){
+        const ang=f.sk.ang+k*(Math.PI*2/s.count);
+        const sx=f.x+Math.cos(ang)*s.orbitR, sy=f.y+Math.sin(ang)*s.orbitR;
+        const g=Math.min(1,(s.orbitTime-f.sk.t)/0.3), u=1-(1-g)*(1-g);        // 剑尖朝外；刚长出来时从身边伸出去
+        const px=f.x+(sx-f.x)*(0.5+0.5*u), py=f.y+(sy-f.y)*(0.5+0.5*u), tg=f.sk.t<0.25 ? f.nearestEnemy() : null;
+        FX.sword(ctx, px, py, tg ? FX.turn(ang, Math.atan2(tg.y-py,tg.x-px), Math.min(1,(0.25-f.sk.t)/0.18)) : ang, 34*(0.3+0.7*u), '95,180,240', u);      // 出手前先把剑尖转向敌人
+      }
+    }
+}
 function draw(){
   const P=pal(); FX.sync();                 // 特效都在 js/fx.js：只画，不影响胜负
 
@@ -1484,52 +1527,20 @@ function draw(){
       FX.vine(ctx, f.x, f.y, f.sk.tether.x, f.sk.tether.y, 0.9, 1);
     }
   }
+  if(HOOK.ghosts) HOOK.ghosts(ctx, 0);                                 // 代码角色借来的技能，画在球体下层
   // 角色
   for(const f of fighters){
     if(!f.alive()) continue;
     const st=f.c.skill;
-    // 罗峰蓄力环 + 秒杀光束
-    if(st.type==='chargeNuke'){
-      const prog=Math.max(0,1-f.sk.t/st.chargeTime);
-      ctx.beginPath(); ctx.arc(f.x,f.y,f.r+5+prog*12,0,6.283*prog);
-      ctx.strokeStyle=`rgba(255,90,120,${0.35+0.6*prog})`; ctx.lineWidth=3; ctx.stroke();
-    }
-    FX.back(ctx, f);                                                   // 身后的装束（剑、翅膀、机甲、火焰……）
-    // 技能自定义绘制：角色文件里的 draw(f,ctx,s) 钩子
-    { const d=SKILLS[st.type]; if(d && d.draw) d.draw(f, ctx, st); }
-    // 机制自定义绘制：mechanics/*.js 里的 draw(f,ctx,p) 钩子
-    if(f.mechDef && f.mechDef.draw) f.mechDef.draw(f, ctx, f.mechP);
-    // 韩立重剑横扫
-    if(st.type==='meleeSwing' && f.sk.swinging) FX.swing(ctx, f, st);
-    // 石昊回血光环
-    if(st.type==='regen' && f.hp<f.maxHp){
-      ctx.beginPath(); ctx.arc(f.x,f.y,f.r+3,0,6.283);
-      ctx.strokeStyle='rgba(120,230,150,.5)'; ctx.lineWidth=2; ctx.stroke();
-    }
-    // 护盾环（按剩余盾量画弧）
-    if(st.type==='shield' && f.shield>0){
-      ctx.beginPath(); ctx.arc(f.x,f.y,f.r+5,-Math.PI/2,-Math.PI/2+6.283*(f.shield/f.maxShield));
-      ctx.strokeStyle='rgba(255,200,90,.9)'; ctx.lineWidth=4; ctx.stroke();
-    }
+    skillArt(f, st, true);
     // 被缠绕标记
     if(f.slowT>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r+2,0,6.283);
       ctx.strokeStyle='rgba(120,180,255,.6)'; ctx.setLineDash([4,4]); ctx.lineWidth=2; ctx.stroke(); ctx.setLineDash([]); }
-    // 绕身飞剑（视觉，仅蓄力阶段显示）
-    if(f.c.skill.type==='orbitSwords' && f.sk.phase==='orbit'){
-      const s=f.c.skill;
-      for(let k=0;k<s.count;k++){
-        const ang=f.sk.ang+k*(Math.PI*2/s.count);
-        const sx=f.x+Math.cos(ang)*s.orbitR, sy=f.y+Math.sin(ang)*s.orbitR;
-        const g=Math.min(1,(s.orbitTime-f.sk.t)/0.3), u=1-(1-g)*(1-g);        // 剑尖朝外；刚长出来时从身边伸出去
-        const px=f.x+(sx-f.x)*(0.5+0.5*u), py=f.y+(sy-f.y)*(0.5+0.5*u), tg=f.sk.t<0.25 ? f.nearestEnemy() : null;
-        FX.sword(ctx, px, py, tg ? FX.turn(ang, Math.atan2(tg.y-py,tg.x-px), Math.min(1,(0.25-f.sk.t)/0.18)) : ang, 34*(0.3+0.7*u), '95,180,240', u);      // 出手前先把剑尖转向敌人
-      }
-    }
     // 球体
     ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.29);
-    ctx.fillStyle=f.c.color || f.color; ctx.fill();          // 角色专属主色
+    ctx.fillStyle=(f.skin?f.skin.color:f.c.color) || f.color; ctx.fill();          // 角色专属主色
     ctx.strokeStyle=f.color; ctx.lineWidth=3.5; ctx.stroke(); // 外圈=阵营色（蓝左/红右）
-    if(f.c.emblem) drawEmblem(ctx, f.c.emblem, f.x, f.y, f.r*0.62, 'rgba(15,18,26,.82)'); // 图腾
+    if(f.c.emblem) drawEmblem(ctx, f.skin?f.skin.emblem:f.c.emblem, f.x, f.y, f.r*0.62, 'rgba(15,18,26,.82)'); // 图腾
     FX.front(ctx, f);                                                  // 手里的武器、机甲的胳膊
     // 石化：灰岩覆盖
     if(f.stunT>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283);
@@ -1595,6 +1606,7 @@ function draw(){
   }
   // 盖在球体上层的技能绘制：角色文件里的 drawOver(f,ctx,s) 钩子（例如牢笼的栅栏要压在被关的人身上）
   for(const f of fighters){ const d=f.c.def; if(d && d.drawOver && f.alive()) d.drawOver(f, ctx, f.c.skill); }
+  if(HOOK.ghosts) HOOK.ghosts(ctx, 1);
   if(HOOK.paint) HOOK.paint(ctx);
   FX.over(ctx);                                                        // 出手、命中、火星
   if(recMode || introT>0) drawRecOverlay();
