@@ -332,7 +332,10 @@ const FX=(function(){
     if(ty==='cellRanged'){ disc(c,b.x,b.y,6,'rgba(95,130,240,.75)'); ring(c,b.x,b.y,6,'rgba(180,200,255,.95)',1.3); disc(c,b.x+1,b.y,2.2,'rgba(30,40,110,.95)'); return; }
     if(ty==='rapidCast'){ line(c,b.x-ux*22,b.y-uy*22,b.x,b.y,'rgba(190,140,255,.45)',6); star(c,b.x,b.y,8,'215,185,255',1,T()*9,4); disc(c,b.x,b.y,3,'#fff'); return; }
     const col=ty==='turretShot'?'120,225,255':'255,205,90'; line(c,b.x-ux*18,b.y-uy*18,b.x,b.y,rgba(col,.4),4.5); line(c,b.x-ux*9,b.y-uy*9,b.x,b.y,rgba(col,.95),3); disc(c,b.x,b.y,2.8,'rgba(255,250,225,1)'); }
-  function flyingSword(c,s){ const a=Math.atan2(s.vy,s.vx); line(c,s.x-cos(a)*34,s.y-sin(a)*34,s.x,s.y,'rgba(130,205,255,.35)',5); sword(c,s.x,s.y,a,26,'110,190,255',1); }
+  // 飞剑：头 0.3 秒从环绕的位置出发，剑尖转向目标，和环绕时是同一把剑
+  function flyingSword(c,s){ let a=Math.atan2(s.vy,s.vx), x=s.x, y=s.y; const k=s.ox===undefined?0:max(0,1-(1.8-s.life)/0.3);
+    if(k>0){ const e=k*k*(3-2*k); let d=s.oa-a; while(d>PI) d-=TAU; while(d<-PI) d+=TAU; a+=d*e; x+=s.ox*e; y+=s.oy*e; }
+    line(c,x-cos(a)*44,y-sin(a)*44,x,y,rgba('130,205,255',.4*(1-k)),6); sword(c,x,y,a,34,'95,180,240',1); }
   function swing(c,f,s){ const R=f.r+s.reach, a0=f.sk.aim-s.arc/2, p=f.sk.swingProg, cur=a0+s.arc*p, al=p<0.6?1:1-(p-0.6)/0.4*0.6; c.save(); c.fillStyle=rgba('140,225,120',.3*al); c.beginPath(); c.arc(f.x,f.y,R,a0,cur); c.arc(f.x,f.y,R*0.55,cur,a0,true); c.closePath(); c.fill(); ring(c,f.x,f.y,R,rgba('220,255,205',al),3,max(a0,cur-0.9),cur); sword(c,f.x+cos(cur)*(R*0.58),f.y+sin(cur)*(R*0.58),cur,R*0.95,'120,210,100',1); c.restore(); }
   return { element, sync, back, front, over, explosion, meteor, bullet, flyingSword, swing, sword, chain, vine, bolt, beam, dragon, lotus, rune, star, spear, tentacle, reset, HIT, BACK, FRONT, count:()=>[strikes.length,parts.length] };
 })();

@@ -19,7 +19,7 @@ const ONLINE={
   rng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15), t|1); t^=t+Math.imul(t^(t>>>7), t|61); return ((t^(t>>>14))>>>0)/4294967296; }; },
   drv:null,                                              // 大乱斗房间（js/rooms.js）正在打的时候挂在这里，下面几个函数就转给它
   useSeeded(){ if(this.seeded){ Math.random=this.seeded; DMATH.on(); } }, useNative(){ Math.random=this.native; DMATH.off(); },      // 随机数和三角函数一起换（js/dmath.js）
-  ver(){ const own=k=>!k.startsWith('u_'); return ROSTER.filter(c=>!c.custom).length+'.'+MATCHUP.ver+'.'+Object.keys(BALANCE_HP).filter(own).length+'.'+Object.keys(AI_PICK).filter(own).length; },   // 自制角色不算版本
+  ver(){ const own=k=>!k.startsWith('u_'); return ROSTER.filter(c=>!c.custom).length+'.'+MATCHUP.ver+'.'+Object.keys(BALANCE_HP).filter(own).length+'.'+Object.keys(AI_PICK).filter(own).length+(typeof SCRIPT!=='undefined' ? '.s'+SCRIPT.VER : ''); },   // 自制角色不算版本
   defs(ids){ return typeof CUSTOM!=='undefined' ? CUSTOM.defsFor(ids) : []; },          // 队伍里用到的自制角色定义，跟着队伍一起发给对方
   async call(path, body){
     const r=await fetch(this.url+path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body||{})});
