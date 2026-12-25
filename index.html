@@ -208,7 +208,7 @@
   <!-- ============ 强度测试台 ============ -->
   <div id="testpanel"><div class="box">
     <h2 data-zh="强度测试台" data-en="Power Test Lab"></h2>
-    <div class="muted" style="font-size:12px;line-height:1.5" data-zh="每个角色与其他所有角色对打 N 遍（轮流先后手），后台极速跑完并排出强度榜。遍数越多越稳（3 遍纯噪声）。<b style='color:var(--gold)'>独立计分，不影响你的正式胜率数据。</b>" data-en="Every hero fights every other N times (alternating sides), run instantly in the background into a power ranking. More runs = more stable (3 is pure noise). <b style='color:var(--gold)'>Scored separately, so it does not touch your real win-rate data.</b>"></div>
+    <div class="muted" style="font-size:12px;line-height:1.5" data-zh="每个角色和其他所有角色两两对打，排出强度榜。1v1 时内置角色之间直接用提前打好的结果，马上就出，只有自制角色现场打。勾「全部重新打」、或者 2v2 以上，就全部现场打，会慢一些。<b style='color:var(--gold)'>独立计分，不影响你的正式胜率数据。</b>" data-en="Every hero against every other, sorted into a power ranking. For 1v1, matches between built-in heroes come from saved results, so the ranking is instant; only custom heroes are played now. Tick Play everything again, or pick 2v2 and up, to play it all live, which takes longer. <b style='color:var(--gold)'>Scored separately, so it does not touch your real win-rate data.</b>"></div>
     <div class="row" style="margin:10px 0 4px;gap:6px;align-items:center;flex-wrap:wrap">
       <span class="muted" style="font-size:12px" data-zh="对战规模" data-en="Team size"></span>
       <button id="tsMinus">−</button>
@@ -221,8 +221,9 @@
       <button class="rep primary" data-n="10" data-zh="10遍" data-en="×10"></button>
       <button class="rep primary" data-n="20" data-zh="20遍" data-en="×20"></button>
       <button class="rep primary" data-n="100" data-zh="100遍" data-en="×100"></button>
+      <label class="toggle" style="font-size:12px"><input type="checkbox" id="testredo"> <span data-zh="全部重新打" data-en="Play everything again"></span></label>
       <button id="closetest" data-zh="关闭" data-en="Close"></button>
-      <span class="muted" id="testprog"></span>
+      <span class="muted" id="testprog" style="font-size:12px"></span>
     </div>
     <div id="testresults"></div>
     <div class="row" id="testexport" style="display:none;gap:8px;margin-top:10px">
@@ -356,9 +357,11 @@
 <script src="js/bgm.js"></script>
 <script src="js/dmath.js"></script>
 <script src="js/online.js"></script>
+<script src="js/pinyin.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/touch.js"></script>
+<script src="js/script.js"></script>
 <script src="js/custom.js"></script>
 <script src="js/rooms.js"></script>
 

@@ -1,7 +1,6 @@
 // characters/yichen.js  易辰《终末的绅士》癫痫症候群·痛苦之链：挨的打攒成"痛苦"，痛苦让他下手更重；针状铁链拴人，攒满就是一次大放血
 registerSkill('painChain', {
   ai:'chase', beamColor:'200,205,215', init:(s)=>s.cd*0.5, state:()=>({pain:0, last:0, quiet:0, ct:0, chain:null, whip:0, bleed:0}),
-  rewind:['pain'],             // 被春秋蝉回溯时，痛苦一起倒流
   cd:(f,s)=>({t:f.sk.ct, total:s.chainCD}),
   badges:(s,L,T)=>[L('挨打攒痛苦','Pain from hits'), L('铁链拴人','Chains'), L('满痛苦大放血','Bloodletting at full')],
   tick(f, dt, s){

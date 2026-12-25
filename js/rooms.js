@@ -8,7 +8,7 @@ const ROOMS={
   cus:'bal', from:null, fairNo:0, fairPct:'', fairTxt:'',      // 房间里自制角色的规则：bal 强制平衡、off 不能用、free 不限制；from 是平衡前的原版编号
   // 正在打的这一局（挂在 ONLINE.drv 上，引擎按这几个名字来问）
   INTRO:5, num:0, live:null, turns:[], step:0, sender:null, lastIn:'', sent:false,
-  ver(){ return '2.'+ONLINE.ver()+'.'+statKey(); },          // 版本和数值不一样的人不会进到同一间房
+  ver(){ return '3.'+ONLINE.ver()+'.'+statKey(); },          // 版本和数值不一样的人不会进到同一间房
   $(id){ return document.getElementById(id); },
   say(zh,en){ this.msg=L(zh,en); this.draw(); },
   async api(path, body){ const r=await fetch(this.url+path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; },
@@ -125,7 +125,7 @@ const ROOMS={
       host ? btn(L('开始（'+ok+' 人选好）','Start ('+ok+' ready)'),()=>this.tx({t:'start'}),{className:'primary',disabled:ok<2||R.phase!=='wait'}) : el('span',{className:'note',textContent:L('地图和打法由房主定','The host sets map and mode')})));
     const mine=ROSTER.find(c=>c.id===this.pick); b.append(row(el('b',{textContent:mine?L('你选了 '+cName(mine),'You picked '+cName(mine)):L('选一个角色','Pick a hero')}), el('span',{className:'note',id:'fairpct',textContent:this.fairPct?this.fairNote():mine?(this.fairTxt?this.fairTxt+L('。','. '):'')+L('别人看不到。开打前可以换','Hidden from others. You can change it until the start'):''}),
       btn(L('随机','Random'),()=>{ const p=activeRoster().filter(c=>!c.remote && (!c.custom || this.cus!=='off')); this.choose(p[Math.floor(Math.random()*p.length)].id); })));
-    const grid=el('div',{className:'heroes'}), fill=()=>{ grid.innerHTML=''; const q=this.q.trim().toLowerCase(); for(const c of activeRoster().filter(c=>!c.remote && (!c.custom || this.cus!=='off') && (!q || cName(c).toLowerCase().includes(q) || (cSrc(c)||'').toLowerCase().includes(q) || c.name.includes(q) || heroSortKey(c).includes(q))).sort((x,y)=>heroSortKey(x).localeCompare(heroSortKey(y)))){ const d=el('div',{className:'hero'+(c.id===(this.from||this.pick)?' on':''),title:cDesc(c),onclick:()=>this.choose(c.id)}, heroAvatar(c,38), el('span',{textContent:cShort(c)})); d.dataset.id=c.id; grid.append(d); } };
+    const grid=el('div',{className:'heroes'}), fill=()=>{ grid.innerHTML=''; const q=this.q.trim().toLowerCase(); for(const c of activeRoster().filter(c=>!c.remote && (!c.custom || this.cus!=='off') && heroMatch(c,q)).sort((x,y)=>heroSortKey(x).localeCompare(heroSortKey(y)))){ const d=el('div',{className:'hero'+(c.id===(this.from||this.pick)?' on':''),title:cDesc(c),onclick:()=>this.choose(c.id)}, heroAvatar(c,38), el('span',{textContent:cShort(c)})); d.dataset.id=c.id; grid.append(d); } };
     const s=el('input',{type:'text',value:this.q,placeholder:L('搜索名字或书名','Search name or source'),css:'width:100%;margin-bottom:8px',oninput:()=>{ this.q=s.value; fill(); }}); s.onkeydown=e=>e.stopPropagation();
     fill(); b.append(s,grid); grid.scrollTop=sc; if(this.autoEnd) this.clock();
   }

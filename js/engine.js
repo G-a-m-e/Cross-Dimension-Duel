@@ -42,6 +42,8 @@ function activeRoster(){
   return on.length ? on : ROSTER.slice();      // 存档里把包全关了的话就当没关，免得界面空掉
 }
 function registerSkill(type,def){ SKILLS[type]=def; }
+// 代码角色（js/script.js）接进来的几个点；没有这个文件的版本（小游戏）全是空的
+const HOOK={hurt:null, ram:null, die:null, heading:null, paint:null, reset:null};
 function registerMap(m){ MAPS.push(m); }
 // 机制插件接口：一个复杂机制（如细胞分裂）写成 mechanics/xxx.js，在此注册后，
 // 任何角色只要写 mechanic:'xxx' 就能用，完全不必改引擎。钩子见下方 hurt()/碰撞循环。
@@ -153,6 +155,10 @@ function wrLine(c){
 }
 // 拼音排序：i18n.name 就是罗马音，直接拿来当排序键
 function heroSortKey(c){ return ((c.i18n && c.i18n.name) || c.name || '').toLowerCase(); }
+// 搜索：名字、书名、英文名、拼音（全拼、中间带空格、只打首字母都行）
+function heroMatch(c, q){           // q 已经去掉首尾空格并转成小写
+  return !q || c.name.toLowerCase().includes(q) || cName(c).toLowerCase().includes(q) || c.src.toLowerCase().includes(q) || cSrc(c).toLowerCase().includes(q) || heroSortKey(c).includes(q)
+    || PINYIN.match(c.name, q) || PINYIN.match(c.src, q); }
 // 选人卡左侧的小头像：角色主色 + 专属图腾
 function heroAvatar(c, px){
   const cv=document.createElement('canvas');
@@ -193,8 +199,7 @@ function renderList(side){
   const box = $(side==='L'?'#llist':'#rlist');
   box.innerHTML = '';
   activeRoster().filter(c=> (!listFilter.pack || heroPack(c)===listFilter.pack) && (!listFilter.tag || heroTags(c).includes(listFilter.tag)))
-    .filter(c=> !q || c.name.toLowerCase().includes(q) || c.src.toLowerCase().includes(q)
-                 || heroSortKey(c).includes(q))
+    .filter(c=> heroMatch(c,q))
     .slice().sort((a,b)=> heroSortKey(a).localeCompare(heroSortKey(b)))
     .forEach(c=>{
       const el = document.createElement('div');
@@ -257,7 +262,9 @@ function setRepBtns(dis){ document.querySelectorAll('.rep').forEach(b=>b.disable
 function nm(id){ const c=ROSTER.find(x=>x.id===id); return c? cName(c) : id; }
 function testRows(res){
   return res.ids.map(id=>{ const v=res.rec[id];
-    return {id, name:nm(id), g:v.g, w:v.w, d:v.d, wr:v.g? v.w/v.g : 0}; })
+    // 胜率按「每个对手一票」算：存好的和现场打的局数不一样，直接加总会让打得多的对手占便宜
+    let s=0,n=0; for(const o of res.ids) if(o!==id){ s+=res.beat[id][o]/res.runs[id][o]; n++; }
+    return {id, name:nm(id), g:v.g, w:v.w, d:v.d, wr:n? s/n : 0}; })
     .sort((a,b)=>b.wr-a.wr);
 }
 function renderTest(res, secs){
@@ -268,8 +275,10 @@ function renderTest(res, secs){
     `<td><div class="bar" style="width:${Math.round(r.wr*100)}%"></div></td></tr>`; });
   h+='</table>';
   $('#testresults').innerHTML=h;
-  $('#testprog').textContent=L('完成 · '+res.ts+'v'+res.ts+' · 每对'+res.REP+'遍 · 用时'+secs+'s',
-    'Done · '+res.ts+'v'+res.ts+' · '+res.REP+' runs/pair · '+secs+'s');
+  const how = !res.live ? L('全部用存好的结果（每对 '+res.baked+' 局）','all from saved results ('+res.baked+' matches per pair)')
+    : res.baked ? L('内置角色用存好的（每对 '+res.baked+' 局），自制角色现场打（每对 '+res.REP+' 局）','built-in heroes from saved results ('+res.baked+' per pair), custom heroes played now ('+res.REP+' per pair)')
+    : L('现场打，每对 '+res.REP+' 局','played now, '+res.REP+' matches per pair');
+  $('#testprog').textContent=L('完成 · '+res.ts+'v'+res.ts+' · '+mName(curMap)+' · '+how+' · 用时 '+secs+' 秒','Done · '+res.ts+'v'+res.ts+' · '+mName(curMap)+' · '+how+' · '+secs+'s');
   $('#testexport').style.display='flex';
 }
 function testJSON(res){
@@ -277,9 +286,9 @@ function testJSON(res){
   // 克制关系矩阵：行角色对列角色的胜率%
   const matrix={};
   res.ids.forEach(a=>{ matrix[nm(a)]={}; res.ids.forEach(b=>{ if(a!==b)
-    matrix[nm(a)][nm(b)]=Math.round(res.beat[a][b]/res.REP*100); }); });
+    matrix[nm(a)][nm(b)]=Math.round(res.beat[a][b]/res.runs[a][b]*100); }); });
   return JSON.stringify({ _note:'超时空对战强度测试', savedAt:new Date().toISOString(),
-    对战规模:res.ts+'v'+res.ts, 每对遍数:res.REP,
+    对战规模:res.ts+'v'+res.ts, 地图:mName(curMap), 每对遍数:res.live?res.REP:res.baked, 内置角色用存好的:!!res.baked,
     强度榜:rows.map(r=>({角色:r.name, 胜率:+(r.wr*100).toFixed(1), 胜:r.w, 平:r.d, 负:r.g-r.w-r.d, 场次:r.g})),
     克制矩阵_行胜列的胜率百分比:matrix }, null, 2);
 }
@@ -608,7 +617,7 @@ function drawIntroCards(p){
 }
 function startBattle(){
   if(window.BGM) BGM.start();               // 背景音乐（js/bgm.js）：极速录制和无画面测试时它自己不会响
-  fighters=[]; projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; battleT=0; tailT=0; tailLeft=0;
+  fighters=[]; projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; worldHist=[]; _histN=0; if(HOOK.reset) HOOK.reset(); battleT=0; tailT=0; tailLeft=0;
   const spawn=(ids, side)=>{
     const cs=ids.map(id=>ROSTER.find(cc=>cc.id===id));
     const spots=spawnSpots(cs.length, side, Math.max(0, ...cs.map(c=>tier('size', c.size))));
@@ -670,13 +679,13 @@ function runHeadlessMatch(idL, idR, ts){
     fighters.push(new Fighter(cL,'L',W*0.22,yy));
     fighters.push(new Fighter(cR,'R',W*0.78,yy)); }
   applyMatchup();
-  projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; battleT=0; tailT=0; tailLeft=0; headless=true;
+  projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; worldHist=[]; _histN=0; if(HOOK.reset) HOOK.reset(); battleT=0; tailT=0; tailLeft=0; headless=true;
   const maxSteps=Math.ceil(MATCH_MAX/0.016)+5;
   let winner='draw';
   for(let s=0;s<maxSteps;s++){
     update(0.016);
     const l=teamAlive('L'), r=teamAlive('R');
-    if(!l||!r){ winner=(l&&!r)?idL : (r&&!l)?idR : 'draw'; break; }
+    if((!l||!r) && !fighters.some(f=>{ const d=!f.isSummon && !teamAlive(f.team) && SKILLS[f.c.skill.type]; return d && d.onWipe && d.onWipe(f, f.c.skill); })){ winner=(l&&!r)?idL : (r&&!l)?idR : 'draw'; break; }   // 团灭挽救（春秋蝉）和真打时一样算
   }
   if(winner==='draw'){                     // 超时：按剩余血量%(含盾)判
     const frac=team=>{ let x=0,n=0; for(const f of fighters) if(f.team===team&&f.alive()){
@@ -688,18 +697,26 @@ function runHeadlessMatch(idL, idR, ts){
   return winner;
 }
 // 分块异步跑完整个循环赛，避免大遍数时卡死界面；onProgress(0~1)，onDone(结果)
+// 1v1 时内置角色之间直接用提前打好的胜率表（js/winrates.js，和锦标赛同一份），只现场打有自制角色的那些对局；
+// 勾了「全部重新打」、打 2v2 以上、或者数值改过表已经作废时，全部现场打。
 function runStrengthTestAsync(REP, ts, onProgress, onDone){
   ts=ts||1;
-  const ids=activeRoster().map(c=>c.id);
+  const redo=$('#testredo'), saved = ts===1 && !(redo && redo.checked) ? bakedMatrix() : null;
+  const ids=activeRoster().map(c=>c.id), row=v=>{ const o={}; ids.forEach(a=>{ o[a]={}; ids.forEach(b=>{ if(a!==b) o[a][b]=v; }); }); return o; };
   const rec={}; ids.forEach(id=>rec[id]={g:0,w:0,d:0});
-  const beat={}; ids.forEach(a=>{ beat[a]={}; ids.forEach(b=>{ if(a!==b) beat[a][b]=0; }); }); // a 击败 b 的次数
-  const jobs=[];
-  for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++) for(let r=0;r<REP;r++) jobs.push([i,j,r]);
+  const beat=row(0), runs=row(REP);                    // a 赢 b 的次数、这一对打了几局
+  const jobs=[]; let used=0;
+  for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){ const a=ids[i], b=ids[j];
+    if(saved && saved[a] && saved[b]){ const n=WINRATES.reps, x=Math.round(saved[a][b]*n), y=Math.round(saved[b][a]*n); used++;
+      runs[a][b]=runs[b][a]=n; beat[a][b]=x; beat[b][a]=y; rec[a].g+=n; rec[b].g+=n; rec[a].w+=x; rec[b].w+=y; rec[a].d+=n-x-y; rec[b].d+=n-x-y; }
+    else for(let r=0;r<REP;r++) jobs.push([i,j,r]); }
   const total=jobs.length; let p=0;
+  const end=()=>onDone({rec, beat, runs, ids, REP, ts, baked:used?WINRATES.reps:0, live:total});
+  if(!total){ end(); return; }
   function chunk(){
-    const end=Math.min(p+20, total);
-    for(; p<end; p++){
-      const [i,j,r]=jobs[p];
+    const t0=performance.now();
+    while(p<total && performance.now()-t0<30){
+      const [i,j,r]=jobs[p++];
       const [a,b]= r%2 ? [ids[j],ids[i]] : [ids[i],ids[j]];   // 轮流先后手
       const w=runHeadlessMatch(a,b,ts);
       rec[ids[i]].g++; rec[ids[j]].g++;
@@ -708,8 +725,7 @@ function runStrengthTestAsync(REP, ts, onProgress, onDone){
       else { rec[ids[i]].d++; rec[ids[j]].d++; }
     }
     onProgress(p/total);
-    if(p<total) setTimeout(chunk,0);
-    else onDone({rec, beat, ids, REP, ts});
+    if(p<total) setTimeout(chunk,0); else end();
   }
   chunk();
 }
@@ -778,6 +794,7 @@ function hurt(f, amt){
     amt-=f.shield; f.shield=0;
   }
   f.hp-=amt;
+  if(HOOK.hurt && f.sk.vm) HOOK.hurt(f, amt);
 }
 // 蓝银蔓延：把缠绕状态传给队友，时长0.8倍衰减 → 链式但自限
 function spreadEnt(src, dst){
@@ -803,7 +820,7 @@ function damage(f, amt, cdTable, cdKey, cd, atk){
     cdTable[cdKey]=cd;
   }
   if(luckOrBlock(f)) return false;
-  const v=rollDmg(amt, atk); hurt(f, v); doReflect(f, v, atk); return true;
+  const v=rollDmg(amt, atk); hurt(f, v); doReflect(f, v, atk); if(HOOK.ram && atk && atk.sk.vm) HOOK.ram(atk, f); return true;
 }
 // 单体命中：可被闪避（近战/飞剑/子弹用）。AoE 直接调 hurt，不可闪避
 function hitSingle(f, base, atk){
@@ -820,6 +837,7 @@ let preFrac=null;       // 本帧开始时（= 上一帧结束时）双方的血
 function update(dt){
   if(introT>0){ introT-=dt; return; }        // 开场标题卡期间冻结战斗
   if(tour && !headless) preFrac={ L:teamFrac('L'), R:teamFrac('R') };
+  recordWorld();
   for(const fl of floaters){ fl.t-=dt; fl.y-=26*dt; }
   floaters=floaters.filter(fl=>fl.t>0);
   // --- 冷却计时 ---
@@ -954,6 +972,8 @@ function update(dt){
   updateExplosions(dt);
   // --- 陨石 ---
   updateMeteors(dt);
+  // --- 代码角色倒下的那一刻（可能炸一下，也可能把自己救回来） ---
+  if(HOOK.die) for(const f of fighters) if(f.hp<=0 && f.sk.vm) HOOK.die(f);
   // --- 逆天改命：必须在结算之前，否则同帧就被判负了 ---
   for(const f of fighters){
     const rd=f.c.revive && SKILLS[f.c.skill.type];
@@ -1086,6 +1106,7 @@ function steer(vx,vy,tx,ty,speed,rate,dt){
 // 不同原型不同 AI：可在角色表用 ai 覆盖，否则按技能类型默认
 function aiHeading(f, e, dt){
   if(f.confT>0){ if(f.confA===undefined || Math.random()<dt*2.5) f.confA=Math.random()*6.283; return [Math.cos(f.confA), Math.sin(f.confA)]; }
+  if(f.sk.vm){ const g=HOOK.heading(f); if(g) return g; }
   const vx=e.x-f.x, vy=e.y-f.y, d=Math.hypot(vx,vy)||1;
   const ux=vx/d, uy=vy/d, tx=-uy*f.strafe, ty=ux*f.strafe;   // 指向敌人 / 切向绕圈
   let ai = f.aiOverride || AI_PICK[f.c.id] || f.c.ai || (SKILLS[f.c.skill.type]||{}).ai || 'chase';   // AI_PICK：js/aipick.js，每个角色实测胜率最高的走位
@@ -1160,11 +1181,51 @@ function nearestEnemyPoint(x,y,team){
 function knockback(tg, ang, dist, dur, onSlam){
   tg.kb={ vx:Math.cos(ang)*dist/dur, vy:Math.sin(ang)*dist/dur, t:dur, onSlam:onSlam||null };
 }
-// 春秋蝉的快照用：技能在定义里写 rewind:['字段',…]，这些字段会跟着回溯一起倒流
-function rewindState(u){
-  const d=SKILLS[u.c.skill.type]; if(!d || !d.rewind || !u.sk) return null;
-  const o={}; for(const key of d.rewind){ const v=u.sk[key]; o[key] = v instanceof Map ? new Map(v) : (v && typeof v==='object') ? JSON.parse(JSON.stringify(v)) : v; }
+/* ---------- 时光倒流：把整个战场原样拍下来，倒流时原样放回去 ----------
+   拍的是全部东西：每个单位身上的所有字段（位置、血量、技能冷却、倒地计时、攒的层数、控制和增益…）和场上所有飞行物。
+   不用每个技能自己声明要倒流什么，新角色写完就自动支持。场上有会倒流的人时才拍，每 0.05 秒一张，留最近 5.5 秒。 */
+let worldHist=[], _histN=0;
+const REW_FIX={c:1, mechDef:1, mechP:1, mv:1, player:1, pnum:1, castQueued:1, _u:1};          // 开打后不变的，和玩家操控相关的：不拍
+const REW_KEEP={sk:1, rew:1, maxHp:1, speed:1, dmgMult:1, contact:1, baseContact:1, critChance:1, critMult:1, sap:1, maxShield:1};   // 发动倒流的人带着记忆回去：自己的技能状态和成长不倒流
+function rewCopy(v, memo){          // 深拷贝；单位只记是谁，角色设定这类不变的也只记引用
+  if(v===null || typeof v!=='object') return v;
+  const a=Array.isArray(v), p=a?null:Object.getPrototypeOf(v), m=!a && v instanceof Map, s=!a && !m && v instanceof Set;
+  if(!a && !m && !s && p!==Object.prototype && p!==null) return v;
+  if(!a && !m && !s && v.skill && v.id) return v;
+  const o0=memo.get(v); if(o0) return o0;
+  const o = a ? new Array(v.length) : m ? new Map() : s ? new Set() : Object.create(p); memo.set(v,o);
+  if(a) for(let i=0;i<v.length;i++) o[i]=rewCopy(v[i],memo);
+  else if(m) for(const [k,x] of v) o.set(k, rewCopy(x,memo)); else if(s) for(const x of v) o.add(x);
+  else for(const k in v) o[k]=rewCopy(v[k],memo);
   return o;
+}
+const rewKeeps=u=>u.c.skill.type==='chronoCicada';
+function worldSnap(){
+  const memo=new Map(), list=[];
+  for(const u of fighters.concat(pendingSpawns)){ const o={}, keep=rewKeeps(u); for(const k in u) if(!REW_FIX[k] && !(keep && REW_KEEP[k])) o[k]=rewCopy(u[k],memo); const d=SKILLS[u.c.skill.type]; list.push([u, o, d && d.snapRew ? d.snapRew(u) : null]); }
+  return { t:battleT, list, fly:[projectiles,swords,explosions,meteors,bullets,bolts].map(a=>rewCopy(a,memo)) };
+}
+function recordWorld(){
+  if(!fighters.some(u=>{ const d=SKILLS[u.c.skill.type]; return d && d.rewinds && d.rewinds(u); })) return;
+  if(_histN++%3) return;
+  worldHist.push(worldSnap()); while(battleT-worldHist[0].t>5.5) worldHist.shift();
+}
+// 找 back 秒前的那张；from 之前的不认（倒流过一次之后要重新攒）
+function worldAt(back, from){ let h=null; for(const s of worldHist){ if(battleT-s.t < back) break; if(s.t>=(from||0)) h=s; } return h; }
+// 放回去。by 是发动的人；only 只倒这一个单位（不动飞行物，也不抹掉后来的单位）
+function worldRestore(h, by, only){
+  const memo=new Map(), ago=battleT-h.t, was=new Set();
+  for(const [u,o,x] of h.list){
+    was.add(u); if((only && u!==only) || !fighters.includes(u)) continue;
+    const keep = u===by || rewKeeps(u), hp=o.hp;
+    for(const k in u) if(!(k in o) && !REW_FIX[k] && !(keep && REW_KEEP[k])) u[k]=undefined;       // 那时还没有的状态
+    for(const k in o) if(!(keep && REW_KEEP[k])) u[k]=rewCopy(o[k],memo);
+    if(!keep){ u.rew=(o.rew||0)+ago; const d=SKILLS[u.c.skill.type]; if(x && d.restRew) d.restRew(u, x); }     // 按时间成长的用 battleT-rew 当自己的钟，这里把钟拨回去
+    u.hp=Math.min(u.maxHp, hp); u._scd=false;
+  }
+  if(only) return;
+  for(const u of fighters) if(!was.has(u)) u.hp=0;          // 那一刻还没出生的：抹掉
+  pendingSpawns=[]; [projectiles,swords,explosions,meteors,bullets,bolts]=h.fly.map(a=>rewCopy(a,memo));
 }
 // 新角色通用的普攻：冷却好了就打最近的敌人。opts 可以改射程 / 伤害 / 冷却。命中返回目标，否则返回 null
 function basicAttack(f, dt, s, opts){
@@ -1501,6 +1562,7 @@ function draw(){
   }
   // 盖在球体上层的技能绘制：角色文件里的 drawOver(f,ctx,s) 钩子（例如牢笼的栅栏要压在被关的人身上）
   for(const f of fighters){ const d=SKILLS[f.c.skill.type]; if(d && d.drawOver && f.alive()) d.drawOver(f, ctx, f.c.skill); }
+  if(HOOK.paint) HOOK.paint(ctx);
   FX.over(ctx);                                                        // 出手、命中、火星
   if(recMode || introT>0) drawRecOverlay();
   if(outroT>0 && outroInfo) drawOutro();
