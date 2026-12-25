@@ -34,7 +34,10 @@ function registerHero(h){ ROSTER.push(h); }
 // 引擎每一步都要读角色设定里的这些可选字段。每个角色写的字段不一样，读起来就慢；上场时统一换成字段齐全、顺序相同的一份（没写的是 undefined）
 const HERO_OPT=['id','name','size','hp','hpRaw','hpMul','speed','speedMul','contact','contactRaw','contactCD','atkMul','skill','ai','kiteDist','growth','revive','capHit','reflect','counterRatio','critChance','critMult','luckDodge','unstoppable','windRam','resist','regen','fleeHeal','stallT','mechanic','mechParams','color','emblem'];
 const _full=new WeakMap();
-function fullHero(c){ let o=_full.get(c); if(!o){ o={}; for(const k of HERO_OPT) o[k]=undefined; Object.assign(o,c); _full.set(c,o); _full.set(o,o); } return o; }
+function fullHero(c){ let o=_full.get(c); if(!o){ o={}; for(const k of HERO_OPT) o[k]=undefined; Object.assign(o,c); o.def=fullSkill(c.skill.type); _full.set(c,o); _full.set(o,o); } return o; }
+// 技能的钩子同理：字段补齐，存在角色设定的 def 上，每一步不用再按名字查表
+const SKILL_OPT=['ai','init','state','cd','badges','tick','tickAlways','canRevive','onRevive','onRise','onWipe','rewinds','snapRew','restRew','draw','drawOver','beamColor'], _fullSk=new Map();
+function fullSkill(type){ const d=SKILLS[type]; if(!d) return null; let o=_fullSk.get(d); if(!o){ o={}; for(const k of SKILL_OPT) o[k]=undefined; Object.assign(o,d); _fullSk.set(d,o); } return o; }
 /* 角色包：每个角色可以写 pack:2 之类的编号（不写 = 第一弹）。选人界面每一弹一个勾选框，
    关掉的包不出现在选人列表、锦标赛和强度测试里。以后出第三弹只要给角色标上 pack:3 就行。 */
 const PACK_KEY='ctdz_packs_off';
@@ -96,7 +99,9 @@ const $ = s=>document.querySelector(s);
 const THEME_KEY='ctdz_theme';
 let curTheme=(()=>{ try{ return localStorage.getItem(THEME_KEY)||'dark'; }catch(e){ return 'dark'; } })();
 function applyTheme(){
-  document.documentElement.setAttribute('data-theme', curTheme);
+  const R=document.documentElement; if(R.classList) R.classList.add('themeswap');
+  R.setAttribute('data-theme', curTheme);
+  if(R.classList) requestAnimationFrame(()=>requestAnimationFrame(()=>R.classList.remove('themeswap')));
   const b=$('#theme'); if(b) b.textContent = curTheme==='light' ? '☀\uFE0E' : '☾';   // 单个图标 = 当前状态
 }
 const LANG_KEY='ctdz_lang';
@@ -259,9 +264,13 @@ $('#start').onclick = ()=> ONLINE.me ? ONLINE.hostStart() : startMatch();
 
 // ---- 强度测试台交互 ----
 let lastTest=null;   // 存最近一次结果供导出
-$('#gear').onclick = ()=>{ $('#testpanel').style.display='flex'; };
+$('#gear').onclick = ()=>{ $('#testpanel').style.display='flex'; syncTestUI(); };
+// 「每对打几遍」只在真要现场打的时候出现：勾了全部重新打、有自制角色、或者这张地图没有存好的表
+function syncTestUI(){ const all=$('#testredo').checked || !bakedMatrix(1), own=activeRoster().some(c=>c.custom);
+  $('#testrepbox').style.display = all||own ? '' : 'none'; $('#testreplabel').textContent = all ? L('每对打','Each pair plays') : L('自制角色每对打','Custom heroes play'); }
+$('#testredo').onchange = ()=>syncTestUI();
 $('#closetest').onclick = ()=>{ $('#testpanel').style.display='none'; };
-function setRepBtns(dis){ document.querySelectorAll('.rep').forEach(b=>b.disabled=dis); }
+function setRepBtns(dis){ for(const q of ['#teststart','#testreps','#testredo','#tsMinus','#tsPlus']) $(q).disabled=dis; }
 
 function nm(id){ const c=ROSTER.find(x=>x.id===id); return c? cName(c) : id; }
 function testRows(res){
@@ -308,7 +317,7 @@ async function runTest(REP){
       lastTest=res;
       renderTest(res, ((performance.now()-t0)/1000).toFixed(1)); setRepBtns(false); });
 }
-document.querySelectorAll('.rep').forEach(b=> b.onclick=()=>runTest(+b.dataset.n));
+$('#teststart').onclick = ()=>runTest(+$('#testreps').value);
 $('#copytest').onclick = async ()=>{ if(!lastTest) return;
   try{ await navigator.clipboard.writeText(testJSON(lastTest)); flash($('#copytest'),'已复制✓'); }
   catch(e){ flash($('#copytest'),'复制失败'); } };
@@ -460,7 +469,7 @@ class Fighter{
     c=fullHero(c); this.c=c; this.team=team; this.id=c.id;
     // 各种技能后来才会往身上加的字段，先全部占好位：所有角色长得一样，引擎读字段快得多（值还是 undefined，不影响任何判断）
     this.realm=this.downT=this.rew=this.kb=this.confT=this.confA=this.revives=this.colony=this.isSummon=this.summonLife=this.owner=this._hp0=this.hzC=this.cornerDir=this.cornerT=this.blockFlash=
-      this.flipT=this.flipFlash=this._scd=this.dodgeP=this.luckFlash=this.burst=this.bornAt=this.xqPoison=this.antiHeal=this.antiHealT=this.ud=this._u=undefined;
+      this.flipT=this.flipFlash=this._scd=this.dodgeP=this.luckFlash=this.burst=this.bornAt=this.xqPoison=this.antiHeal=this.antiHealT=this.ud=this.tb=this.pick=this._u=undefined;
     this.r = tier('size', c.size);
     // 血量/撞击：默认走档位；也允许 hpRaw/contactRaw 直接给精确值（机制型角色用）
     this.maxHp = (c.hpRaw!==undefined ? c.hpRaw : tier('hp', c.hp)) * (c.hpMul||1) * (BALANCE_HP[c.id]||1);   // BALANCE_HP：js/balance.js 里的平衡微调表
@@ -496,7 +505,7 @@ class Fighter{
     if(st.type==='shield'){ this.maxShield=st.shieldAmt; this.shield=st.shieldAmt; }
     else { this.maxShield=0; this.shield=0; }
     // 技能状态：t=当前阶段剩余时间；phase 供 orbitSwords 用
-    const def=SKILLS[st.type]||{};
+    const def=c.def||{}; this.pick=AI_PICK[c.id];
     const t0 = def.init? def.init(st) : 0;
     this.sk = Object.assign({ang:Math.random()*6.28, swordCd:{}, phase:'orbit', t:t0,
       swinging:false, swingProg:0, aim:0, tether:null, tetherT:0, beam:null},
@@ -670,7 +679,16 @@ function udMult(a,b){ const t=curMap && MATCHUP.maps[curMap.id]; if(!t || a===b)
   const i=MATCHUP.pos[a], j=MATCHUP.pos[b]; if(i===undefined || j===undefined) return 0;
   const n=MATCHUP.ids.length, lo=Math.min(i,j), hi=Math.max(i,j), k=2*(lo*n-lo*(lo+1)/2+hi-lo-1), v=(t.charCodeAt(k)-40)*80+t.charCodeAt(k+1)-40;
   return v>0 && (v%2===1)===(i<j) ? 1+(v>>1)/100 : 0; }                // 奇数：排在前面的那个逆风；偶数：后面的那个。一对里只会有一方逆风
+// 多人局平衡（js/teambalance.js）：2v2 到 10v10 时，按这张地图、这个人数给角色的血量和伤害乘一个倍率。两边人数不一样时按平均人数。1v1 和各自为战不用
+function teamMult(id, n){ const t=curMap && TEAMBAL.maps[curMap.id], i=TEAMBAL.pos[id]; if(!t || i===undefined || n<2) return 1;
+  return Math.round(Math.exp((t.charCodeAt((Math.min(n,10)-2)*TEAMBAL.ids.length+i)-80)*0.025)*100)/100; }
+function applyTeamBalance(){
+  if(fighters.length<3 || fighters.some(f=>f.team!=='L'&&f.team!=='R')) return;
+  const n=Math.round(fighters.length/2);
+  for(const f of fighters){ const m=teamMult(f.c.base||f.c.id, n); if(m===1) continue; f.tb=m; f.maxHp*=m; f.hp=f.maxHp; }
+}
 function applyMatchup(){
+  applyTeamBalance();
   if(fighters.length!==2 || fighters[0].team===fighters[1].team) return;
   for(const [a,b] of [[fighters[0],fighters[1]],[fighters[1],fighters[0]]]){
     const m=udMult(a.c.id,b.c.id); if(!m) continue;
@@ -691,7 +709,7 @@ function runHeadlessMatch(idL, idR, ts){
   for(let s=0;s<maxSteps;s++){
     update(0.016);
     const l=teamAlive('L'), r=teamAlive('R');
-    if((!l||!r) && !fighters.some(f=>{ const d=!f.isSummon && !teamAlive(f.team) && SKILLS[f.c.skill.type]; return d && d.onWipe && d.onWipe(f, f.c.skill); })){ winner=(l&&!r)?idL : (r&&!l)?idR : 'draw'; break; }   // 团灭挽救（春秋蝉）和真打时一样算
+    if((!l||!r) && !fighters.some(f=>{ const d=!f.isSummon && !teamAlive(f.team) && f.c.def; return d && d.onWipe && d.onWipe(f, f.c.skill); })){ winner=(l&&!r)?idL : (r&&!l)?idR : 'draw'; break; }   // 团灭挽救（春秋蝉）和真打时一样算
   }
   if(winner==='draw'){                     // 超时：按剩余血量%(含盾)判
     const frac=team=>{ let x=0,n=0; for(const f of fighters) if(f.team===team&&f.alive()){
@@ -774,6 +792,7 @@ function loop(t){
 // 伤害掷骰：浮动 + 暴击（atk 可传攻击者以用其自定义暴击）。返回最终伤害
 function rollDmg(base, atk){
   if(atk && atk.ud) base *= atk.ud;                      // 逆风补偿
+  if(atk && atk.tb) base *= atk.tb;                      // 多人局平衡
   if(atk && atk.auraBuff) base *= (1 + atk.auraBuff);   // 江南·玄天光环：友军增伤
   if(atk && atk.erode) base *= Math.pow(0.93, atk.erode); // 春秋蝉·时光侵蚀：每层-7%输出
   if(atk && (atk.weak || atk.sap)) base *= Math.max(0.2, (1-(atk.weak||0))*(1-(atk.sap||0)));   // 心之领域压制 / 噬魂偷走的伤害
@@ -848,8 +867,8 @@ function update(dt){
   floaters=floaters.filter(fl=>fl.t>0);
   // --- 冷却计时 ---
   for(const f of fighters){
-    for(const k in f.cd){ f.cd[k]=Math.max(0,f.cd[k]-dt); }
-    for(const k in f.sk.swordCd){ f.sk.swordCd[k]=Math.max(0,f.sk.swordCd[k]-dt); }
+    for(const k in f.cd){ const v=f.cd[k]; if(v>0) f.cd[k]=v>dt?v-dt:0; }
+    for(const k in f.sk.swordCd){ const v=f.sk.swordCd[k]; if(v>0) f.sk.swordCd[k]=v>dt?v-dt:0; }
     if(f.slowT>0) f.slowT-=dt;
     if(f.slowT<=0) f.entTag=false;                // 缠绕结束，清蔓延标记
     if(f.stunT>0) f.stunT-=dt;                    // 石化定身
@@ -865,7 +884,7 @@ function update(dt){
     if(f.c.regen && f.hp>0 && !(f.downT>0) && f.hp<f.maxHp) f.hp=Math.min(f.maxHp, f.hp+f.maxHp*f.c.regen*dt);   // 自制角色的通用属性：每秒回血（放在上一行后面，压制回血的毒下一帧照样能压它）
     if(f.downT>0){                                // 倒地等复活：不能动、不能出手、谁也选不中他，时间到了站起来
       f.downT-=dt; f.stunT=Math.max(f.stunT,0.05); f.realm=-1;
-      if(f.downT<=0){ f.realm=0; f.stunT=0; const d=SKILLS[f.c.skill.type]; if(d && d.onRise) d.onRise(f, f.c.skill); }
+      if(f.downT<=0){ f.realm=0; f.stunT=0; const d=f.c.def; if(d && d.onRise) d.onRise(f, f.c.skill); }
     }
     if(f.confT>0) f.confT-=dt;                    // 精神混乱：乱走
     if(f.c.unstoppable){ f.stunT=0; f.slowT=0; f.silT=0; f.kb=null; f.confT=0; }   // 不吃任何控制（杀人魔）
@@ -929,7 +948,8 @@ function update(dt){
       const a=fighters[i], b=fighters[j];
       if(!a.alive()||!b.alive()) continue;
       if((a.realm||0)!==(b.realm||0)) continue;          // 鬼域内外互相穿过
-      let dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy), min=a.r+b.r;
+      let dx=b.x-a.x, dy=b.y-a.y, min=a.r+b.r; if(dx*dx+dy*dy>min*min+1) continue;      // 离得远的先跳过，省得开方
+      const d=Math.hypot(dx,dy);
       if(d<min && d>0){
         // 分离
         const nx=dx/d, ny=dy/d, overlap=(min-d)/2;
@@ -944,8 +964,8 @@ function update(dt){
         // 敌对 → 双方结算接触伤害（各自带冷却，防止贴脸瞬间清血）
         if(a.team!==b.team){
           // 风先生：撞进去多深就多疼。这一帧两个球重叠了多少像素，就额外造成多少伤害（速度越快一帧撞得越深）
-          if(a.c.windRam) hurt(b, (min-d)*a.c.windRam*a.dmgMult*(a.ud||1));
-          if(b.c.windRam) hurt(a, (min-d)*b.c.windRam*b.dmgMult*(b.ud||1));
+          if(a.c.windRam) hurt(b, (min-d)*a.c.windRam*a.dmgMult*(a.ud||a.tb||1));
+          if(b.c.windRam) hurt(a, (min-d)*b.c.windRam*b.dmgMult*(b.ud||b.tb||1));
           damage(b, a.contact, b.cd, 'ct_'+i, a.contactCD, a);
           damage(a, b.contact, a.cd, 'ct_'+j, b.contactCD, b);
         } else {
@@ -965,7 +985,7 @@ function update(dt){
   // 少数机制在持有者阵亡后仍需每帧运行（春秋蝉要持续记录全场快照，
   // 否则他一死快照就停更，回溯深度会变成"退回我死的那一刻"而不是规定的 n 秒）
   for(const f of fighters){
-    const d=SKILLS[f.c.skill.type];
+    const d=f.c.def;
     if(d && d.tickAlways) d.tickAlways(f, dt, f.c.skill);
   }
   // --- 投掷物（火莲/暗器）---
@@ -982,11 +1002,11 @@ function update(dt){
   if(HOOK.die) for(const f of fighters) if(f.hp<=0 && f.sk.vm) HOOK.die(f);
   // --- 逆天改命：必须在结算之前，否则同帧就被判负了 ---
   for(const f of fighters){
-    const rd=f.c.revive && SKILLS[f.c.skill.type];
+    const rd=f.c.revive && f.c.def;
     if(f.hp<=0 && f.c.revive && (f.revives||0) < (f.c.revive.times||1) && (!rd || !rd.canRevive || rd.canRevive(f, f.c.skill))){   // times：能站起来几次（默认一次）；canRevive：技能自己再加条件
       f.revives=(f.revives||0)+1; f.revived=true; f.hp=f.maxHp*f.c.revive.hpFrac;
       f.dodgeT=Math.max(f.dodgeT,0.8);            // 复活瞬间短暂闪避
-      const d=SKILLS[f.c.skill.type]; if(d && d.onRevive) d.onRevive(f, f.c.skill);
+      const d=f.c.def; if(d && d.onRevive) d.onRevive(f, f.c.skill);
     }
   }
   // --- 胜负判定 ---
@@ -1115,7 +1135,7 @@ function aiHeading(f, e, dt){
   if(f.sk.vm){ const g=HOOK.heading(f); if(g) return g; }
   const vx=e.x-f.x, vy=e.y-f.y, d=Math.hypot(vx,vy)||1;
   const ux=vx/d, uy=vy/d, tx=-uy*f.strafe, ty=ux*f.strafe;   // 指向敌人 / 切向绕圈
-  let ai = f.aiOverride || AI_PICK[f.c.id] || f.c.ai || (SKILLS[f.c.skill.type]||{}).ai || 'chase';   // AI_PICK：js/aipick.js，每个角色实测胜率最高的走位
+  let ai = f.aiOverride || f.pick || f.c.ai || (f.c.def?f.c.def.ai:'') || 'chase';   // AI_PICK：js/aipick.js，每个角色实测胜率最高的走位
   // ---- 更讲究的走位，最后都落到 chase / kite / flee 三个基本动作上 ----
   // 对面是蓄力秒杀的（罗峰）：躲也活不了，不如全力压上去抢时间。身边有队友或召唤物挡刀的不用拼命
   if(e.c.skill.type==='chargeNuke' && ai!=='chase' && !fighters.some(u=>u!==f && u.team===f.team && u.alive())) ai='chase';
@@ -1124,9 +1144,9 @@ function aiHeading(f, e, dt){
   const eReach = e.c.skill && e.c.skill.range ? tier('range', e.c.skill.range) : 60;
   if(ai==='stall'){                                 // 先避战：前几秒躲着走（手里的远程照打），到点再按本来的打法上
     // 只在对面是往上贴的打法时才躲；对面也在拉开的话，两边一起躲就没人打了，直接按本来的打法上
-    const his=e.aiOverride || AI_PICK[e.c.id] || e.c.ai || (SKILLS[e.c.skill.type]||{}).ai || 'chase';
+    const his=e.aiOverride || e.pick || e.c.ai || (e.c.def?e.c.def.ai:'') || 'chase';
     const hisClose = his==='chase' || his==='flank' || his==='cautious' || his==='phase';
-    ai = (hisClose && (battleT-(f.rew||0)) < (f.c.stallT||9)) ? 'flee' : (f.c.ai || (SKILLS[f.c.skill.type]||{}).ai || 'chase');
+    ai = (hisClose && (battleT-(f.rew||0)) < (f.c.stallT||9)) ? 'flee' : (f.c.ai || (f.c.def?f.c.def.ai:'') || 'chase');
   } else if(ai==='hitrun'){                         // 打了就跑：技能快好了才靠上去，冷却期间拉开
     ai = (!myCD || myCD.t < 0.4) ? 'chase' : 'kite';
   } else if(ai==='cautious'){                       // 残血保命：血少而且比对面更残时先拉开
@@ -1208,11 +1228,11 @@ function rewCopy(v, memo){          // 深拷贝；单位只记是谁，角色�
 const rewKeeps=u=>u.c.skill.type==='chronoCicada';
 function worldSnap(){
   const memo=new Map(), list=[];
-  for(const u of fighters.concat(pendingSpawns)){ const o={}, keep=rewKeeps(u); for(const k in u) if(!REW_FIX[k] && !(keep && REW_KEEP[k])) o[k]=rewCopy(u[k],memo); const d=SKILLS[u.c.skill.type]; list.push([u, o, d && d.snapRew ? d.snapRew(u) : null]); }
+  for(const u of fighters.concat(pendingSpawns)){ const o={}, keep=rewKeeps(u); for(const k in u) if(!REW_FIX[k] && !(keep && REW_KEEP[k])) o[k]=rewCopy(u[k],memo); const d=u.c.def; list.push([u, o, d && d.snapRew ? d.snapRew(u) : null]); }
   return { t:battleT, list, fly:[projectiles,swords,explosions,meteors,bullets,bolts].map(a=>rewCopy(a,memo)) };
 }
 function recordWorld(){
-  if(!fighters.some(u=>{ const d=SKILLS[u.c.skill.type]; return d && d.rewinds && d.rewinds(u); })) return;
+  if(!fighters.some(u=>{ const d=u.c.def; return d && d.rewinds && d.rewinds(u); })) return;
   if(_histN++%3) return;
   worldHist.push(worldSnap()); while(battleT-worldHist[0].t>5.5) worldHist.shift();
 }
@@ -1226,7 +1246,7 @@ function worldRestore(h, by, only){
     const keep = u===by || rewKeeps(u), hp=o.hp;
     for(const k in u) if(!(k in o) && !REW_FIX[k] && !(keep && REW_KEEP[k])) u[k]=undefined;       // 那时还没有的状态
     for(const k in o) if(!(keep && REW_KEEP[k])) u[k]=rewCopy(o[k],memo);
-    if(!keep){ u.rew=(o.rew||0)+ago; const d=SKILLS[u.c.skill.type]; if(x && d.restRew) d.restRew(u, x); }     // 按时间成长的用 battleT-rew 当自己的钟，这里把钟拨回去
+    if(!keep){ u.rew=(o.rew||0)+ago; const d=u.c.def; if(x && d.restRew) d.restRew(u, x); }     // 按时间成长的用 battleT-rew 当自己的钟，这里把钟拨回去
     u.hp=Math.min(u.maxHp, hp); u._scd=false;
   }
   if(only) return;
@@ -1258,8 +1278,8 @@ function reflect(f,nx,ny){
 // 关键：不清零冷却计时，所以按住技能键最多每个冷却放一次，杜绝极限连发。
 function okCast(f){ return !f.player || f.castQueued; }
 // 主动技能的冷却读数：{t:剩余, total:总时长}；无主动技能返回 null
-function skillCD(f){ const s=f.c.skill, d=SKILLS[s.type]; return d&&d.cd? d.cd(f,s) : null; }
-function tickSkill(f, dt){ const s=f.c.skill, d=SKILLS[s.type]; if(d&&d.tick){ dmgK=f.c.atkMul||1; d.tick(f,dt,s); dmgK=1; } }
+function skillCD(f){ const s=f.c.skill, d=f.c.def; return d&&d.cd? d.cd(f,s) : null; }
+function tickSkill(f, dt){ const s=f.c.skill, d=f.c.def; if(d&&d.tick){ dmgK=f.c.atkMul||1; d.tick(f,dt,s); dmgK=1; } }
 
 function updateProjectiles(dt){
   for(const p of projectiles){
@@ -1352,7 +1372,7 @@ function ffaCheck(){
   const live=[]; for(let i=0;i<ffa.ids.length;i++){ const t=String(i+1);
     if(teamAlive(t)){ live.push(t); delete ffa.out[t]; continue; }          // 被春秋蝉拉回来的，出局记录作废
     if(ffa.out[t]!==undefined) continue;
-    for(const f of fighters) if(f.team===t && !f.isSummon){ const d=SKILLS[f.c.skill.type]; if(d && d.onWipe && d.onWipe(f, f.c.skill)) return; }
+    for(const f of fighters) if(f.team===t && !f.isSummon){ const d=f.c.def; if(d && d.onWipe && d.onWipe(f, f.c.skill)) return; }
     ffa.out[t]=battleT; }
   const over=battleT>=FFA_TIME; if(live.length>1 && !over) return;
   running=false; lastWinSide=null;
@@ -1380,7 +1400,7 @@ function checkEnd(){
       if(side==='L'? lAlive : rAlive) continue;       // 这一方没被团灭
       for(const f of fighters){
         if(f.team!==side || f.isSummon) continue;     // 含已阵亡者：他自己也能被时间拉回
-        const d=SKILLS[f.c.skill.type];
+        const d=f.c.def;
         if(d && d.onWipe && d.onWipe(f, f.c.skill)) return;   // 挽回成功，比赛继续
       }
     }
@@ -1567,7 +1587,7 @@ function draw(){
     }
   }
   // 盖在球体上层的技能绘制：角色文件里的 drawOver(f,ctx,s) 钩子（例如牢笼的栅栏要压在被关的人身上）
-  for(const f of fighters){ const d=SKILLS[f.c.skill.type]; if(d && d.drawOver && f.alive()) d.drawOver(f, ctx, f.c.skill); }
+  for(const f of fighters){ const d=f.c.def; if(d && d.drawOver && f.alive()) d.drawOver(f, ctx, f.c.skill); }
   if(HOOK.paint) HOOK.paint(ctx);
   FX.over(ctx);                                                        // 出手、命中、火星
   if(recMode || introT>0) drawRecOverlay();
@@ -1805,7 +1825,7 @@ let _bakedKey=null;
 function bakedMatrix(ts){
   const D = !ts || ts===1 ? (typeof WINRATES==='undefined' ? null : WINRATES) : WINRATES_TEAM[ts];
   if(!D || !curMap || !D.maps[curMap.id]) return null;
-  if(_bakedKey===null) _bakedKey=statKey(); if(D.key!==_bakedKey) return null;
+  if(_bakedKey===null) _bakedKey=statKey(); if(D.key!==_bakedKey+(ts>1?'.'+TEAMBAL.ver:'')) return null;
   const ids=D.ids, t=D.maps[curMap.id], m={}; ids.forEach(a=>{ m[a]={}; }); let p=0;
   for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){ m[ids[i]][ids[j]]=(t.charCodeAt(p++)-65)/D.reps; m[ids[j]][ids[i]]=(t.charCodeAt(p++)-65)/D.reps; }   // 一对两个字母：各赢了几局（A=0）
   return m; }

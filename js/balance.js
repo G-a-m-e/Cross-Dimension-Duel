@@ -11,7 +11,7 @@ const BALANCE_HP={
   weihe:1.181, panyue:1.291, liyao:1.313, songshuhang:1.183, guchensha:1.256, baixiaochun:1.202,
   qinwentian:1.29, lichangshou:1.323, yefan:1.244, mengqi:1.222, liyue:1.179, fangli:1.296,
   menghao:1.318, chennan:1.241, suming:1.318, liqiye:1.6, fangping:1.26, linming:1.327,
-  wanglin:1.317, zhangxiaofan:1.225, shihao:1.431, henren:1.358, huoyuhao:1.465, renxiaosu:1.355,
+  wanglin:1.317, zhangxiaofan:1.225, shihao:1.3, henren:1.358, huoyuhao:1.465, renxiaosu:1.355,
   fanghan:1.333, luli:1.368, lvshu:1.26, zhaoqianye:1.458, jiangnan:1.361, hanli:1.113,
   jining:1.122, huaishi:1.131, tangsan:1.104, lihuowang:1.151, muchen:1.17, gaowen:1.083,
   yien:1.093, zhouyuan:1.054, mofan:1.055, duwei:1.055, leilin:1.018, zhangruochen:1.054,

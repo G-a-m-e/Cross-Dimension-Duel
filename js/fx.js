@@ -130,7 +130,7 @@ const FX=(function(){
   /* ---------- 每个机制用哪种出手特效（颜色默认取它的 beamColor）---------- */
   const HIT={ skyChain:'chain', shackles:'punch', spiritFire:'flame', execute:'deathline', qixue:'punch', chronoCicada:'slash', enshrine:'paper', prison:'tentacle', mecha:'cannon', devourHeaven:'drain', abyssSun:'flame', spiritShock:'ripple',
     chipScan:'beam', paperman:'dart', painPower:'claw', spearThrust:'spear', crystalArmor:'ice', rewind:'rift', defiant:'flame', berserk:'claw', chargeNuke:'nuke', deepBlue:'punch', grudge:'stick', seal:'rune', gale:'ripple', goldenBody:'punch',
-    slasher:'knife', astralGuard:'star', meteorTear:'star', palace:'slash', groupChat:'slash', mark:'rune', hiddenForce:'punch', deduce:'ripple', blink:'dash', breakBead:'punch', williamCells:'tentacle', wushiBell:'punch', heartDomain:'spear',
+    slasher:'knife', astralGuard:'star', meteorTear:'star', palace:'slash', groupChat:'slash', mark:'flame', hiddenForce:'punch', deduce:'ripple', blink:'dash', breakBead:'punch', williamCells:'tentacle', wushiBell:'punch', heartDomain:'spear',
     fortune:'slash', lingeringPoison:'ghost', ghostRealm:'claw', painChain:'slash', prophet:'beam', originWill:'ripple', spacetime:'rift', soulDevour:'stick', counter:'ripple', drain:'drain', geneLock:'claw' };
   const HCOL={ chargeNuke:'190,120,255' };
 
@@ -212,9 +212,10 @@ const FX=(function(){
     astralGuard(c,f){ orbit(f,7,f.r+18,0.3,(x,y,g,i)=>star(c,x,y,2+hs(i,1)*1.6,'190,205,255',.45+0.4*sin(T()*4+i),g,4)); },
     meteorTear(c,f){ for(let i=0;i<4;i++){ const u=(T()*0.55+i*0.25)%1, g=i*1.6, x=f.x+cos(g)*(f.r+12)+18*(1-u)-9, y=f.y+sin(g)*(f.r+12)-22*(1-u)+11, al=sin(u*PI); line(c,x+9,y-11,x,y,rgba('155,235,205',.7*al),1.8); disc(c,x,y,2.4,rgba('235,255,245',al)); } },
     palace(c,f){ const y=f.y-f.r*0.55, r=f.r; c.fillStyle='rgba(180,130,55,.9)'; c.beginPath(); c.moveTo(f.x-r*1.6,y+3); c.quadraticCurveTo(f.x-r*0.8,y-r*0.3,f.x,y-r*1.0); c.quadraticCurveTo(f.x+r*0.8,y-r*0.3,f.x+r*1.6,y+3); c.closePath(); c.fill(); for(const k of [-1,1]){ c.fillRect(f.x+k*r*1.2-2.5,y+2,5,r*1.5); } },
-    regen(c,f){ for(let i=0;i<12;i++){ const g=i*TAU/12+T()*0.5; flame(c,f.x+cos(g)*(f.r-1),f.y+sin(g)*(f.r-1),g,9+4*sin(T()*6+i*2),4.5,'255,190,60',.8); } },
+    otherSelf(c,f){ for(let i=0;i<3;i++) ring(c,f.x,f.y,f.r+4+i*4+2*sin(T()*6+i),rgba('255,225,140',.75-i*0.22),1.6,T()*(i%2?-3:3)+i,T()*(i%2?-3:3)+i+4.2); },
+    selfDharma(c,f){ for(let i=0;i<12;i++){ const g=i*TAU/12+T()*0.5; flame(c,f.x+cos(g)*(f.r-1),f.y+sin(g)*(f.r-1),g,9+4*sin(T()*6+i*2),4.5,'255,190,60',.8); } },
     petEvolve(c,f){ const p=f.sk.pet; if(p&&p.alive()&&f.sk.cmdT>0) rune(c,p.x,p.y,p.r+12,'255,120,90',.7,T()*3,5); ring(c,f.x,f.y,f.r+6,'rgba(158,224,77,.55)',2,T()*1.5,T()*1.5+4); },
-    mark(c,f){ rune(c,f.x,f.y,f.r+10,'190,70,230',.6,-T()*0.9,6); },
+    mark(c,f){ rune(c,f.x,f.y,f.r+10,'190,70,230',.4,-T()*0.9,6); orbit(f,3,f.r+11,0.8,(x,y)=>{ c.fillStyle='rgba(245,232,205,.95)'; c.fillRect(x-2,y-2,4,8); flame(c,x,y-2,-PI/2+0.15*sin(T()*9+x),11,3.2,'255,130,55',.95); }); },
     entangle(c,f){ for(let i=0;i<6;i++){ const g=i*TAU/6+0.2*sin(T()*2+i); vine(c,f.x+cos(g)*f.r*0.8,f.y+sin(g)*f.r*0.8,f.x+cos(g+0.5)*(f.r+14),f.y+sin(g+0.5)*(f.r+14),.9,i); } },
     hiddenForce(c,f){ for(let i=0;i<3;i++){ const g=T()*1.8+i*2.094; ring(c,f.x,f.y,f.r+5+i*3,'rgba(230,195,150,.6)',2.2,g,g+1.3); } },
     deduce(c,f){ at(c,f.x,f.y,T()*0.35,()=>{ for(let i=0;i<8;i++){ c.rotate(TAU/8); for(let k=0;k<3;k++){ const y=f.r+5+k*3.6; c.strokeStyle='rgba(205,222,250,.85)'; c.lineWidth=1.7; c.beginPath(); if((i>>k)&1){ c.moveTo(-5,y); c.lineTo(5,y); } else { c.moveTo(-5,y); c.lineTo(-1.4,y); c.moveTo(1.4,y); c.lineTo(5,y); } c.stroke(); } } }); },

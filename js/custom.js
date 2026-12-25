@@ -217,7 +217,7 @@ const CUSTOM=(function(){
   const LABEL={
     cd:['冷却（秒）','Cooldown (s)'], dmg:['伤害','Damage'], range:['范围','Range'], dur:['持续（秒）','Duration (s)'], count:['数量','Count'], reach:['攻击距离','Reach'], life:['存在时间（秒）','Lifetime (s)'],
     gain:['每层伤害增加（比例）','Damage per stack (ratio)'], max:['上限','Max'], mul:['伤害倍率','Damage multiplier'], radius:['半径','Radius'], atkCD:['出手间隔（秒）','Attack interval (s)'], castRange:['施放距离','Cast range'],
-    heal:['回血','Heal'], stun:['眩晕（秒）','Stun (s)'], burn:['灼烧每秒伤害','Burn damage per second'], len:['长度','Length'], length:['长度','Length'], width:['宽度','Width'], knock:['击退距离','Knockback distance'],
+    heal:['回血','Heal'], share:['化身血量（占自己上限）','Other self HP (share of max)'], back:['合一时还回的血（比例）','Health returned on merging (share)'], stun:['眩晕（秒）','Stun (s)'], burn:['灼烧每秒伤害','Burn damage per second'], len:['长度','Length'], length:['长度','Length'], width:['宽度','Width'], knock:['击退距离','Knockback distance'],
     speed:['飞行速度','Projectile speed'], dmgUp:['每次伤害增加（比例）','Damage per step (ratio)'], spdUp:['每次速度增加（比例）','Speed per step (ratio)'], hpUp:['每次血量上限增加（比例）','Max HP per step (ratio)'],
     armor:['护盾值','Shield amount'], fireCD:['射击间隔（秒）','Fire interval (s)'], bulletSpeed:['子弹速度','Bullet speed'], bulletDmg:['子弹伤害','Bullet damage'], dps:['每秒伤害','Damage per second'],
     rage:['残血增伤（倍率）','Low-HP damage bonus (multiplier)'], pHeal:['回春丹几率','Heal pill chance'], pHaste:['疾风丹几率','Haste pill chance'], pPower:['暴血丹几率','Power pill chance'],

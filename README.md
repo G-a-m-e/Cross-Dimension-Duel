@@ -98,7 +98,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 纪宁 Ji Ning | 莽荒纪 Desolate Era | Six orbiting swords charge → homing volley → regen → repeat |
 | 萧炎 Xiao Yan | 斗破苍穹 Battle Through the Heavens | Fire-lotus projectile, explodes on hit/wall, large AoE |
 | 韩立 Han Li | 凡人修仙传 A Mortal's Journey | Slow heavy-blade sweep; "run & heal" 2nd phase below half HP |
-| 石昊 Shi Hao | 完美世界 Perfect World | High ram damage + steady self-heal |
+| 石昊 Shi Hao | 完美世界 Perfect World | Manifests another self that rams alongside him for 4s, then merges back and returns its remaining HP |
 | 唐三 Tang San | 斗罗大陆 Douluo Dalu | Bind: slow + DoT that **spreads** to allies on contact |
 | 罗峰 Luo Feng | 吞噬星空 Swallowed Star | Long charge → one-shot; **charges faster with more enemies**, floored at 6.66s |
 | 克莱恩 Klein | 诡秘之主 Lord of the Mysteries | Revolver + divination → brief dodge of single-target attacks (not AoE) |
@@ -114,7 +114,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 李七夜 Li Qiye | 帝霸 Emperor Domination | Undying: any single hit capped at 12% max HP; piercing line attack |
 | 时宇 Shi Yu | 不科学御兽 Unscientific Beast Taming | One permanent pet that evolves the longer it lives |
 | 张衍 Zhang Yan | 大道争锋 Dao Contention | Counter window: reflects 100% of incoming damage |
-| 苏铭 Su Ming | 求魔 Beseech the Devil | Devil Mark: marked enemy takes +50% damage from ALL sources |
+| 苏铭 Su Ming | 求魔 Beseech the Devil | Turns an enemy's life into a candle for 3s: while lit, that enemy takes +50% damage from ALL sources |
 | 江南 Jiang Nan | 帝尊 Di Zun | Aura: allies within radius deal +20% damage |
 | 方寒 Fang Han | 永生 Immortality | Eternal: max HP keeps growing all match |
 | 李越 Li Yue | 超时空穿越 Cross-Time Traveller | Time rewind: snaps HP & position back 4 seconds |
