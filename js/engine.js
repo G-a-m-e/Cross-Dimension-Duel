@@ -275,9 +275,7 @@ function renderTest(res, secs){
     `<td><div class="bar" style="width:${Math.round(r.wr*100)}%"></div></td></tr>`; });
   h+='</table>';
   $('#testresults').innerHTML=h;
-  const how = !res.live ? L('全部用存好的结果（每对 '+res.baked+' 局）','all from saved results ('+res.baked+' matches per pair)')
-    : res.baked ? L('内置角色用存好的（每对 '+res.baked+' 局），自制角色现场打（每对 '+res.REP+' 局）','built-in heroes from saved results ('+res.baked+' per pair), custom heroes played now ('+res.REP+' per pair)')
-    : L('现场打，每对 '+res.REP+' 局','played now, '+res.REP+' matches per pair');
+  const how = res.live && res.baked ? L('每对 '+res.baked+' 局，自制角色每对 '+res.REP+' 局',res.baked+' matches per pair, '+res.REP+' for custom heroes') : L('每对 '+(res.baked||res.REP)+' 局',(res.baked||res.REP)+' matches per pair');
   $('#testprog').textContent=L('完成 · '+res.ts+'v'+res.ts+' · '+mName(curMap)+' · '+how+' · 用时 '+secs+' 秒','Done · '+res.ts+'v'+res.ts+' · '+mName(curMap)+' · '+how+' · '+secs+'s');
   $('#testexport').style.display='flex';
 }
@@ -288,7 +286,7 @@ function testJSON(res){
   res.ids.forEach(a=>{ matrix[nm(a)]={}; res.ids.forEach(b=>{ if(a!==b)
     matrix[nm(a)][nm(b)]=Math.round(res.beat[a][b]/res.runs[a][b]*100); }); });
   return JSON.stringify({ _note:'超时空对战强度测试', savedAt:new Date().toISOString(),
-    对战规模:res.ts+'v'+res.ts, 地图:mName(curMap), 每对遍数:res.live?res.REP:res.baked, 内置角色用存好的:!!res.baked,
+    对战规模:res.ts+'v'+res.ts, 地图:mName(curMap), 每对遍数:res.live?res.REP:res.baked,
     强度榜:rows.map(r=>({角色:r.name, 胜率:+(r.wr*100).toFixed(1), 胜:r.w, 平:r.d, 负:r.g-r.w-r.d, 场次:r.g})),
     克制矩阵_行胜列的胜率百分比:matrix }, null, 2);
 }
