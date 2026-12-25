@@ -1450,7 +1450,7 @@ function draw(){
   for(const ex of explosions) FX.explosion(ctx, ex);
   for(const m of meteors) FX.meteor(ctx, m);                         // 陨石（预警 → 冲击）
   for(const p of projectiles) FX.lotus(ctx, p.x, p.y, p.r*1.5, battleT*4, 1);
-  for(const b of bolts) FX.bolt(ctx, b.x1, b.y1, b.x2, b.y2, '150,215,255', b.t/0.22, (b.x2+b.y2)|0, 3);
+  for(const b of bolts) if(b.el!==undefined) FX.element(ctx, b); else FX.bolt(ctx, b.x1, b.y1, b.x2, b.y2, '150,215,255', b.t/0.22, (b.x2+b.y2)|0, 3);
   for(const b of bullets) FX.bullet(ctx, b);
   for(const s of swords) FX.flyingSword(ctx, s);
   // 蓝银缠绕连线（画在球体下层）

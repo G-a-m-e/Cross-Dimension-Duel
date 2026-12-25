@@ -104,7 +104,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 克莱恩 Klein | 诡秘之主 Lord of the Mysteries | Revolver + divination → brief dodge of single-target attacks (not AoE) |
 | 磐岳 Panyue | 原创 Original | Thick self-refreshing shield + falling-peak petrify |
 | 赵千夜 Zhao Qianye | 永夜君王 Nightfall King | Blood drain: damage converts into own HP |
-| 林雷 Linley | 盘龙 Coiling Dragon | Chain lightning, up to 3 jumps with decay |
+| 林雷 Linley | 盘龙 Coiling Dragon | Earth, fire, water and wind in turn: a strike chains up to 3 times, changing element and decaying with each jump |
 | 方里 Fang Li | 直死无限 Infinite Death Perception | Execute: erases enemies below 35% HP (pierces shields) |
 | 叶凡 Ye Fan | 遮天 Shrouding the Heavens | Self-centred AoE nova + damage grows over the match |
 | 秦牧 Qin Mu | 牧神记 Records of the Human Emperor | Summons temporary herd spirits to fight |
