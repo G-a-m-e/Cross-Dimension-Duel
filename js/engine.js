@@ -646,9 +646,13 @@ function startBattle(){
 }
 
 // ---- 强度测试台：后台跑一场（不渲染、不记录STATS）----
-// 逆风补偿（js/matchup.js）：只在 1v1 时生效。MATCHUP['a>b']=m 表示 a 打 b 这一场，a 的血量和伤害都乘 m。
+// 逆风补偿（js/matchup.js）：只在 1v1 时生效，弱的一方血量和伤害都乘一个倍率。
 // 表里只有实测胜率不到 20% 的对阵，倍率是把弱的一方补到刚过 20% 的最小值。
-function udMult(a,b){ return MATCHUP[b+'>'+a] ? 0 : (MATCHUP[a+'>'+b]||0); }   // 一对里只会有一方逆风；两边都有就都不算
+// 同一对角色在不同地图上强弱差很多，所以每张地图各有一张表（MATCHUP.maps[地图id]）；没有的地图（自己加的）不补偿
+function udMult(a,b){ const t=curMap && MATCHUP.maps[curMap.id]; if(!t || a===b) return 0;
+  const i=MATCHUP.pos[a], j=MATCHUP.pos[b]; if(i===undefined || j===undefined) return 0;
+  const n=MATCHUP.ids.length, lo=Math.min(i,j), hi=Math.max(i,j), k=2*(lo*n-lo*(lo+1)/2+hi-lo-1), v=(t.charCodeAt(k)-40)*80+t.charCodeAt(k+1)-40;
+  return v>0 && (v%2===1)===(i<j) ? 1+(v>>1)/100 : 0; }                // 奇数：排在前面的那个逆风；偶数：后面的那个。一对里只会有一方逆风
 function applyMatchup(){
   if(fighters.length!==2 || fighters[0].team===fighters[1].team) return;
   for(const [a,b] of [[fighters[0],fighters[1]],[fighters[1],fighters[0]]]){
@@ -1717,7 +1721,7 @@ const QUICK_REPS = 10;
 let matrixMap='';        // 现在这份矩阵是哪张地图的
 // 数值指纹：平衡表、克制表、打法表、角色参数有任何一处变了，它就变，旧的胜率表自动作废
 function statKey(){
-  const own=o=>Object.keys(o).filter(k=>!k.includes('u_')).sort().map(k=>k+o[k]).join(), s=own(BALANCE_HP)+own(MATCHUP)+own(AI_PICK)
+  const own=o=>Object.keys(o).filter(k=>!k.includes('u_')).sort().map(k=>k+o[k]).join(), s=own(BALANCE_HP)+own(MATCHUP.maps)+own(AI_PICK)
     +ROSTER.filter(c=>!c.custom).map(c=>JSON.stringify([c.id,c.size,c.hp,c.hpRaw,c.hpMul,c.speed,c.speedMul,c.contact,c.contactRaw,c.contactCD,c.skill,c.revive,c.ai])).sort().join();
   let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
 let _bakedOK=null;
