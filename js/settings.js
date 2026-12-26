@@ -5,12 +5,13 @@
   function sync(){
     const mark=(id,v)=>g(id).querySelectorAll('button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===v); b.setAttribute('aria-pressed', b.dataset.v===v); });
     mark('setlang', LANG); mark('settheme', themeMode); g('themehint').style.display = themeMode==='time' ? '' : 'none';
-    g('setmusic').checked=BGM.isOn(); g('setsfx').checked=SFX.isOn(); g('setko').checked=koCam; }
+    g('setmusic').checked=BGM.isOn(); g('setsfx').checked=SFX.isOn(); g('setko').checked=koCam; g('setnum').checked=showNums; }
   pick('setlang', v=>{ LANG=v; save(LANG_KEY,v); applyLang(); });
   pick('settheme', v=>{ themeMode=v; save(THEME_KEY,v); applyTheme(); });
   g('setmusic').onchange=()=>{ if(g('setmusic').checked!==BGM.isOn()) BGM.toggle(); };
   g('setsfx').onchange=()=>SFX.set(g('setsfx').checked);
   g('setko').onchange=()=>{ koCam=g('setko').checked; save('ctdz_ko', koCam?'1':'0'); };
+  g('setnum').onchange=()=>{ showNums=g('setnum').checked; save('ctdz_nums', showNums?'1':'0'); renderList('L'); renderList('R'); };
   // 跟随系统 / 跟随时间：开着页面的时候变了也跟着变
   const again=()=>{ if((themeMode==='system'||themeMode==='time') && themeNow()!==curTheme) applyTheme(); };
   try{ matchMedia('(prefers-color-scheme: light)').addEventListener('change', again); }catch(e){} setInterval(again, 30000);

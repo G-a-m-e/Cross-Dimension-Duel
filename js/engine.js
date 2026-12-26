@@ -143,9 +143,17 @@ function applyLang(){
       : L('空格暂停 · 数字键 1/2/4/8 切倍速','Space pause · keys 1/2/4/8 speed');
 }
 
+// 上场时的真实血量（算上平衡倍率），和对局里的血条一致
+const hpOf=c=>Math.round((c.hpRaw!==undefined ? c.hpRaw : tier('hp', c.hp))*(c.hpMul||1)*(BALANCE_HP[c.id]||1));
+// 选人卡上的体型、血量、速度、撞击：默认只写档位，设置里打开「显示具体数值」后四项都带数字。血量按真实血量分五档
+let showNums=(()=>{ try{ return localStorage.getItem('ctdz_nums')==='1'; }catch(e){ return false; } })();
+const withNum=(t,v)=>showNums ? t+' '+Math.round(v) : t;
+const hpTier=v=>v<=100 ? L('极低','V.Low') : v<=145 ? L('低','Low') : v<=200 ? L('中','Mid') : v<300 ? L('高','High') : L('极高','V.High');
 function badgeRow(c){
   const T=tierL;
-  const parts = [`${L('体型','Size')} ${T(c.size)}`, `${L('血','HP')} ${c.hp? T(c.hp) : c.hpRaw}`, `${L('速','Spd')} ${T(c.speed)}`, `${L('撞','Ram')} ${T(c.contact)}`];
+  const parts = [`${L('体型','Size')} ${withNum(T(c.size), tier('size',c.size))}`, `${L('血量','HP')} ${withNum(hpTier(hpOf(c)), hpOf(c))}`,
+    `${L('速度','Speed')} ${withNum(T(c.speed), tier('speed',c.speed)*(c.speedMul||1)*(c.speedMul ? 1 : moveStyle(c.id).speed))}`,
+    `${L('撞击','Ram')} ${withNum(T(c.contact), (c.contactRaw!==undefined ? c.contactRaw : M.dmg[c.contact])*(c.atkMul||1))}`];
   const s=c.skill, def=SKILLS[s.type];
   if(def&&def.badges) parts.push(...def.badges(s,L,tierL));
   if(c.revive && !(c.revive.times>99)) parts.push((c.revive.times||1)>1 ? L('复活'+c.revive.times+'次','Revives x'+c.revive.times) : L('复活一次','Revive once'));
@@ -373,9 +381,11 @@ let ctx = cv.getContext('2d');        // let 而非 const：截图时要临时�
 const screenCtx = ctx;                // 屏幕上那块画布的 context，截图完要还原回来
 let W = cv.width, H = cv.height;
 /* ---------- 地图 ---------- */
+// 画布比场地高一截：上下各留一条边，人贴着顶上时血条、贴着底下时名字才不会被切掉。场地坐标不变，只是画的时候往下挪 PT
+const PT=30, PB=22, VH=()=>H+PT+PB, fillAll=()=>ctx.fillRect(0,-PT,W,VH());
 let curMap = null;
 function applyMap(m){
-  curMap = m; W = m.w; H = m.h; cv.width = m.w; cv.height = m.h;
+  curMap = m; W = m.w; H = m.h; cv.width = m.w; cv.height = VH();
 }
 function mName(m){ return LANG==='en' && m.nameEn ? m.nameEn : m.name; }
 /* ---------- 场地形状：rect(默认) / circle / diamond ---------- */
@@ -599,7 +609,7 @@ function drawIntroCards(p){
   const I=introInfo, rows=I.cards.L.length+I.cards.R.length;
   // 说明文字的字号固定，任何人数、任何地图看起来都一样大（u 抵消不同大小的地图缩放到屏幕上的差别）。
   // 放不下的时候减行数：4 行、3 行、2 行、1 行，1 行也放不下就只写名字，绝不缩字
-  const u=2.7/Math.min(1080/Math.min(W,H), 1920/Math.max(W,H)), duel=rows<=2;
+  const u=2.7/Math.min(1080/Math.min(W,VH()), 1920/Math.max(W,VH())), duel=rows<=2;
   const descF=13*u, lineH=18*u, maxW=W-36, vsH=I.ffa?0:(duel?40:26)*u; let nameF=(duel?24:16)*u, gap=(duel?16:8)*u, maxLines=4;
   ctx.textAlign='center'; ctx.textBaseline='alphabetic';
   ctx.font=descF+'px sans-serif';
@@ -639,7 +649,7 @@ function drawIntroCards(p){
 }
 function startBattle(){
   if(window.BGM) BGM.start();               // 背景音乐（js/bgm.js）：极速录制和无画面测试时它自己不会响
-  fighters=[]; projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; worldHist=[]; _histN=0; if(HOOK.reset) HOOK.reset(); battleT=0; tailT=0; tailLeft=0; ko=null; endTok++;
+  fighters=[]; projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; worldHist=[]; _histN=0; if(HOOK.reset) HOOK.reset(); battleT=0; tailT=0; tailLeft=0; ko=null; behind={}; endTok++;
   const spawn=(ids, side)=>{
     const cs=ids.map(id=>ROSTER.find(cc=>cc.id===id));
     const spots=spawnSpots(cs.length, side, Math.max(0, ...cs.map(c=>tier('size', c.size))));
@@ -776,13 +786,13 @@ function koStart(win){                                    // win：赢的那队�
   let v=dead[0]; for(const f of dead) if(FX.fell(f)>=FX.fell(v)) v=f;
   let hp=0, mx=0; for(const f of fighters) if(f.team===win && !f.isSummon){ hp+=Math.max(0,f.hp); mx+=f.maxHp; }
   const last=!tour || tour.cur && tour.matchN===tour.total-1;
-  ko={ t:0, dur:last?1.6:1.1, x:v.x, y:v.y, r:v.r, color:v.color, text: win===null ? L('同归于尽','DOUBLE KO') : mx>0 && hp/mx<=0.1 ? L('丝血反杀','CLUTCH KO') : 'KO' };
+  ko={ t:0, dur:last?1.6:1.1, x:v.x, y:v.y, r:v.r, color:v.color, text: win===null ? L('同归于尽','DOUBLE KO') : mx>0 && hp/mx<=0.1 && (behind[win]||0)>=COMEBACK ? L('丝血反杀','CLUTCH KO') : 'KO' };
   if(window.SFX) SFX.play('ko',1,v.x/W);
   return ko.dur; }
 function koZoom(){ if(!ko) return 1; const e=u=>{ u=Math.max(0,Math.min(1,u)); return u*u*(3-2*u); }; return 1+0.8*e(ko.t/0.22)*e((ko.dur-ko.t)/0.35); }
-function drawKo(){ const z=(koZoom()-1)/0.8, bar=H*0.075*z;
-  ctx.save(); ctx.fillStyle='#000'; ctx.fillRect(0,0,W,bar); ctx.fillRect(0,H-bar,W,bar);
-  if(ko.t<0.14){ ctx.fillStyle='rgba(255,255,255,'+(0.75*(1-ko.t/0.14)).toFixed(3)+')'; ctx.fillRect(0,0,W,H); }
+function drawKo(){ const z=(koZoom()-1)/0.8, bar=(PT+H*0.05)*z;
+  ctx.save(); ctx.fillStyle='#000'; ctx.fillRect(0,-PT,W,bar); ctx.fillRect(0,H+PB-bar,W,bar);
+  if(ko.t<0.14){ ctx.fillStyle='rgba(255,255,255,'+(0.75*(1-ko.t/0.14)).toFixed(3)+')'; fillAll(); }
   const a=Math.min(1,Math.max(0,(ko.t-0.12)/0.12))*Math.min(1,Math.max(0,(ko.dur-ko.t)/0.25)); if(a>0){ const s=1+0.8*Math.max(0,1-(ko.t-0.12)/0.14);
     ctx.globalAlpha=a; ctx.translate(W/2,H*0.8); ctx.scale(s,s); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='italic 900 46px "PingFang SC",-apple-system,"Microsoft YaHei",sans-serif';
     ctx.lineWidth=8; ctx.lineJoin='round'; ctx.strokeStyle='rgba(8,10,16,.92)'; ctx.strokeText(ko.text,0,0); ctx.fillStyle='#ffd45e'; ctx.fillText(ko.text,0,0); }
@@ -898,10 +908,14 @@ function hitSingle(f, base, atk){
 function teamFrac(team){ let s=0,n=0;
   for(const f of fighters) if(f.team===team && f.alive() && !f.isSummon){ s+=(f.hp+f.shield)/(f.maxHp+f.maxShield); n++; }
   return n? s/n : 0; }
+let behind={}, COMEBACK=0.35;
 let preFrac=null;       // 本帧开始时（= 上一帧结束时）双方的血量比例；锦标赛判平局时用
 function update(dt){
   if(introT>0){ introT-=dt; return; }        // 开场标题卡期间冻结战斗
-  if(tour && !headless) preFrac={ L:teamFrac('L'), R:teamFrac('R') };
+  if(!headless){ if(tour) preFrac={ L:teamFrac('L'), R:teamFrac('R') };
+    // 每一队最多落后过多少（和当时血最多的对手比，按血量比例）：判断「丝血反杀」用，只影响画面
+    const fr={}; for(const f of fighters) if(!f.isSummon && fr[f.team]===undefined) fr[f.team]=teamFrac(f.team);
+    for(const t in fr){ let top=0; for(const o in fr) if(o!==t) top=Math.max(top,fr[o]); behind[t]=Math.max(behind[t]||0, top-fr[t]); } }
   recordWorld();
   for(const fl of floaters){ fl.t-=dt; fl.y-=26*dt; }
   floaters=floaters.filter(fl=>fl.t>0);
@@ -995,6 +1009,8 @@ function update(dt){
         // 分离
         const nx=dx/d, ny=dy/d, overlap=(min-d)/2;
         a.x-=nx*overlap; a.y-=ny*overlap; b.x+=nx*overlap; b.y+=ny*overlap;
+        // 秦云：看碰上那一刻双方的相对速度，所以要在弹开之前算
+        if(a.team!==b.team){ const A=a.c.def, B=b.c.def, ka=A&&A.onClash, kb=B&&B.onClash; if(ka||kb){ const v=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny; if(ka) A.onClash(a,b,v,a.c.skill); if(kb) B.onClash(b,a,v,b.c.skill); } }
         // 沿法线反射速度，再归一化回各自恒定速度。只反射"正在撞过去"的一方：
         // 已经在分开的球如果还重叠着就再反射一次，会被弹回去，两个贴身的近战就会每帧来回翻转、原地抖
         // 队友之间只推开、不弹：否则被队友挤在墙边的单位会在墙和队友之间来回弹，原地高频抖
@@ -1514,8 +1530,8 @@ function skillArt(f, st, full){
 function draw(){
   const P=pal(); FX.sync();                 // 特效都在 js/fx.js：只画，不影响胜负
 
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle=P.bg; ctx.fillRect(0,0,W,H);
+  ctx.save(); ctx.translate(0,PT);
+  ctx.fillStyle=P.bg; fillAll();
   if(ko){ const z=koZoom(); ctx.save(); ctx.translate(Math.max(W-W*z,Math.min(0,W/2-ko.x*z)), Math.max(H-H*z,Math.min(0,H/2-ko.y*z))); ctx.scale(z,z); }      // 镜头推近，边上不会露白
   // 场地形状：非矩形时把外侧挖空
   const shp=arenaShape(), cx=W/2, cy=H/2;
@@ -1571,11 +1587,14 @@ function draw(){
     // 被缠绕标记
     if(f.slowT>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r+2,0,6.283);
       ctx.strokeStyle='rgba(120,180,255,.6)'; ctx.setLineDash([4,4]); ctx.lineWidth=2; ctx.stroke(); ctx.setLineDash([]); }
-    // 球体
+    // 球体（body：本体不是球的，自己画）
+    if(f.c.def && f.c.def.body && !f.skin) f.c.def.body(f, ctx, st);
+    else {
     ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.29);
     ctx.fillStyle=(f.skin?f.skin.color:f.c.color) || f.color; ctx.fill();          // 角色专属主色
     ctx.strokeStyle=f.color; ctx.lineWidth=3.5; ctx.stroke(); // 外圈=阵营色（蓝左/红右）
     if(f.c.emblem) drawEmblem(ctx, f.skin?f.skin.emblem:f.c.emblem, f.x, f.y, f.r*0.62, 'rgba(15,18,26,.82)'); // 图腾
+    }
     FX.front(ctx, f);                                                  // 手里的武器、机甲的胳膊
     // 石化：灰岩覆盖
     if(f.stunT>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283);
@@ -1650,6 +1669,7 @@ function draw(){
   if(ko){ ctx.restore(); if(outroT<=0) drawKo(); }
   if(recMode || introT>0) drawRecOverlay();
   if(outroT>0 && outroInfo) drawOutro();
+  ctx.restore();
 }
 
 /* ---------- 录制模式的叠加层：飘字 + 开场标题卡 ---------- */
@@ -1662,7 +1682,7 @@ function drawOutro(){
 
   ctx.save();
   ctx.globalAlpha = a*0.62;
-  ctx.fillStyle = P.bg; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = P.bg; fillAll();
 
   const cy=H/2;
   const col = (o.draw || o.rematch || (o.single && !o.side)) ? '#c9d1e0'
@@ -1737,7 +1757,7 @@ function drawRecOverlay(){
   // 开场标题卡：左方 VS 右方
   if(introT>0 && introInfo){
     const p=Math.min(1, introT/0.4);                    // 最后0.4秒淡出
-    ctx.fillStyle=`rgba(6,8,12,${(introInfo.cards?0.9:0.82)*p})`; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=`rgba(6,8,12,${(introInfo.cards?0.9:0.82)*p})`; fillAll();
     if(introInfo.cards){ drawIntroCards(p); return; }
     ctx.textAlign='center';
     ctx.fillStyle=`rgba(255,255,255,${p})`;
@@ -2072,9 +2092,9 @@ function recMime(){
 function recStart(){
   if(rec || !REC_OK) return;
   // 输出尺寸：短边放大到 1080，长边不超过 1920；宽高取偶数（H.264 的硬要求）
-  const k=Math.min(1080/Math.min(W,H), 1920/Math.max(W,H));
+  const k=Math.min(1080/Math.min(W,VH()), 1920/Math.max(W,VH()));
   const c=document.createElement('canvas');
-  c.width=Math.floor(W*k/2)*2; c.height=Math.floor(H*k/2)*2;
+  c.width=Math.floor(W*k/2)*2; c.height=Math.floor(VH()*k/2)*2;
   const opt={ videoBitsPerSecond:8e6 }, mime=recMime();
   if(mime) opt.mimeType=mime;
   let mr;
@@ -2101,7 +2121,7 @@ function recStart(){
 function recFrame(){
   if(!rec) return;
   try{
-    rec.ctx.setTransform(rec.cv.width/W,0,0,rec.cv.height/H,0,0);
+    rec.ctx.setTransform(rec.cv.width/W,0,0,rec.cv.height/VH(),0,0);
     ctx=rec.ctx;                          // 同 saveShot：暂时把全局 ctx 指向录像画布
     draw();
   } finally { ctx=screenCtx; }
@@ -2146,8 +2166,8 @@ let turboQ=(()=>{ try{ const v=localStorage.getItem(TURBOQ_KEY); return TURBO_Q[
 
 async function turboStart(){
   if(turbo || !TURBO_OK) return false;
-  const Q=TURBO_Q[turboQ], k=Math.min(Q.s/Math.min(W,H), Q.l/Math.max(W,H));
-  const w=Math.floor(W*k/2)*2, h=Math.floor(H*k/2)*2;
+  const Q=TURBO_Q[turboQ], k=Math.min(Q.s/Math.min(W,VH()), Q.l/Math.max(W,VH()));
+  const w=Math.floor(W*k/2)*2, h=Math.floor(VH()*k/2)*2;
   let cfg=null;
   for(const codec of ['avc1.64002a','avc1.640032','avc1.640033','avc1.4d002a','avc1.4d0033','avc1.42002a','avc1.420033']){
     const c={ codec:codec, width:w, height:h, bitrate:Q.br, framerate:Q.fps, avc:{format:'avc'} };
@@ -2179,7 +2199,7 @@ async function turboStart(){
 function turboFrame(){
   const T=turbo; if(!T || T.err) return;
   try{
-    T.ctx.setTransform(T.cv.width/W,0,0,T.cv.height/H,0,0);
+    T.ctx.setTransform(T.cv.width/W,0,0,T.cv.height/VH(),0,0);
     ctx=T.ctx; draw();
   } finally { ctx=screenCtx; }
   turboPush(T);

@@ -9,6 +9,7 @@ const BONDS=(function(){
     ['浑源领主','Hunyuan Lords',['luofeng','yuan','xueying']],
     ['吞噬星空','Swallowed Star',['luofeng','yuanzu']],
     ['鸿蒙掌控者','Masters of Hongmeng',['linlei','qinyu']],
+    ['三界剑仙','Sword Immortals',['jining','qinyun']],
     ['同赴煌天','To the Radiant Heaven',['wanglin','suming','menghao','baixiaochun']],
     ['黑纸海','Sea of Black Paper',['wanglin','xuqing']],
     ['唐门','Tang Sect',['tangsan','huoyuhao']],
