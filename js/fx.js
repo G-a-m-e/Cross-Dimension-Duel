@@ -44,6 +44,16 @@ const FX=(function(){
       for(let i=0;i<4;i++){ const x=-h*0.3+i*(h*1.06)/4; line(c,x,-w-0.8,x,w+0.8,'rgb(30,92,42)',2); line(c,x+1.8,-w*0.8,x+1.8,w*0.8,'rgba(210,245,170,.8)',1); }
       for(const k of [-1,1]){ c.fillStyle='rgb(58,150,66)'; c.beginPath(); c.moveTo(-h*0.52,0); c.quadraticCurveTo(-h*0.42,k*w*2.6,-h*0.7,k*w*3.2); c.quadraticCurveTo(-h*0.68,k*w*1.4,-h*0.52,0); c.fill(); } line(c,-h*0.55,0,-h,0,'rgb(126,98,48)',3.2); line(c,-h*0.78,-2,-h*0.78,2,'rgb(60,44,20)',1.4);
       const k=Math.floor(T()*10); bolt(c,-h*0.2,-w*1.4,h*0.8,-w*1.2,'255,214,70',k%3?.95:.2,k,1.2); },
+    // 周元：天元笔。斑驳的青铜黑笔，笔身九道源纹依次亮起，雪白的笔毛鼓肚收尖，笔锋是软的，蘸着金墨
+    tianyuan(c,L){ const h=L/2, w=max(2.6,L*0.066), x0=h*0.18, b=sin(T()*3.2)*w*0.9, tx=h*1.16, ty=w*1.3+b;
+      line(c,-h-w*1.6,0,-h,0,DK,2); ring(c,-h-w*2,0,w*0.75,'rgb(196,150,70)',1.6);                                                       // 笔尾的挂环
+      poly(c,[[-h,-w*0.8],[x0-w*1.4,-w],[x0-w*1.4,w],[-h,w*0.8]],'rgb(34,35,41)','rgb(140,128,102)',1.2);
+      for(let i=0;i<5;i++){ c.fillStyle='rgba(90,130,112,.42)'; c.beginPath(); c.ellipse(-h*0.92+i*h*0.23,(hs(i,3)-0.5)*w,w*0.6,w*0.3,0.4,0,TAU); c.fill(); }      // 铜锈
+      for(let i=0;i<9;i++){ const x=-h*0.94+i*h*0.108, g=0.16+0.84*Math.pow(max(0,sin(T()*2.4-i*0.6)),3); line(c,x,-w*0.8,x+w*0.35,w*0.8,rgba('255,212,120',g),1.3); }
+      poly(c,[[x0-w*1.5,-w*1.25],[x0,-w*1.6],[x0,w*1.6],[x0-w*1.5,w*1.25]],'rgb(206,160,76)',DK,1);                                      // 笔斗
+      const hair=()=>{ c.beginPath(); c.moveTo(x0,-w*1.4); c.bezierCurveTo(x0+h*0.22,-w*2.9,x0+h*0.6,-w*1.5+b*0.4,tx,ty); c.bezierCurveTo(x0+h*0.55,w*2.1+b*0.4,x0+h*0.2,w*2.7,x0,w*1.4); c.closePath(); };
+      hair(); c.fillStyle='rgb(250,250,246)'; c.fill(); c.save(); hair(); c.clip(); const G=c.createLinearGradient(x0+h*0.5,0,tx,ty); G.addColorStop(0,'rgba(255,190,80,0)'); G.addColorStop(0.55,'rgba(236,150,50,.9)'); G.addColorStop(1,'rgb(120,60,20)'); c.fillStyle=G; c.fillRect(x0,-w*4,h*1.2,w*8);
+      for(const k of [-0.9,-0.3,0.35,0.95]) q2(c,[x0,k*w*1.2,x0+h*0.42,k*w*2.1,tx,ty],'rgba(110,116,134,.55)',0.9); c.restore(); hair(); c.strokeStyle='rgb(70,72,84)'; c.lineWidth=1.2; c.stroke(); },
     // 陈平安：细长的素剑，剑柄缠布
     plainSword(c,L){ const h=L/2, w=max(1.5,L*0.045); poly(c,[[h,0],[h-w*4,-w],[-h*0.5,-w*1.15],[-h*0.5,w*1.15],[h-w*4,w]],'rgb(246,238,214)','rgb(112,84,36)',1.2); line(c,-h*0.46,0,h-w*4,0,'rgba(150,118,60,.8)',1);
       poly(c,[[-h*0.5,-w*2.6],[-h*0.44,-w*1.8],[-h*0.44,w*1.8],[-h*0.5,w*2.6],[-h*0.55,w*1.5],[-h*0.55,-w*1.5]],'rgb(126,92,50)',DK,1); line(c,-h*0.54,0,-h,0,'rgb(222,214,196)',3.4); for(let i=0;i<4;i++) line(c,-h*0.6-i*h*0.1,-1.8,-h*0.64-i*h*0.1,1.8,'rgb(120,104,80)',1); q2(c,[-h,0,-h-6,3,-h-9,9+sin(T()*5)*3],'rgb(222,214,196)',2); },
@@ -336,7 +346,10 @@ const FX=(function(){
     spearThrust(c,f,s,a){ hand(f,a,f.r*2.8,(x,y,d,L)=>arm(c,'thunderSpear',x,y,d,L)); },
     heartDomain(c,f,s,a){ hand(f,a,f.r*2.7,(x,y,d,L)=>arm(c,'snowSpear',x,y,d,L)); },
     soulDevour(c,f,s,a){ hand(f,a,f.r*2,(x,y,d,L)=>at(c,x,y,d,()=>{ line(c,-L*0.4,0,L*0.45,0,'rgba(20,14,18,.95)',6); line(c,-L*0.4,0,L*0.45,0,'rgba(105,72,82,1)',3.5); disc(c,L*0.5,0,5.5,'rgba(215,60,95,1)'); disc(c,L*0.5-1,-1,2,'rgba(255,205,215,1)'); })); },
-    runeMines(c,f,s,a){ hand(f,a,f.r*2,(x,y,d,L)=>at(c,x,y,d,()=>{ line(c,-L*0.45,0,L*0.28,0,'rgba(150,98,56,1)',4); poly(c,[[L*0.28,-5],[L*0.6,0],[L*0.28,5]],'rgba(45,38,42,1)','rgba(255,195,110,1)',1.3); })); },
+    runeMines(c,f,s,a){ const ms=f.sk.mines||[], m=ms[ms.length-1];
+      if(m && !m.dead && m.age<0.32){ const u=m.age/0.32, g=a+0.95, x=f.x+cos(g)*(f.r+1)+cos(a+0.28)*f.r*1.3, y=f.y+sin(g)*(f.r+1)+sin(a+0.28)*f.r*1.3, mx=(x+m.x)/2-(m.y-y)*0.22, my=(y+m.y)/2+(m.x-x)*0.22;      // 落笔：一道金墨从笔锋甩到源纹上
+        for(const [col,w] of [['40,26,20',6],['255,205,110',2.6]]){ c.lineCap='round'; q2(c,[x,y,mx,my,m.x,m.y],rgba(col,(1-u)*0.9),w*(1-u*0.5)); } }
+      hand(f,a,f.r*2.1,(x,y,d,L)=>arm(c,'tianyuan',x,y,d,L)); },
     rapidCast(c,f,s,a){ hand(f,a,f.r*1.5,(x,y,d,L)=>at(c,x,y,d,()=>{ line(c,-L*0.45,0,L*0.45,0,'rgba(120,85,150,1)',3); star(c,L*0.5,0,6,'225,195,255',1,T()*3,4); })); },
     snipe(c,f,s,a){ const p=held(f,a+0.5,-2); rifle(c,p[0],p[1],a,f.r/27); }, revolver(c,f,s,a){ const p=held(f,a+0.45,6); revolver(c,p[0],p[1],a,f.r/21); }, turretShot(c,f,s,a){ gun(c,f,a,f.r*0.9,'150,120,60'); },
     slasher(c,f,s,a){ const p=held(f,a+0.7,4); at(c,p[0],p[1],a,()=>{ line(c,-9,0,0,0,'rgba(60,44,36,.98)',4.5); poly(c,[[0,-3],[16,-2],[21,2],[0,3]],'rgba(232,238,246,.98)','rgba(60,66,80,.95)',1.1); }); },

@@ -176,8 +176,10 @@ const EMBLEMS = {
   // 许七安：铜钱
   coin(c,r){ c.beginPath(); c.arc(0,0,r*.85,0,6.283); c.stroke(); c.beginPath(); c.rect(-r*.28,-r*.28,r*.56,r*.56); c.stroke(); },
   // 周元：天元笔
-  brush(c,r){ c.beginPath(); c.moveTo(r*.65,-r*.85); c.lineTo(-r*.2,r*.25); c.stroke();
-    c.beginPath(); c.moveTo(-r*.2,r*.25); c.lineTo(-r*.7,r*.9); c.lineTo(-r*.02,r*.48); c.closePath(); c.fill(); },
+  brush(c,r){ c.save(); c.translate(r*.02,-r*.08); c.rotate(2.25);        // 毛笔：细杆、笔斗、鼓肚子的笔毛，笔锋往一边弯；下面拖一道墨
+    c.beginPath(); c.rect(-r*1.12,-r*.1,r*1.12,r*.2); c.fill(); c.beginPath(); c.rect(r*.07,-r*.2,r*.13,r*.4); c.fill();
+    c.beginPath(); c.moveTo(r*.27,-r*.19); c.bezierCurveTo(r*.45,-r*.44,r*.8,-r*.3,r*1.14,-r*.2); c.bezierCurveTo(r*1.0,r*.12,r*.55,r*.42,r*.27,r*.19); c.closePath(); c.fill(); c.restore();
+    c.save(); c.lineWidth*=0.8; c.beginPath(); c.moveTo(-r*.42,r*.92); c.quadraticCurveTo(r*.1,r*.62,r*.72,r*.86); c.stroke(); c.restore(); },
   // 林铭：长枪
   spear(c,r){ c.beginPath(); c.moveTo(0,r*.95); c.lineTo(0,-r*.35); c.stroke();
     c.beginPath(); c.moveTo(0,-r); c.lineTo(r*.3,-r*.3); c.lineTo(-r*.3,-r*.3); c.closePath(); c.fill(); },
