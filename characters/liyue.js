@@ -54,6 +54,6 @@ registerSkill('rewind', {
 registerHero({ id:'liyue', color:'#00e5ff', emblem:'clock', name:'李越', src:'超时空穿越',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:150,
   skill:{type:'rewind', dmg:'高', range:'大', atkCD:1.0, cd:7.0, back:4.0},
-  desc:'时空回溯：随时记录4秒前的自己，技能一按就把位置和血量倒回去，等于抹掉这4秒挨的所有伤害（含斩杀线以上的重创）。平时靠时空乱流远程消耗。',
+  desc:'时空回溯：随时记录4秒前的自己，技能一按就把位置和血量倒回去，等于抹掉这4秒挨的所有伤害。平时靠时空乱流远程消耗。',
   i18n:{name:'Li Yue', src:'Cross-Time Traveller',
     desc:'Time rewind: constantly records his state from 4s ago; casting snaps his position and HP back, erasing every point of damage taken in those 4 seconds. Chips away with temporal bolts meanwhile.'} });

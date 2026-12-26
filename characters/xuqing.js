@@ -36,6 +36,6 @@ registerSkill('lingeringPoison', {
 registerHero({ id:'xuqing', pack:2, color:'#9bd35a', emblem:'vial', name:'许青', src:'光阴之外',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:160,
   skill:{type:'lingeringPoison', dmg:'中', range:'大', cd:0.8, dot:1.5, maxStack:30, antiHeal:0.5},
-  desc:'毒：每次命中给目标叠一层毒，毒不会随时间消退，每层每秒掉一点血，只会越叠越多。中毒的人回血效果减半。',
+  desc:'毒：每次命中给目标叠一层毒，毒不会随时间消退，每层每秒掉一点血。中毒的人回血效果减半。',
   i18n:{name:'Xu Qing', src:'Outside of Time',
-    desc:'Poison: every hit adds a stack of poison that never wears off; each stack deals a little damage per second, so it only grows. A poisoned target heals at half rate.'} });
+    desc:'Poison: every hit adds a stack of poison that never wears off; each stack deals a little damage per second. A poisoned target heals at half rate.'} });
