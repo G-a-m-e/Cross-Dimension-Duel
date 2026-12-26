@@ -344,7 +344,7 @@ const CUSTOM=(function(){
     const item=d=>{ const c=ROSTER.find(x=>x.id===d.id), t=builtin().find(x=>x.id===d.base), h=c||build(d);
       return el('div',{className:'item',style:c?'':'opacity:.5'},[ heroAvatar(h,34),
         el('div',{style:'flex:1;min-width:0'},[ el('div',{className:'nm',text:d.name}), el('div',{className:'sub',text:(d.code ? L('代码角色','Coded hero') : L('模板：','Template: ')+(t?cName(t):d.base))+' · '+L('血量 ','HP ')+Math.round(d.hp*d.balance)}) ]),
-        el('button',{text:L('编辑','Edit'),onclick:()=>d.code?editCode(d):edit(d)}), el('button',{text:L('下载','Download'),onclick:()=>download(d)}),
+        el('button',{text:L('编辑','Edit'),onclick:()=>d.code?editCode(d):edit(d)}), el('button',{text:L('下载','Download'),onclick:()=>download(d)}), window.SHARE ? el('button',{text:L('分享链接','Share link'),onclick:()=>SHARE.hero(d)}) : null,
         el('button',{text:L('删除','Delete'),onclick:()=>{ if(confirm(L('删除「'+d.name+'」？','Delete "'+d.name+'"?'))){ remove(d.id); msg=''; list(); } }}) ]); };
     for(const d of defs) if(!mods.of[d.id]) b.appendChild(item(d));
     for(const m of [...new Set(defs.map(d=>mods.of[d.id]).filter(Boolean))]){ const mine=defs.filter(d=>mods.of[d.id]===m), on=!mods.off.includes(m), sw=el('input',{type:'checkbox',checked:on,onchange:()=>{ setMod(m,sw.checked); msg=''; list(); }});
@@ -481,6 +481,7 @@ const CUSTOM=(function(){
   // 接到页面上：按钮、开局时加载存档
   const btn=document.getElementById('maker'); if(btn) btn.onclick=open;
   { const _boot=boot; boot=function(){ _boot(); load(); }; }
-  return { load, clean, upsert, remove, download, importText, defsFor, adopt, fair, tourOn, autoBalance, open, close, list:()=>defs.slice(),
+  const info=d=>d.code ? headOf(SCRIPT.compile(d.code).head) : d;                // 给分享面板看的名字和介绍
+  return { info, load, clean, upsert, remove, download, importText, defsFor, adopt, fair, tourOn, autoBalance, open, close, list:()=>defs.slice(),
            draft, firstBase, toText, bounds, strOpts, label:lab, AIS, aiName, findAI, TRAITS, traitOff, traitName, TIER, HP, DODGE, builtin };
 })();

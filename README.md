@@ -71,8 +71,11 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 - **Team battle online (play it)**: in a room the host can tick "play it": the host then controls Left's first hero and the guest controls Right's first, each on their own device (WASD or arrows + J, or the on-screen stick). The two browsers open a direct WebRTC link (the room mailbox only carries the handshake), send each other their input for every 1/60s step, and advance a step only when both inputs are in, so both still compute the same match. Input lands 4 steps (about 0.07s) late to absorb the network; if the direct link cannot be made, only the watch mode is available.
 - **Hero filter**: chips above the hero lists filter by set and by role (melee, ranged, summoner, scaling, control, tank).
 - **Underdog buff (1v1 only)**: some matchups are hard counters where one side never wins. `js/matchup.js` holds one table per map, because the same pairing can go very differently on another map. It covers every 1v1 pairing whose measured win rate on that map was under 20% and gives the weaker side an HP and damage multiplier that brings it to about 20% (capped at ×2.5; pairings that cannot land near 20% are left alone). The target is 20/80, not an even fight, and a pairing never buffs both sides. The table is measured after the balance table and has to be rerun whenever balance, heroes or mechanics change. The buff is shown on the intro card and next to the health bar as "Last Stand ×N".
-- **Background music**: an original 150 BPM synth track generated live with the Web Audio API (no audio files), toggled from the top bar. It plays on the select screen and during live matches; recordings are video-only.
-- **Light / dark theme**: one icon (top-right) that shows the current state; dark by default, remembered once changed. The language follows the system language on first visit and is remembered once switched.
+- **Sound**: an original 150 BPM synth track plus hit sounds, all generated live with the Web Audio API (no audio files). Each has its own switch in Settings, and whatever is on is also recorded into videos.
+- **Settings (the gear, top right)**: language, theme (light / dark / follow the system / follow the clock), music, hit sounds, KO slow motion and all video options in one panel. The language follows the system on first visit.
+- **KO slow motion**: the final blow slows down and the camera zooms in, in live matches and in recorded videos. It plays after the result is decided, so it never changes who wins.
+- **Share links**: "Share this match" on the result screen copies a link that replays the same match (same teams, map and seed). Custom heroes travel inside the link, so no server is involved; each custom hero also has its own share link. Matches with a player in control only share the line-up.
+- **Bonds**: heroes who fought side by side in the novels (same book, or crossovers by the same author) get +4% HP and damage with one partner on the team, +7% with two or more. The list is in `js/bonds.js`.
 - **Fits the window**: when the window is too short or narrow, the arena scales down proportionally so the whole field and the buttons stay on screen.
 - **8 maps** with distinct shapes: rectangles, a circle, a diamond, cross-shaped corridors, plus hazard zones and an electrified boundary.
 
@@ -202,7 +205,7 @@ Per-unit fine-tuning fields: `speedMul`, `hpMul`, `contactCD`, `critChance` / `c
 
 **V3 (next):**
 1. NvN / mixed-team balance pass (current tuning targets 1v1).
-2. Polish: skill SFX.
+2. Polish: more skill-specific sounds.
 
 📄 **[`tech_debrief.md`](tech_debrief.md)**: retrospective on four design calls I got wrong, and what caught each one (geometry bug disguised as an AI bug · balance that had fitted itself to that bug · a metric that measured the wrong thing · reasoning that got "fun" backwards).
 📄 **[`技术复盘.md`](技术复盘.md)**: 同一篇复盘的中文版。
@@ -231,6 +234,10 @@ js/tags.js          ← 角色分类标签（选人界面的筛选用）
 js/aipick.js        ← 走位选择表：角色 id → 实测胜率最高的走位
 js/matchup.js       ← 逆风补偿表：1v1 里被完克的一方的血量和伤害倍率（每张地图一张，自动测出来的）
 js/bgm.js           ← 背景音乐：Web Audio 现场合成，零音频文件
+js/sfx.js           ← 打击音效：Web Audio 现场合成；极速录制时离线合成进视频
+js/settings.js      ← 右上角的设置面板
+js/share.js         ← 分享链接：重放同一局、带上自制角色
+js/bonds.js         ← 羁绊表：谁和谁同队有加成
 mechanics/*.js      ← 可插拔机制（如 mitosis 细胞分裂），用引擎钩子实现，不改引擎
 characters/*.js     ← 一个角色一个文件（数据 + 英文翻译 + 自己的技能实现）
 maps/*.js           ← 一张地图一个文件 × 8
