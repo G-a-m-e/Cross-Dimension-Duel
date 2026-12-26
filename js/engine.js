@@ -658,7 +658,7 @@ function startBattle(){
   ffa = live ? {ids:live, out:{}, rank:[]} : (ffaOn && !tour && (!ONLINE.sim || ONLINE.sim==='solo') && ffaIds().length>1) ? {ids:ffaIds(), out:{}, rank:[]} : null;
   if(ffa){ const cs=ffa.ids.map(id=>ROSTER.find(c=>c.id===id)), spots=ffaSpots(cs.length, Math.max(...cs.map(c=>tier('size',c.size))));
     cs.forEach((c,i)=>fighters.push(new Fighter(c, String(i+1), spots[i][0], spots[i][1]))); }
-  else { spawn(teams.L,'L'); spawn(teams.R,'R'); }
+  else { const LR=[[teams.L,'L'],[teams.R,'R']]; if(Math.random()<0.5) LR.reverse(); LR.forEach(t=>spawn(...t)); }      // 每一步总是排在前面的先动，先动占便宜：每局抛硬币决定哪边排前面
   applyMatchup();
   players={1:null,2:null};
   if(live){ if(ONLINE.lock) fighters.forEach((p,i)=>{ p.player=true; p.pnum=i+1; players[i+1]=p; }); }
@@ -726,10 +726,10 @@ function runHeadlessMatch(idL, idR, ts){
     fighters.push(new Fighter(cR,'R',W*0.78,yy)); }
   applyMatchup();
   projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; worldHist=[]; _histN=0; if(HOOK.reset) HOOK.reset(); battleT=0; tailT=0; tailLeft=0; headless=true;
-  const maxSteps=Math.ceil(MATCH_MAX/0.016)+5;
+  const maxSteps=Math.ceil(MATCH_MAX*60)+5;
   let winner='draw';
   for(let s=0;s<maxSteps;s++){
-    update(0.016);
+    update(1/60);                        // 和真实对局同一个步长：有的机制（风先生撞多深算多疼）对步长敏感
     const l=teamAlive('L'), r=teamAlive('R');
     if((!l||!r) && !fighters.some(f=>{ const d=!f.isSummon && !teamAlive(f.team) && f.c.def; return d && d.onWipe && d.onWipe(f, f.c.skill); })){ winner=(l&&!r)?idL : (r&&!l)?idR : 'draw'; break; }   // 团灭挽救（春秋蝉）和真打时一样算
   }
