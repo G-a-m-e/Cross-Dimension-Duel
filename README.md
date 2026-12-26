@@ -2,7 +2,7 @@
   <img src="figures/logo-wordmark.png" alt="超时空对战 · Cross-Dimension Duel" width="620">
 </p>
 
-<h1 align="center">超时空对战 · Cross-Dimension Duel <code>V2.1</code></h1>
+<h1 align="center">超时空对战 · Cross-Dimension Duel</h1>
 
 **▶️ [Play in your browser](https://larryzpl123.github.io/Cross-Dimension-Duel/) · 点这里直接在浏览器里玩**
 
@@ -202,11 +202,10 @@ Per-unit fine-tuning fields: `speedMul`, `hpMul`, `contactCD`, `critChance` / `c
 
 ## 🗺️ Roadmap / 路线图
 
-**V2 (done):** 80+ heroes / 80+ mechanics in three sets · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · EN/中 i18n · strength test lab.
+**Done:** 80+ heroes / 80+ mechanics in three sets · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · per-map 1v1 and team balance · online rooms with teams (5v5, 3v3v3, 2v2v2v2) and barred heroes · one sound per skill · EN/中 i18n · strength test lab.
 
-**V3 (next):**
-1. NvN / mixed-team balance pass (current tuning targets 1v1).
-2. Polish: more skill-specific sounds.
+**Next:**
+1. More skill effects and sound polish.
 
 📄 **[`tech_debrief.md`](tech_debrief.md)**: retrospective on four design calls I got wrong, and what caught each one (geometry bug disguised as an AI bug · balance that had fitted itself to that bug · a metric that measured the wrong thing · reasoning that got "fun" backwards).
 📄 **[`技术复盘.md`](技术复盘.md)**: 同一篇复盘的中文版。
@@ -223,7 +222,8 @@ js/emblems.js       ← 角色图腾（纯 Canvas 矢量，零素材）
 js/balance.js       ← 平衡微调表：角色 id → 血量倍率（强度测试自动收敛得到）
 js/solobalance.js   ← 1v1 每张地图各一份的血量倍率：每张图上每个角色的胜率都在 41% 到 59%
 js/online.js        ← 联机房间：同步队伍、地图和随机种子，两边各自算出同一场
-js/rooms.js         ← 联机大乱斗：2 到 10 人的房间、公开列表、快速匹配
+js/rooms.js         ← 联机大乱斗：2 到 10 人的房间，可以分 2 到 5 队；公开列表、快速匹配
+js/bans.js          ← 禁令：不许上场的角色名单，本地和联机房间都用
 js/dmath.js         ← 联机专用的三角函数：保证各家浏览器算得一模一样
 js/winrates.js      ← 提前打好的胜率表（锦标赛排签和强度测试用），自动生成
 js/touch.js         ← 手机 / 触屏：选人界面折叠、操控模式的摇杆和技能键
@@ -236,7 +236,7 @@ js/tags.js          ← 角色分类标签（选人界面的筛选用）
 js/aipick.js        ← 走位选择表：角色 id → 实测胜率最高的走位
 js/matchup.js       ← 逆风补偿表：1v1 里被完克的一方的血量和伤害倍率（每张地图一张，自动测出来的）
 js/bgm.js           ← 背景音乐：Web Audio 现场合成，零音频文件
-js/sfx.js           ← 打击音效：Web Audio 现场合成；极速录制时离线合成进视频
+js/sfx.js           ← 打击音效：Web Audio 现场合成，每个技能一种；极速录制时离线合成进视频
 js/settings.js      ← 右上角的设置面板
 js/share.js         ← 分享链接：重放同一局、带上自制角色
 js/bonds.js         ← 羁绊表：谁和谁同队有加成

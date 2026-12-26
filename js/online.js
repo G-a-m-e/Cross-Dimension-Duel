@@ -11,6 +11,7 @@ const ONLINE={
   me:null, peers:[], sim:false, acc:0, remote:{L:[],R:[]}, timer:null, busy:false, last:null, theirs:null,
   native:Math.random, seeded:null,
   // 联机操控用的状态
+  ban:new Set(),                                         // 房主禁用的角色（自己是房主时不用这份，用 engine.js 的 heroBan）
   ice:null, pc:null, ch:null, linkOpen:false, linkWhy:'', ctrl:false, lock:false, DELAY:4,
   tick:0, sent:0, inp:{1:{},2:{}}, in:{1:{x:0,y:0},2:{x:0,y:0}}, castLocal:false, stall:0, hs:{}, badHash:false, rec0:false,
   myNum(){ return this.drv ? this.drv.num : this.role()==='host' ? 1 : 2; },
@@ -44,10 +45,10 @@ const ONLINE={
       this.say(this.role()==='guest' ? '已加入 '+this.me.code+'。你选右边的队伍，等房主开始' : '已加入 '+this.me.code+'（观战）', this.role()==='guest' ? 'Joined '+this.me.code+'. You pick the right team; the host starts' : 'Joined '+this.me.code+' (watching)'); }
     catch(e){ this.say('加入失败：'+e.message, 'Could not join: '+e.message); }
   },
-  begin(){ clearInterval(this.timer); this.timer=setInterval(()=>this.poll(), 1000); controlMode=false; pvpMode=false; this.ctrl=false; this.unlink(); this.link();
+  begin(){ clearInterval(this.timer); this.timer=setInterval(()=>this.poll(), 1000); controlMode=false; pvpMode=false; this.ctrl=false; this.unlink(); this.link(); this.ban=new Set(); this.banned();
     ffaOn=false; for(const id of ['ctrlmode','pvpmode','ffamode']){ const b=document.getElementById(id); if(b){ b.checked=false; b.disabled=true; } }
     this.render(); },
-  leave(){ clearInterval(this.timer); this.timer=null; if(this.me) this.cast({t:'bye'}); this.unlink(); this.ctrl=false; this.lock=false; this.me=null; this.peers=[]; this.sim=false; this.useNative();
+  leave(){ clearInterval(this.timer); this.timer=null; if(this.me) this.cast({t:'bye'}); this.unlink(); this.ctrl=false; this.lock=false; this.me=null; this.peers=[]; this.sim=false; this.useNative(); this.ban=new Set(); this.banned();
     for(const id of ['ctrlmode','pvpmode','ffamode']){ const b=document.getElementById(id); if(b) b.disabled=false; }
     this.say('', ''); this.render(); },
   async poll(){
@@ -58,15 +59,15 @@ const ONLINE={
   },
   got(from, d){
     if(d.type==='offer' || d.type==='answer'){ this.signal(from, d); return; }       // 建直连用的握手信息
-    if(d.t==='opt' && from==='h'){ this.ctrl=!!d.ctrl; this.render(); return; }
+    if(d.t==='opt' && from==='h'){ this.ctrl=!!d.ctrl; if(Array.isArray(d.ban)){ this.ban=new Set(d.ban.filter(x=>typeof x==='string')); this.banned(); } this.render(); return; }
     if(d.t==='hello' && this.role()==='host'){ if(!this.peers.includes(from)) this.peers.push(from);
       if(d.ver!==this.ver()) this.say('对方的游戏版本和你不一样，结果可能对不上', 'The other player runs a different game version; results may not match');
       else this.say('对方已加入（'+this.me.code+'）。两边选好后点开始', 'Player joined ('+this.me.code+'). Press Start when both teams are picked');
       this.send(from, {t:'team', side:'L', ids:teams.L, defs:this.defs(teams.L), map:curMap? curMap.id : null}); if(teams.R.length) this.send(from, {t:'team', side:'R', ids:teams.R, defs:this.defs(teams.R)});
-      this.send(from, {t:'opt', ctrl:this.ctrl}); }
+      this.send(from, this.opt()); }
     else if(d.t==='team' && (d.side==='L'||d.side==='R') && Array.isArray(d.ids) && d.side!==this.mySide()){
       if(d.defs && typeof CUSTOM!=='undefined') CUSTOM.adopt(d.defs);
-      const ids=d.ids.filter(id=>ROSTER.some(c=>c.id===id)).slice(0, MAX_TEAM); this.remote[d.side]=ids; teams[d.side]=ids.slice();
+      const ids=d.ids.filter(id=>ROSTER.some(c=>c.id===id) && !banNow().has(id)).slice(0, MAX_TEAM); this.remote[d.side]=ids; teams[d.side]=ids.slice();
       if(d.map){ const m=MAPS.find(m=>m.id===d.map); if(m && (!curMap || curMap.id!==m.id)){ applyMap(m); renderMaps(); } }
       if(this.role()==='host') for(const p of this.peers) if(p!==from) this.send(p, d);          // 房主转给观战的人
       renderTeam(d.side); renderList(d.side); refreshStart(); }
@@ -185,7 +186,9 @@ const ONLINE={
   endLock(){ if(!this.lock) return; this.lock=false; pvpMode=false; recMode=this.rec0; this.in={1:{x:0,y:0},2:{x:0,y:0}}; },
   // 对局中途退出（返回选人）时调用。silent：是对方先退或断线，不用再通知
   quit(silent){ if(this.drv){ this.drv.quit(); return; } if(!this.sim) return; const was=this.lock; this.sim=false; this.useNative(); this.endLock(); if(was && !silent) this.p2p({t:'quit'}); },
-  setCtrl(v){ if(this.role()!=='host') return; this.ctrl=!!v && this.linkOpen; this.cast({t:'opt', ctrl:this.ctrl}); this.render(); },
+  setCtrl(v){ if(this.role()!=='host') return; this.ctrl=!!v && this.linkOpen; this.sendOpt(); this.render(); },
+  opt(){ return {t:'opt', ctrl:this.ctrl, ban:[...heroBan]}; }, sendOpt(){ this.cast(this.opt()); },
+  banned(){ if(typeof BANS!=='undefined') BANS.apply(); },
   render(){
     const box=document.getElementById('online'); if(!box) return; box.innerHTML='';
     const btn=(zh,en,fn)=>{ const b=document.createElement('button'); b.textContent=L(zh,en); b.onclick=fn; box.appendChild(b); return b; };

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>超时空对战 · V2</title>
+<title>超时空对战</title>
 <link rel="icon" href="figures/favicon-64.png">
 <style>
   :root{
@@ -26,21 +26,26 @@
   #topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
   #topbar .tools{display:flex;gap:6px}
   #topbar button{font-size:13px;padding:6px 10px}
-  #testpanel, #makerpanel, #roompanel, #setpanel, #sharepanel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:50;align-items:center;justify-content:center}
-  #testpanel .box, #makerpanel .box, #roompanel .box, #setpanel .box, #sharepanel .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:540px;width:92%;max-height:86vh;overflow:auto}
-  #testpanel h2, #makerpanel h2, #roompanel h2, #setpanel h2, #sharepanel h2{margin:0 0 6px;font-size:17px}
+  #testpanel, #makerpanel, #roompanel, #setpanel, #sharepanel, #banpanel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:50;align-items:center;justify-content:center}
+  #testpanel .box, #makerpanel .box, #roompanel .box, #setpanel .box, #sharepanel .box, #banpanel .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:540px;width:92%;max-height:86vh;overflow:auto}
+  #testpanel h2, #makerpanel h2, #roompanel h2, #setpanel h2, #sharepanel h2, #banpanel h2{margin:0 0 6px;font-size:17px}
   /* 自制角色（js/custom.js） */
-  #makerpanel .box, #roompanel .box{max-width:620px}
-  #roompanel .rrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+  #makerpanel .box, #roompanel .box, #banpanel .box{max-width:620px}
+  #banpanel{z-index:60} #banpanel .sethead{display:flex;justify-content:space-between;align-items:center}
+  #roompanel .rrow, #banpanel .rrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
   #roompanel .code{font-size:26px;font-weight:800;letter-spacing:5px}
-  #roompanel .note{font-size:12px;color:var(--dim);line-height:1.5}
-  #roompanel input[type=text], #roompanel select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;font-family:inherit}
+  #roompanel .note, #banpanel .note{font-size:12px;color:var(--dim);line-height:1.5}
+  #roompanel input[type=text], #roompanel select, #banpanel input[type=text]{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;font-family:inherit}
   #roompanel .seats{display:flex;gap:6px;flex-wrap:wrap}
   #roompanel .seat{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:5px 9px;font-size:12px;background:var(--panel2)}
-  #roompanel .heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;max-height:270px;overflow:auto;background:var(--sunk);border-radius:10px;padding:8px}
-  #roompanel .hero{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 2px;border-radius:8px;border:2px solid transparent;cursor:pointer;text-align:center}
+  #roompanel .heroes, #banpanel .heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;max-height:270px;overflow:auto;background:var(--sunk);border-radius:10px;padding:8px}
+  #roompanel .hero, #banpanel .hero{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 2px;border-radius:8px;border:2px solid transparent;cursor:pointer;text-align:center}
+  #banpanel .heroes{max-height:46vh}
+  #banpanel .hero.ban{border-color:#ff5a6a;opacity:.55} #banpanel .hero.ban span{text-decoration:line-through}
+  #roompanel .crew{display:flex;gap:10px;align-items:center;border-left:4px solid;border-radius:8px;background:var(--sunk);padding:7px 10px;margin:6px 0;font-size:13px} #roompanel .crew .seats{flex:1} #roompanel .crew b{flex:0 0 auto}
   #roompanel .hero.on{border-color:var(--accent);background:var(--panel2)}
   #roompanel .open{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;font-size:13px}
+  #roompanel .tags{display:flex;gap:5px;flex-wrap:wrap;flex:1} #roompanel .tag{font-size:11px;line-height:1.4;padding:2px 8px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--dim)} #roompanel .tag.hot{color:var(--gold);border-color:var(--gold)}
   #makerpanel .mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:7px 0}
   #makerpanel .mlab{flex:0 0 120px;font-size:12px;color:var(--dim)}
   #makerpanel input[type=text], #makerpanel select, #makerpanel textarea{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit}
@@ -190,7 +195,7 @@
     #hud button{min-height:40px;padding:8px 14px}
     #result{padding:14px;width:100%}
     #result .row{flex-wrap:wrap;justify-content:center}
-    #testpanel .box, #makerpanel .box, #roompanel .box, #setpanel .box, #sharepanel .box{padding:12px;width:96%}
+    #testpanel .box, #makerpanel .box, #roompanel .box, #setpanel .box, #sharepanel .box, #banpanel .box{padding:12px;width:96%}
     #makerpanel .mlab{flex-basis:100%}
   }
   @media (pointer:coarse){ #speedhint{display:none} }
@@ -199,7 +204,7 @@
 <body>
 <div id="app">
   <div id="topbar">
-    <h1 data-zh="超时空对战 <span class='muted'>· V2</span>" data-en="Cross-Dim Duel <span class='muted'>· V2</span>">超时空对战 <span class="muted">· V2</span></h1>
+    <h1 data-zh="超时空对战" data-en="Cross-Dim Duel">超时空对战</h1>
     <div class="tools">
       <button id="rooms" data-zh="联机" data-en="Online"></button>
       <button id="maker" data-zh="自制角色" data-en="Custom heroes"></button>
@@ -242,6 +247,9 @@
   </div></div>
   <!-- 分享链接（js/share.js） -->
   <div id="sharepanel"><div class="box" id="sharebox"></div></div>
+
+  <!-- 禁令（js/bans.js） -->
+  <div id="banpanel"><div class="box" id="banbox"></div></div>
 
   <!-- ============ 强度测试台 ============ -->
   <div id="testpanel"><div class="box">
@@ -298,6 +306,10 @@
           <label class="opt"><input type="checkbox" id="toureven"><span><span class="t" data-zh="锦标赛平均抽取" data-en="Even tournament draw"></span><span class="s" data-zh="每一弹里的角色被选中的概率相同" data-en="Heroes from every set are equally likely to be drawn"></span></span></label>
           <label class="opt" id="tourcustomrow" style="display:none"><input type="checkbox" id="tourcustom"><span><span class="t" data-zh="自制角色参加锦标赛" data-en="Custom heroes join tournaments"></span><span class="s" data-zh="默认不参加" data-en="Off by default"></span></span></label>
         </div>
+      </div>
+      <div class="field">
+        <span class="lab" data-zh="禁令" data-en="Barred"></span>
+        <div class="body"><button id="banbtn"></button><span id="banlist" class="muted" style="font-size:12px;align-self:center"></span></div>
       </div>
       <div class="field">
         <span class="lab" data-zh="玩法" data-en="Play"></span>
@@ -381,12 +393,12 @@
 
 <!-- 引擎核心 -->
 <script>
-// 版本号：V大版本.日期+字母，同一天再发就换下一个字母。主界面「胜率数据」那行右边显示的就是它。
+// 版本号：V年.月.日+字母，同一天再发就换下一个字母，每天从 A 开始。主界面「胜率数据」那行右边显示的就是它。
 // 每个文件都带着版本号加载，浏览器不会拿旧缓存来凑，所以显示哪个版本，跑的就是哪个版本。
-const VERSION='V2.1.1226D';
+const VERSION='V2026.12.26E';
 function tag(src){ document.write('<scr'+'ipt src="'+src+'?v='+VERSION+'"><\/scr'+'ipt>'); }
 document.getElementById('version').textContent=VERSION;
-['js/emblems.js', 'js/balance.js', 'js/matchup.js', 'js/teambalance.js', 'js/solobalance.js', 'js/aipick.js', 'js/tags.js', 'js/bonds.js', 'js/winrates.js', 'js/bgm.js', 'js/sfx.js', 'js/dmath.js', 'js/online.js', 'js/pinyin.js', 'js/engine.js', 'js/fx.js', 'js/touch.js', 'js/script.js', 'js/custom.js', 'js/rooms.js', 'js/settings.js', 'js/share.js'].forEach(tag);
+['js/emblems.js', 'js/balance.js', 'js/matchup.js', 'js/teambalance.js', 'js/solobalance.js', 'js/aipick.js', 'js/tags.js', 'js/bonds.js', 'js/winrates.js', 'js/bgm.js', 'js/sfx.js', 'js/dmath.js', 'js/online.js', 'js/pinyin.js', 'js/engine.js', 'js/fx.js', 'js/touch.js', 'js/script.js', 'js/custom.js', 'js/rooms.js', 'js/bans.js', 'js/settings.js', 'js/share.js'].forEach(tag);
 </script>
 
 <!-- 内容清单：加角色/地图/机制只改 manifest.js，本文件永久不用动 -->

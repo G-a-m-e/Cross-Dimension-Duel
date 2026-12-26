@@ -175,7 +175,7 @@ const FX=(function(){
       for(let i=1;i<9;i++){ const d=i*85+p*60, x=s.x0+cos(s.a)*d, y=s.y0+sin(s.a)*d; for(const k of [-1,1]) line(c,x+nx*h*k,y+ny*h*k,x+nx*(h+22*(1-p))*k-cos(s.a)*20,y+ny*(h+22*(1-p))*k-sin(s.a)*20,rgba(s.col,al*0.75),2); }
       crescent(c,s.x0,s.y0,s.a-1.4+2.2*ease(min(1,p*2)),56,2.4,24,s.col,al); }
   };
-  function strike(k,x0,y0,x1,y1,col,ex){ if(!STRIKE[k]) k='beam'; if(strikes.length>60) strikes.shift(); if(window.SFX) SFX.strike(k,x0/W); strikes.push(Object.assign({k,x0,y0,x1,y1,col,a:Math.atan2(y1-y0,x1-x0),t:0,dur:DUR[k]||0.3,sd:Math.floor(rnd()*1000),flip:rnd()<0.5},ex||{})); }
+  function strike(k,x0,y0,x1,y1,col,ex){ if(!STRIKE[k]) k='beam'; if(strikes.length>60) strikes.shift(); if(window.SFX) SFX.strike(k,x0/W,ex&&ex.snd); strikes.push(Object.assign({k,x0,y0,x1,y1,col,a:Math.atan2(y1-y0,x1-x0),t:0,dur:DUR[k]||0.3,sd:Math.floor(rnd()*1000),flip:rnd()<0.5},ex||{})); }
 
   /* ---------- 每个机制用哪种出手特效（颜色默认取它的 beamColor）---------- */
   const HIT={ skyChain:'chain', shackles:'punch', spiritFire:'flame', execute:'deathline', qixue:'punch', chronoCicada:'slash', enshrine:'paper', prison:'tentacle', mecha:'cannon', devourHeaven:'drain', abyssSun:'flame', spiritShock:'ripple',
@@ -363,28 +363,32 @@ const FX=(function(){
       else if(ty==='demonBuddha'){ kind=k.demon?'claw':'punch'; col=k.demon?'220,50,70':'255,220,130'; }
       else if(ty==='fortune' && k.slash>0) kind='bigslash';
       else if(ty==='mecha' && !k.had) kind='punch';
-      if(ty==='blink') strike(kind,b.x,b.y,f.x,f.y,col); else strike(kind,f.x,f.y,b.x,b.y,col,WPN[kind]?Object.assign({f,sg:side(f,Math.atan2(b.y-f.y,b.x-f.x))},ex):ex); }
+      ex={snd: ty==='elements' ? ['fire','','shadow'][b.el||0] : ty==='demonBuddha' ? (k.demon?'demon':'buddha') : ty}; o.sung=T(); if(ty==='blink') strike(kind,b.x,b.y,f.x,f.y,col,ex); else strike(kind,f.x,f.y,b.x,b.y,col,WPN[kind]?Object.assign({f,sg:side(f,Math.atan2(b.y-f.y,b.x-f.x))},ex):ex); }
     o.beam=k.beam;
-    if(k.ray && k.ray!==o.ray) strike(ty==='groupChat'?'bigslash':'beam',f.x,f.y,k.ray.x,k.ray.y,ty==='groupChat'?'255,150,80':'255,235,170'); o.ray=k.ray;
-    if(ty==='revolver'){ if(o.kt!==undefined && k.t>o.kt+0.1){ const g=o.a+0.45, q=f.r/21, x=f.x+cos(g)*(f.r+5)+cos(o.a)*20*q, y=f.y+sin(g)*(f.r+5)+sin(o.a)*20*q; strike('muzzle',x,y,x+cos(o.a)*9,y+sin(o.a)*9,'255,190,90'); } o.kt=k.t; }
-    if(ty==='snipe'){ if(k.shot && k.shot!==o.shot){ strike('tracer',f.x,f.y,k.shot.x,k.shot.y,'255,235,200'); } o.shot=k.shot; }
-    if(ty==='prophet'){ if(k.ctr && k.ctr!==o.ctr) strike('knife',f.x,f.y,k.ctr.x,k.ctr.y,'150,235,255'); o.ctr=k.ctr; }
-    if(ty==='skySplit'){ if(k.flash && k.flash!==o.flash){ strike('sky',k.flash.x,k.flash.y,k.flash.x+cos(Math.atan2(k.flash.ey-k.flash.y,k.flash.ex-k.flash.x))*1100,k.flash.y+sin(Math.atan2(k.flash.ey-k.flash.y,k.flash.ex-k.flash.x))*1100,'255,228,150',{w:s.width}); } o.flash=k.flash; }
-    if(ty==='mecha'){ if(o.had && !k.had) burst(f.x,f.y,16,190,'150,160,180',4,0.7,4); o.had=k.had; } }
+    if(k.ray && k.ray!==o.ray) strike(ty==='groupChat'?'bigslash':'beam',f.x,f.y,k.ray.x,k.ray.y,ty==='groupChat'?'255,150,80':'255,235,170',{snd:ty==='groupChat'?'':ty}), o.sung=T(); o.ray=k.ray;
+    if(ty==='revolver'){ if(o.kt!==undefined && k.t>o.kt+0.1){ const g=o.a+0.45, q=f.r/21, x=f.x+cos(g)*(f.r+5)+cos(o.a)*20*q, y=f.y+sin(g)*(f.r+5)+sin(o.a)*20*q; strike('muzzle',x,y,x+cos(o.a)*9,y+sin(o.a)*9,'255,190,90',{snd:ty}); o.sung=T(); } o.kt=k.t; }
+    if(ty==='snipe'){ if(k.shot && k.shot!==o.shot){ strike('tracer',f.x,f.y,k.shot.x,k.shot.y,'255,235,200',{snd:ty}); o.sung=T(); } o.shot=k.shot; }
+    if(ty==='prophet'){ if(k.ctr && k.ctr!==o.ctr) strike('knife',f.x,f.y,k.ctr.x,k.ctr.y,'150,235,255',{snd:'slasher'}); o.ctr=k.ctr; }
+    if(ty==='skySplit'){ if(k.flash && k.flash!==o.flash){ strike('sky',k.flash.x,k.flash.y,k.flash.x+cos(Math.atan2(k.flash.ey-k.flash.y,k.flash.ex-k.flash.x))*1100,k.flash.y+sin(Math.atan2(k.flash.ey-k.flash.y,k.flash.ex-k.flash.x))*1100,'255,228,150',{w:s.width,snd:ty}); o.sung=T(); } o.flash=k.flash; }
+    if(ty==='mecha'){ if(o.had && !k.had) burst(f.x,f.y,16,190,'150,160,180',4,0.7,4); o.had=k.had; }
+    if(ty==='thirdEye'){ if(k.on && !(T()-o.sung<1.3)){ o.sung=T(); if(window.SFX) SFX.cast(ty,f.x/W); } }
+    // 没有出手画面的技能（召唤、布阵、光环、回溯……）：冷却从快好了跳回一大截，就是刚放过。刚响过的不再响一次
+    if(window.SFX && !f.isSummon){ const c=skillCD(f), t=c ? c.t : 0; if(c && o.ct!==undefined && o.ct<0.12 && t>o.ct+0.3 && !(T()-o.sung<0.5)){ o.sung=T(); SFX.cast(ty==='demonBuddha'?(k.demon?'demon':'buddha'):ty,f.x/W); } o.ct=t; } }
   function sync(){
     const now=T(); let dt=now-last; if(last<0 || dt<0 || dt>1.5){ reset(); dt=0; } last=now; if(dt<=0) return;
     for(const p of parts){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; const q=Math.pow(0.06,dt); p.vx*=q; p.vy*=q; } parts=parts.filter(p=>p.t<p.life);
     for(const s of strikes) s.t+=dt; strikes=strikes.filter(s=>s.t<s.dur);
     for(const f of fighters){ const o=rec(f), al=f.alive();
       if(o.alive && !al){ o.fell=now; if(window.SFX && !f.isSummon) SFX.play('down',0.8,f.x/W); burst(f.x,f.y,14,170,hexRgb(f.c.color),4,0.6,4); burst(f.x,f.y,8,60,'150,155,170',7,0.7,2); }
-      if(!o.alive && al) burst(f.x,f.y,14,130,G,2.6,0.6,1);
+      if(!o.alive && al){ if(window.SFX && !f.isSummon) SFX.play('revive',0.6,f.x/W); } if(!o.alive && al) burst(f.x,f.y,14,130,G,2.6,0.6,1);
       o.alive=al; if(!al){ o.hp=f.hp+f.shield; continue; }
       let e=null, bd=1e9; for(const u of fighters) if(u.team!==f.team && u.alive()){ const d=(u.x-f.x)*(u.x-f.x)+(u.y-f.y)*(u.y-f.y); if(d<bd){ bd=d; e=u; } }
       if(e){ let d=Math.atan2(e.y-f.y,e.x-f.x)-o.a; while(d>PI) d-=TAU; while(d<-PI) d+=TAU; o.a+=d*min(1,dt*12); }       // 武器慢慢转向最近的敌人
       const h=f.hp+f.shield, lost=o.hp-h; o.hp=h;
-      if(lost>0 && window.SFX){ o.hurt=(o.hurt||0)+lost; if(o.hurt>=Math.max(3,f.maxHp*0.015)){ SFX.hit(o.hurt/f.maxHp, f.shield>0, f.x/W); o.hurt=0; } }      // 灼烧这种一点点掉的，攒够一下再响
+      if(lost>0 && window.SFX){ o.hurt=(o.hurt||0)+lost; if(o.hurt>=Math.max(3,f.maxHp*0.015)){ const ram=e && !e.isSummon && ['none','gale','soulSword'].includes(e.c.skill.type) && Math.sqrt(bd)<e.r+f.r+10; if(!ram || !SFX.cast(e.c.skill.type,f.x/W)) SFX.hit(o.hurt/f.maxHp, f.shield>0, f.x/W); o.hurt=0; } }      // 灼烧这种一点点掉的，攒够一下再响
       if(lost>=3){ const n=min(9,3+Math.round(lost/7)), g=e?Math.atan2(f.y-e.y,f.x-e.x):0, col=f.shield>0?'255,215,130':'255,150,110'; for(let i=0;i<n;i++){ const q=g+(rnd()-0.5)*1.9, v=90+rnd()*150; puff(f.x+cos(q)*f.r*0.7,f.y+sin(q)*f.r*0.7,cos(q)*v,sin(q)*v,0.22+rnd()*0.22,2.4+min(2,lost/30),col,1); } }
       else if(lost<=-f.maxHp*0.05) for(let i=0;i<5;i++) puff(f.x+(rnd()-0.5)*f.r*1.8,f.y+(rnd()-0.3)*f.r,0,-45-rnd()*30,0.7,3,'120,235,150',3);
+      if(f.isSummon && !o.came){ o.came=true; if(window.SFX && fighters.some(u=>!u.isSummon && u.team===f.team && u.c.skill.type==='summon')) SFX.cast('summon',f.x/W); }
       o.tt+=dt; if(o.tt>0.035){ o.tt=0; o.trail.push([f.x,f.y]); if(o.trail.length>7) o.trail.shift(); }
       hitFx(f,o); }
     for(const ex of explosions) if(!exSeen.has(ex)){ let col='255,150,70', lo=false; for(const f of fighters) if(Math.hypot(f.x-ex.x,f.y-ex.y)<5 && ['nova','eternal','alchemy','aura','mecha','enshrine'].includes(f.c.skill.type)) col=f.c.skill.type==='mecha'?'255,160,70':hexRgb(f.c.color);

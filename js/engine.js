@@ -44,9 +44,14 @@ const PACK_KEY='ctdz_packs_off';
 let packsOff=(()=>{ try{ return JSON.parse(localStorage.getItem(PACK_KEY))||[]; }catch(e){ return []; } })();
 function heroPack(c){ return c.custom ? -1 : (c.pack||1); }                 // 自制角色（js/custom.js）不属于任何一弹，记作 -1
 function packList(){ return [...new Set(ROSTER.filter(c=>!c.custom).map(heroPack))].sort((a,b)=>a-b); }
-function activeRoster(){
-  const on=ROSTER.filter(c=>!c.remote && !packsOff.includes(heroPack(c)));    // remote：联机时对方带来的自制角色，只在那一局里用，不进自己的名单
-  return on.length ? on : ROSTER.slice();      // 存档里把包全关了的话就当没关，免得界面空掉
+// 禁用的角色：不出现在选人、随机、锦标赛和强度测试里（界面在 js/bans.js）。在别人的组队房间里用房主的那份名单，不用自己的
+const BAN_KEY='ctdz_ban';
+let heroBan=(()=>{ try{ const a=JSON.parse(localStorage.getItem(BAN_KEY)); return new Set(Array.isArray(a)?a:[]); }catch(e){ return new Set(); } })();
+function banNow(){ return typeof ONLINE!=='undefined' && ONLINE.me && ONLINE.role()!=='host' ? ONLINE.ban : heroBan; }
+function activeRoster(ban){
+  ban=ban||banNow(); const ok=c=>!c.remote && !ban.has(c.id);                 // remote：联机时对方带来的自制角色，只在那一局里用，不进自己的名单
+  const on=ROSTER.filter(c=>ok(c) && !packsOff.includes(heroPack(c)));
+  if(on.length) return on; const all=ROSTER.filter(ok); return all.length ? all : ROSTER.filter(c=>!c.remote);      // 包全关了或者全禁了就当没关，免得界面空掉
 }
 function registerSkill(type,def){ SKILLS[type]=def; }
 // 代码角色（js/script.js）接进来的几个点；没有这个文件的版本（小游戏）全是空的
@@ -87,11 +92,13 @@ function recordResult(winnerIds, loserIds){
 let teams = {L:[], R:[]};        // 每方一个英雄id数组，可混搭、可重复
 const MAX_TEAM = 10;
 /* ---------- 大乱斗：每个角色自成一队，2 到 10 个一起打，最后站着的赢 ----------
-   普通对战的队名还是 'L' / 'R'；大乱斗的队名是 '1' 到 '10'。 */
+   普通对战的队名还是 'L' / 'R'；大乱斗的队名是 '1' 到 '10'。
+   联机房间分队时也走这一套：队名是 '1' 到 '5'，ffa.team 记着每个角色在哪一队（各打各的时没有这一项）。 */
 let ffaOn=false;                 // 选人界面上勾没勾
-let ffa=null;                    // 正在打的这一局：{ids:[…], out:{队名:出局时间}, rank:[…]}；普通对战时是 null
+let ffa=null;                    // 正在打的这一局：{ids:[…], names:[队名…], team:[每个角色的队号…], out:{队名:出局时间}, rank:[…]}；普通对战时是 null
 const FFA_MAX=10, FFA_TIME=90;   // 最多几个人、单局上限（秒）
 const TEAM_COL={L:'#4ea1ff', R:'#ff5a6a', 1:'#4ea1ff', 2:'#ff5a6a', 3:'#5ddc7a', 4:'#ffc145', 5:'#b983ff', 6:'#3fe0d0', 7:'#ff8a3d', 8:'#ff7ac8', 9:'#c8d644', 10:'#d9dee8'};
+const TEAM_NAME=[['蓝队','Blue team'],['红队','Red team'],['绿队','Green team'],['黄队','Yellow team'],['紫队','Purple team']], teamNm=t=>L(...(TEAM_NAME[t-1]||[t+'队','Team '+t]));      // 顺序和 TEAM_COL 一样
 const ffaIds=()=>teams.L.concat(teams.R).slice(0,FFA_MAX);       // 本地大乱斗：左右两栏选的都算，各打各的
 const $ = s=>document.querySelector(s);
 
@@ -124,6 +131,7 @@ function cSrc(c){  return LANG==='en'&&c.i18n? c.i18n.src  : c.src;  }
 function cDesc(c){ return LANG==='en'&&c.i18n? c.i18n.desc : c.desc; }
 function applyLang(){
   if(window.SETTINGS) SETTINGS.sync();
+  if(typeof BANS!=='undefined') BANS.show();
   if(window.touchFold) touchFold();          // 手机选人界面的折叠提示跟着换语言
   ONLINE.render();
   renderFilters();
@@ -563,16 +571,26 @@ function spawnSpots(n, side, maxR){
   return out;
 }
 // 大乱斗的出生点：在场地里撒一层格点，去掉柱子、熔岩和墙边的，再一个个挑离别人最远的。挑完打乱顺序，谁都不固定占好位置
-function ffaSpots(n, maxR){
+function ffaGrid(maxR){
   const ok=[], step=14, m=maxR+10;
   const free=(x,y,q)=>!obstacleAt(x,y,maxR+q) && !(curMap && curMap.hazards && curMap.hazards.some(h=>Math.hypot(x-h.x,y-h.y)<h.r+maxR+q));
   for(let y=m;y<=H-m;y+=step) for(let x=m;x<=W-m;x+=step) if([[m,0],[-m,0],[0,m],[0,-m]].every(([a,b])=>!outOfArena(x+a,y+b)) && free(x,y,6)) ok.push([x,y]);
-  if(!ok.length) ok.push([W/2,H/2]);
-  const out=[]; let best=ok[0], bd=-1; for(const p of ok){ const d=Math.hypot(p[0]-W/2,p[1]-H/2); if(d>bd){ bd=d; best=p; } } out.push(best);
+  if(!ok.length) ok.push([W/2,H/2]); return ok; }
+function ffaSpots(n, maxR){
+  const ok=ffaGrid(maxR), out=[]; let best=ok[0], bd=-1; for(const p of ok){ const d=Math.hypot(p[0]-W/2,p[1]-H/2); if(d>bd){ bd=d; best=p; } } out.push(best);
   while(out.length<n){ bd=-1; for(const p of ok){ let d=1e9; for(const o of out) d=Math.min(d,Math.hypot(p[0]-o[0],p[1]-o[1])); if(d>bd){ bd=d; best=p; } } out.push(best); }
   for(let i=out.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)), t=out[i]; out[i]=out[j]; out[j]=t; }
   return out.map(p=>p.slice());
 }
+// 分队的出生点：两队就左右各半场，和普通对战一样；三队以上每队先占一个互相离得最远的角，再围着它站。team 是每个角色的队号
+function teamSpots(team, maxR){
+  const names=[...new Set(team)].sort(), out=[], of=t=>team.map((x,i)=>x===t?i:-1).filter(i=>i>=0);
+  if(names.length===2){ const LR=Math.random()<0.5 ? ['L','R'] : ['R','L']; names.forEach((t,k)=>{ const m=of(t), s=spawnSpots(m.length, LR[k], maxR); m.forEach((i,j)=>{ out[i]=s[j]; }); }); return out; }
+  const ok=ffaGrid(maxR), home=ffaSpots(names.length, maxR), used=[], left=names.map(of);
+  for(let turn=0; left.some(a=>a.length); turn++) names.forEach((t,k)=>{ if(!left[k].length) return; const [hx,hy]=home[k]; let best=null;      // 一队放一个轮着来，谁也不会把别人的地方占光
+    for(let gap=2*maxR+16; !best; gap*=0.8){ let bd=1e9; for(const p of ok){ if(used.some(u=>Math.hypot(u[0]-p[0],u[1]-p[1])<gap)) continue; const d=Math.hypot(p[0]-hx,p[1]-hy); if(d<bd){ bd=d; best=p; } } if(gap<1) best=best||ok[0]; }
+    used.push(best); out[left[k].shift()]=best.slice(); });
+  return out; }
 /* ---------- 开场卡：标题 + 双方每个角色的技能一句话 ---------- */
 // 技能一句话 = 角色描述的第一句
 function skillLine(c){
@@ -600,11 +618,12 @@ function wrapLines(c2d, text, maxW, maxLines){
 function setIntro(title, sub){
   const side=s=>{ const m=new Map(); for(const id of teams[s]) m.set(id,(m.get(id)||0)+1);
     return [...m].map(([id,n])=>({ c:ROSTER.find(x=>x.id===id), n })).filter(x=>x.c); };
-  const cards= ffa ? { L:ffa.ids.map(id=>({c:ROSTER.find(x=>x.id===id), n:1})), R:[] } : { L:side('L'), R:side('R') };
+  const cards= ffa ? { L:ffa.ids.map((id,i)=>({c:ROSTER.find(x=>x.id===id), n:1, team:ffa.team?ffa.team[i]:0})).sort((a,b)=>a.team-b.team), R:[] } : { L:side('L'), R:side('R') };
   introInfo={ L:teamLabel('L'), R:teamLabel('R'), title:title, sub:sub, cards:cards };
   if(ffa) introInfo.ffa=true;
   introT=Math.min(11, 3.5 + 1.0*(cards.L.length+cards.R.length));
 }
+const hexNums=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join();
 function drawIntroCards(p){
   const I=introInfo, rows=I.cards.L.length+I.cards.R.length;
   // 说明文字的字号固定，任何人数、任何地图看起来都一样大（u 抵消不同大小的地图缩放到屏幕上的差别）。
@@ -614,7 +633,7 @@ function drawIntroCards(p){
   ctx.textAlign='center'; ctx.textBaseline='alphabetic';
   ctx.font=descF+'px sans-serif';
   const mk=(x,col)=>({ c:x.c, n:x.n, col:col, lines:wrapLines(ctx, skillLine(x.c), maxW, maxLines) });
-  const Ls=I.cards.L.map(x=>mk(x,I.ffa?'235,240,250':'120,180,255')), Rs=I.cards.R.map(x=>mk(x,'255,120,130'));
+  const Ls=I.cards.L.map(x=>mk(x,x.team?hexNums(TEAM_COL[x.team]):I.ffa?'235,240,250':'120,180,255')), Rs=I.cards.R.map(x=>mk(x,'255,120,130'));
   // 1v1 里被克的一方有逆风补偿：在名字下面单独写一行，观众知道这一场他被加强了多少
   const one=I.cards.L.length===1 && I.cards.R.length===1 && Ls[0].n===1 && Rs[0].n===1;
   if(one){ Ls[0].ud=udMult(Ls[0].c.id,Rs[0].c.id); Rs[0].ud=udMult(Rs[0].c.id,Ls[0].c.id); }
@@ -655,13 +674,15 @@ function startBattle(){
     const spots=spawnSpots(cs.length, side, Math.max(0, ...cs.map(c=>tier('size', c.size))));
     cs.forEach((c,i)=>{ fighters.push(new Fighter(c, side, spots[i][0], spots[i][1])); }); };
   const live=ONLINE.drv && ONLINE.sim ? ONLINE.drv.ids() : null;       // 联机大乱斗：阵容由房间给
-  ffa = live ? {ids:live, out:{}, rank:[]} : (ffaOn && !tour && (!ONLINE.sim || ONLINE.sim==='solo') && ffaIds().length>1) ? {ids:ffaIds(), out:{}, rank:[]} : null;
-  if(ffa){ const cs=ffa.ids.map(id=>ROSTER.find(c=>c.id===id)), spots=ffaSpots(cs.length, Math.max(...cs.map(c=>tier('size',c.size))));
-    cs.forEach((c,i)=>fighters.push(new Fighter(c, String(i+1), spots[i][0], spots[i][1]))); }
+  ffa = live ? {ids:live, team:ONLINE.drv.teams(), out:{}, rank:[]} : (ffaOn && !tour && (!ONLINE.sim || ONLINE.sim==='solo') && ffaIds().length>1) ? {ids:ffaIds(), out:{}, rank:[]} : null;
+  let made=null;                                                       // 按座位顺序排的角色；分队时上场顺序另外打乱，因为每一步排在前面的先动，占便宜
+  if(ffa){ const cs=ffa.ids.map(id=>ROSTER.find(c=>c.id===id)), maxR=Math.max(...cs.map(c=>tier('size',c.size))), nm=i=>String(ffa.team ? ffa.team[i] : i+1), spots=ffa.team ? teamSpots(ffa.team, maxR) : ffaSpots(cs.length, maxR);
+    ffa.names=[...new Set(cs.map((c,i)=>nm(i)))].sort((a,b)=>a-b); made=cs.map((c,i)=>new Fighter(c, nm(i), spots[i][0], spots[i][1])); fighters=made.slice();
+    if(ffa.team) for(let i=fighters.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)), t=fighters[i]; fighters[i]=fighters[j]; fighters[j]=t; } }
   else { const LR=[[teams.L,'L'],[teams.R,'R']]; if(Math.random()<0.5) LR.reverse(); LR.forEach(t=>spawn(...t)); }      // 每一步总是排在前面的先动，先动占便宜：每局抛硬币决定哪边排前面
   applyMatchup();
   players={1:null,2:null};
-  if(live){ if(ONLINE.lock) fighters.forEach((p,i)=>{ p.player=true; p.pnum=i+1; players[i+1]=p; }); }
+  if(live){ if(ONLINE.lock) made.forEach((p,i)=>{ p.player=true; p.pnum=i+1; players[i+1]=p; }); }
   else if(ffa){ const n=pvpMode?2:controlMode?1:0; for(let i=0;i<n;i++){ const p=fighters[i]; p.player=true; p.pnum=i+1; players[i+1]=p; } }
   else if(controlMode||pvpMode){ const p=fighters.find(f=>f.team==='L'); if(p){ p.player=true; p.pnum=1; players[1]=p; } }
   if(!ffa && pvpMode){ const p=fighters.find(f=>f.team==='R'); if(p){ p.player=true; p.pnum=2; players[2]=p; } }
@@ -671,7 +692,7 @@ function startBattle(){
   if(recMode || rec || turbo){              // 录制模式，或正在录像：放开场卡（带双方技能说明）
     setIntro(ffa ? L('大乱斗','FREE FOR ALL') : L('谁更强？','WHO WINS?'), curMap? mName(curMap):'');
   }
-  if(live){ setIntro(L('大乱斗','FREE FOR ALL'), curMap? mName(curMap):''); introT=ONLINE.drv.INTRO; }      // 联机：每个人的开场卡必须一样长
+  if(live){ setIntro(ffa.team ? L('组队对战','TEAM BATTLE') : L('大乱斗','FREE FOR ALL'), (ffa.team ? ffa.names.map(t=>ffa.team.filter(x=>String(x)===t).length).join('v')+'　' : '')+(curMap? mName(curMap):'')); introT=ONLINE.drv.INTRO; }      // 联机：每个人的开场卡必须一样长
   $('#select').style.display='none';
   $('#result').style.display='none';
   $('#battle').style.display='flex';
@@ -702,13 +723,12 @@ function teamMult(id, n){ const i=TEAMBAL.pos[id]; if(!curMap || i===undefined) 
   const t=TEAMBAL.maps[curMap.id]; if(!t) return 1;
   return Math.round(Math.exp((t.charCodeAt((Math.min(n,10)-2)*TEAMBAL.ids.length+i)-80)*0.025)*100)/100; }
 function applyTeamBalance(){
-  if(fighters.length<3 || fighters.some(f=>f.team!=='L'&&f.team!=='R')) return;
-  const n=Math.round(fighters.length/2);
+  const k=new Set(fighters.map(f=>f.team)).size, n=Math.round(fighters.length/k); if(fighters.length<3 || k===fighters.length || n<2) return;      // 三队以上没有单独测过，先按每队人数用同一张表
   for(const f of fighters){ const m=teamMult(f.c.base||f.c.id, n); if(m===1) continue; f.tb=m; f.maxHp*=m; f.hp=f.maxHp; }
 }
 // 羁绊（js/bonds.js）：血量和伤害一起加，和多人局平衡乘在一起
 function applyBonds(){
-  for(const s of ['L','R']){ const t=fighters.filter(f=>f.team===s && !f.isSummon), ids=[...new Set(t.map(f=>f.c.id))]; if(ids.length<2) continue;
+  for(const s of new Set(fighters.map(f=>f.team))){ const t=fighters.filter(f=>f.team===s && !f.isSummon), ids=[...new Set(t.map(f=>f.c.id))]; if(ids.length<2) continue;
     for(const f of t){ const w=BONDS.mates(f.c.id, ids); if(!w.length) continue; const m=BONDS.mult(w.length); f.bond=w; f.tb=(f.tb||1)*m; f.maxHp*=m; f.hp=f.maxHp; } }
 }
 function applyMatchup(){
@@ -1469,7 +1489,7 @@ function teamLabel(side){        // 队伍描述："纪宁×2+萧炎"
 function teamAlive(team){ return fighters.some(f=>f.team===team && f.alive() && !f.isSummon); }
 // 大乱斗的结算：谁先倒下先记名次，剩一队（或到时间）就结束。返回名次最后写进 ffa.rank：[{i, id, t}]，第一名在前
 function ffaCheck(){
-  const live=[]; for(let i=0;i<ffa.ids.length;i++){ const t=String(i+1);
+  const live=[]; for(const t of ffa.names){
     if(teamAlive(t)){ live.push(t); delete ffa.out[t]; continue; }          // 被春秋蝉拉回来的，出局记录作废
     if(ffa.out[t]!==undefined) continue;
     for(const f of fighters) if(f.team===t && !f.isSummon){ const d=f.c.def; if(d && d.onWipe && d.onWipe(f, f.c.skill)) return; }
@@ -1477,12 +1497,12 @@ function ffaCheck(){
   const over=battleT>=FFA_TIME; if(live.length>1 && !over) return;
   running=false; lastWinSide=null;
   const frac=t=>{ let s=0,n=0; for(const f of fighters) if(f.team===t && f.alive() && !f.isSummon){ s+=(f.hp+f.shield)/(f.maxHp+f.maxShield); n++; } return n?s/n:0; };
-  const all=ffa.ids.map((id,i)=>({i, id, t:ffa.out[String(i+1)], hp:frac(String(i+1))}));
+  const all=ffa.names.map((t,k)=>{ const idx=ffa.team ? ffa.ids.map((x,i)=>i).filter(i=>String(ffa.team[i])===t) : [k]; return {i:idx[0], id:ffa.ids[idx[0]], team:t, idx, t:ffa.out[t], hp:frac(t)}; });
   all.sort((a,b)=> (b.t===undefined?1e9+b.hp:b.t)-(a.t===undefined?1e9+a.hp:a.t) || a.i-b.i);
   // 同一步倒下的分不出先后：并列。place 是名次，tie 表示有人和他并列
   all.forEach((r,k)=>{ const p=all[k-1]; r.place = p && p.t===r.t && p.hp===r.hp ? p.place : k+1; }); all.forEach(r=>{ r.tie=all.filter(x=>x.place===r.place).length>1; });
   ffa.rank=all;
-  const w = live.length===0 ? L('同归于尽','Mutual destruction') : (over && live.length>1 ? L('时间到 · ','Time · ') : '')+nm(all[0].id)+(over && live.length>1 ? L(' 血量领先',' leads on HP') : '');
+  const w = live.length===0 ? L('同归于尽','Mutual destruction') : (over && live.length>1 ? L('时间到 · ','Time · ') : '')+(ffa.team ? teamNm(all[0].team) : nm(all[0].id))+(over && live.length>1 ? L(' 血量领先',' leads on HP') : '');
   ffa.draw = live.length===0;
   finishWith(live.length===1 ? live[0] : live.length ? undefined : null, w);
 }
@@ -1826,7 +1846,7 @@ function showResult(winner){
   if(tour){ tourAdvance(lastWinSide); return; }   // 锦标赛：无缝进下一场
   if(rec || turbo){
     // 正在录像：结算页是网页元素、录不进去，所以先在画布上放一张「谁赢了」的卡，录完这张再收尾
-    if(ffa){ showOutro(ffa.draw ? {single:true, side:null, text:winner} : {champ:ffa.rank[0].id, w:ffa.rank[0].id}, 1.8, ()=>{ recStop(300); turboStop(0.3); showResultDom(winner); }); return; }
+    if(ffa){ showOutro(ffa.draw || ffa.team ? {single:true, side:null, text:winner+(ffa.draw?'':L(' 获胜',' wins'))} : {champ:ffa.rank[0].id, w:ffa.rank[0].id}, 1.8, ()=>{ recStop(300); turboStop(0.3); showResultDom(winner); }); return; }
     const ids = lastWinSide ? teams[lastWinSide] : [];
     showOutro({ single:true, side:lastWinSide, text:winner,
                 label: lastWinSide ? teamLabel(lastWinSide) : null,
@@ -1847,9 +1867,10 @@ function showResultDom(winner){
   if(shared){ shared.style.display=same===null?'none':''; shared.textContent=same===null ? '' : same ? L('和分享的那一局结果一致','Same result as the shared match') : L('和分享的那一局结果不一样（浏览器不同）','Different result from the shared match (different browser)'); }
   if(ffa){ const box=$('#statLine'); box.innerHTML='';                       // 大乱斗：列名次，不算进胜率（人数不同，胜率没法和 1v1 放一起比）
     ffa.rank.forEach((r,k)=>{ const d=document.createElement('div'); d.style.cssText='display:flex;gap:10px;justify-content:center;align-items:center;margin:3px 0';
-      const me=ONLINE.drv && ONLINE.drv.num===r.i+1; const dot=document.createElement('span'); dot.style.cssText='width:10px;height:10px;border-radius:50%;background:'+TEAM_COL[r.i+1];
+      const me=ONLINE.drv && r.idx.includes(ONLINE.drv.num-1); const dot=document.createElement('span'); dot.style.cssText='flex:0 0 10px;height:10px;border-radius:50%;background:'+TEAM_COL[r.team];
       const t=document.createElement('span'); if(me||r.place===1) t.style.cssText='font-weight:700;color:var(--text)';
-      t.textContent=placeText(r)+nm(r.id)+(ONLINE.drv ? L('（'+(me?'你':(r.i+1)+'号')+'）',' ('+(me?'you':'player '+(r.i+1))+')') : '')+(r.t===undefined ? '' : L('　撑了 '+r.t.toFixed(1)+' 秒','  lasted '+r.t.toFixed(1)+'s'));
+      const who=i=>nm(ffa.ids[i])+(ONLINE.drv ? (ONLINE.drv.num===i+1 ? L('（你）',' (you)') : L('（'+(i+1)+'号）',' (player '+(i+1)+')')) : '');
+      t.textContent=placeText(r)+(ffa.team ? teamNm(r.team)+L('：',': ') : '')+r.idx.map(who).join(L('、',', '))+(r.t===undefined ? '' : L('　撑了 '+r.t.toFixed(1)+' 秒','  lasted '+r.t.toFixed(1)+'s'));
       d.appendChild(dot); d.appendChild(t); box.appendChild(d); });
     return; }
   const idsShown=[...new Set([...teams.L,...teams.R])];
