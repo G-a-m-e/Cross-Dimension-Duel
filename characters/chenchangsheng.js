@@ -43,14 +43,14 @@ registerSkill('swordArray', {
         if(k>0){ ctx.strokeStyle=`rgba(255,226,130,${0.9*k*a})`; ctx.lineWidth=3*k+0.5; ctx.beginPath(); ctx.ellipse(x,y,6+24*(1-k),(6+24*(1-k))*0.45,0,0,6.283); ctx.stroke();       // 落地一震
           for(let i=0;i<5;i++){ const g=-0.4-i*0.58, d=8+20*(1-k); ctx.fillStyle=`rgba(255,215,120,${k*a})`; ctx.fillRect(x+Math.cos(g)*d-1.5,y+Math.sin(g)*d*0.8-1.5,3,3); } }
         const sh=k*Math.sin(t*70)*0.06; ctx.save(); ctx.beginPath(); ctx.rect(x-40,y-80,80,80); ctx.clip();                                     // 剑尖埋在地里
-        FX.sword(ctx, x-Math.sin(lean+sh)*13, y-13, Math.PI/2+lean+sh, 42, '205,140,20', 0.95*al, '255,214,92'); ctx.restore();
+        FX.arm(ctx, 'goldSword', x-Math.sin(lean+sh)*13, y-13, Math.PI/2+lean+sh, 42, 0.95*al); ctx.restore();
         ctx.fillStyle=`rgba(190,130,30,${0.5*al})`; ctx.beginPath(); ctx.ellipse(x,y,6,2.4,0,0,6.283); ctx.fill(); });
     }
   },
   drawOver(f, ctx, s){       // 正在往下掉的剑盖在最上面
     for(const z of f.sk.zones) SKILLS.swordArray.swordsIn(z, s, (x,y,q,t,T,lean)=>{ if(q>=1) return; const h=190*(1-q*q);
       const g=ctx.createLinearGradient(x,y-h-110,x,y-h-20); g.addColorStop(0,'rgba(255,205,90,0)'); g.addColorStop(1,'rgba(255,228,140,.65)'); ctx.strokeStyle=g; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(x,y-h-110); ctx.lineTo(x,y-h-20); ctx.stroke();
-      FX.sword(ctx, x, y-h-18, Math.PI/2+lean*0.3, 42, '205,140,20', Math.min(1,q*3), '255,214,92'); });
+      FX.arm(ctx, 'goldSword', x, y-h-18, Math.PI/2+lean*0.3, 42, Math.min(1,q*3)); });
   }
 });
 registerHero({ id:'chenchangsheng', pack:2, color:'#bfe0ff', emblem:'swords3', name:'陈长生', src:'择天记',

@@ -1558,7 +1558,7 @@ function skillArt(f, st, full){
         const sx=f.x+Math.cos(ang)*s.orbitR, sy=f.y+Math.sin(ang)*s.orbitR;
         const g=Math.min(1,(s.orbitTime-f.sk.t)/0.3), u=1-(1-g)*(1-g);        // 剑尖朝外；刚长出来时从身边伸出去
         const px=f.x+(sx-f.x)*(0.5+0.5*u), py=f.y+(sy-f.y)*(0.5+0.5*u), tg=f.sk.t<0.25 ? f.nearestEnemy() : null;
-        FX.sword(ctx, px, py, tg ? FX.turn(ang, Math.atan2(tg.y-py,tg.x-px), Math.min(1,(0.25-f.sk.t)/0.18)) : ang, 34*(0.3+0.7*u), '95,180,240', u);      // 出手前先把剑尖转向敌人
+        FX.arm(ctx, 'crystalSword', px, py, tg ? FX.turn(ang, Math.atan2(tg.y-py,tg.x-px), Math.min(1,(0.25-f.sk.t)/0.18)) : ang, 34*(0.3+0.7*u), u);      // 出手前先把剑尖转向敌人
       }
     }
 }
