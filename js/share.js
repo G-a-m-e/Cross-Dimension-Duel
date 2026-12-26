@@ -23,13 +23,13 @@
     return c.custom ? id : JSON.stringify([c.hpRaw,c.size,c.speed,c.contact,c.skill,BALANCE_HP[id],AI_PICK[id],teamMult(id,n)])+f; }).join('|')); }
 
   // ---------- 生成 ----------
-  function mark(){ last={ L:teams.L.slice(), R:teams.R.slice(), ffa:ffaOn, map:curMap?curMap.id:null, seed:ONLINE.sim==='solo'?ONLINE.seed:null };
+  function mark(){ last={ L:teams.L.slice(), R:teams.R.slice(), ffa:ffaOn, map:curMap?curMap.id:null, mapDef:curMap&&curMap.def||null, seed:ONLINE.sim==='solo'?ONLINE.seed:null };
     const all=last.L.concat(last.R); last.ver=ver(all, Math.round(all.length/2)); if(want && want.seed!==last.seed) want=null; }
   async function matchUrl(m){
     const defs=CUSTOM.defsFor(m.L.concat(m.R)), nameOf=id=>{ const i=defs.findIndex(d=>d.id===id); return i<0 ? id : '~'+(i+1); };
-    let q='?'+m.L.map(nameOf).concat('v',m.R.map(nameOf)).join('_')+(m.ffa?'&ffa':'')+(m.map?'&map='+encodeURIComponent(m.map):'');
+    let q='?'+m.L.map(nameOf).concat('v',m.R.map(nameOf)).join('_')+(m.ffa?'&ffa':'')+(m.map?'&map='+(m.mapDef?'~':encodeURIComponent(m.map)):'');
     if(m.seed!==null) q+='&s='+m.seed.toString(36)+'&k='+m.ver+(m.end!=null?'&e='+m.end.toString(36):'');
-    return base()+q+(defs.length ? '#h='+await pack(defs) : ''); }
+    return base()+q+(m.mapDef ? '#h='+await pack({h:defs,m:m.mapDef}) : defs.length ? '#h='+await pack(defs) : ''); }
   const panel=()=>g('sharepanel'), box=()=>g('sharebox'), close=()=>{ panel().style.display='none'; };
   function show(kids){ const b=box(); b.innerHTML=''; kids.forEach(k=>k&&b.appendChild(k)); panel().style.display='flex'; }
   const P=t=>el('p',{textContent:t}), H=t=>el('h2',{textContent:t}), B=(t,fn,c)=>el('button',{textContent:t,onclick:fn,className:c||''});
@@ -43,24 +43,28 @@
       : L('这一局有人操控，没法重放。链接里只有双方阵容和地图。','This match was player-controlled and cannot be replayed. The link only has the teams and the map.')); }
   async function hero(d){ give(L('分享「'+d.name+'」','Share "'+d.name+'"'), base()+'?hero#h='+await pack([d]), L('对方点开就能把这个角色存到自己的自制角色里。','Opening it lets the other person save this hero to their custom heroes.')); }
 
+  async function map(d){ give(L('分享地图「'+(d.name||'')+'」','Share the map "'+(d.name||'')+'"'), base()+'?map#h='+await pack({h:[],m:d}), L('对方点开就能把这张地图存到自己的自制地图里。','Opening it lets the other person save this map to their custom maps.')); }
+
   // ---------- 打开 ----------
   async function open(){
-    const q=location.search.slice(1), h=/[#&]h=([\w-]+)/.exec(location.hash), parts=q.split('&'), isHero=parts[0]==='hero';
-    if(!isHero && !/^[\w~]+$/.test(parts[0]) || !q) return;
-    const t=parts[0].split('_'), v=t.indexOf('v'); if(!isHero && v<0) return;
+    const q=location.search.slice(1), h=/[#&]h=([\w-]+)/.exec(location.hash), parts=q.split('&'), isHero=parts[0]==='hero', isMap=parts[0]==='map';
+    if(!isHero && !isMap && !/^[\w~]+$/.test(parts[0]) || !q) return;
+    const t=parts[0].split('_'), v=t.indexOf('v'); if(!isHero && !isMap && v<0) return;
     try{ history.replaceState(null,'',location.pathname); }catch(e){}
     const broken=()=>show([H(L('链接打不开','This link does not work')), P(L('内容不完整，可能在发送时被截断了。','It is incomplete; it may have been cut off when it was sent.')), el('div',{className:'row'},[B(L('关闭','Close'),close)])]);
-    let defs=[]; if(h){ try{ const a=await unpack(h[1]); defs=(Array.isArray(a)?a:[]).slice(0,20).map(CUSTOM.clean).filter(Boolean); }catch(e){} }
+    let defs=[], mapDef=null; if(h){ try{ let a=await unpack(h[1]); if(a && a.m){ mapDef=MAPMAKER.clean(a.m); a=a.h; } defs=(Array.isArray(a)?a:[]).slice(0,20).map(CUSTOM.clean).filter(Boolean); }catch(e){} }
     const names=defs.map(d=>d.name).join('、');
     if(isHero){ if(!defs.length) return broken();
       const d=defs[0]; return show([H(L('有人分享了自制角色「'+d.name+'」','Someone shared the custom hero "'+d.name+'"')), P((CUSTOM.info(d).desc||'')), el('div',{className:'row'},[
         B(L('存到我的自制角色','Save to my heroes'),()=>{ defs.forEach(x=>CUSTOM.upsert(x)); close(); CUSTOM.open(); },'primary'), B(L('不用','No thanks'),close)])]); }
+    if(isMap){ if(!mapDef) return broken(); const nmz=mapDef.name||L('未命名','Unnamed'); return show([H(L('有人分享了地图「'+nmz+'」','Someone shared the map "'+nmz+'"')), P(mapDef.desc||''), el('div',{className:'row'},[
+      B(L('存到我的自制地图','Save to my maps'),()=>{ const m=MAPMAKER.keep(mapDef); applyMap(m); renderMaps(); close(); },'primary'), B(L('只用这一次','Use it once'),()=>{ applyMap(MAPMAKER.adopt(mapDef)); renderMaps(); close(); }), B(L('不用','No thanks'),close)])]); }
     const o={}; parts.slice(1).forEach(p=>{ const i=p.indexOf('='); if(i<0) o[p]=true; else o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1)); });
     const idOf=x=>{ const m=/^~(\d+)$/.exec(x); return m ? (defs[m[1]-1]||{}).id : x; };
     CUSTOM.adopt(defs);
     const A=t.slice(0,v).map(idOf), Z=t.slice(v+1).map(idOf), all=A.concat(Z);
     if(!all.length || A.length>MAX_TEAM || Z.length>MAX_TEAM || all.some(id=>!ROSTER.some(c=>c.id===id))) return broken();
-    const m=MAPS.find(x=>x.id===o.map); if(m){ applyMap(m); renderMaps(); }
+    const m=o.map==='~' ? mapDef && MAPMAKER.adopt(mapDef) : MAPS.find(x=>x.id===o.map); if(o.map==='~' && !m) return broken(); if(m){ applyMap(m); renderMaps(); }
     teams.L=A; teams.R=Z; ffaOn=!!o.ffa; g('ffamode').checked=ffaOn; renderTeam('L'); renderTeam('R'); renderList('L'); renderList('R'); refreshStart();
     const seed=o.s ? parseInt(o.s,36)>>>0 : null, old=seed!==null && o.k && o.k!==ver(all, Math.round(all.length/2));
     if(!Z.length && !ffaOn) return broken();
@@ -72,5 +76,5 @@
   function check(){ const r=want && want.end!=null && ONLINE.lastHash!=null ? want.end===ONLINE.lastHash : null; want=null; return r; }
   panel().addEventListener('pointerdown', e=>{ if(e.target===panel()) close(); });
   g('sharematch').onclick=match;
-  window.SHARE={ mark, match, hero, open, check, url:()=>matchUrl(Object.assign({},last,{end:ONLINE.lastHash})) };
+  window.SHARE={ mark, match, hero, map, open, check, url:()=>matchUrl(Object.assign({},last,{end:ONLINE.lastHash})) };
 })();

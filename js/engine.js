@@ -391,6 +391,8 @@ let W = cv.width, H = cv.height;
 // 画布比场地高一截：上下各留一条边，人贴着顶上时血条、贴着底下时名字才不会被切掉。场地坐标不变，只是画的时候往下挪 PT
 const PT=30, PB=22, VH=()=>H+PT+PB, fillAll=()=>ctx.fillRect(0,-PT,W,VH());
 let curMap = null;
+// 平衡表按地图存。自制地图没有自己的表，借最像的那张内置地图的（m.bal）
+const balId=()=>curMap ? curMap.bal||curMap.id : '';
 function applyMap(m){
   curMap = m; W = m.w; H = m.h; cv.width = m.w; cv.height = VH();
 }
@@ -493,7 +495,7 @@ class Fighter{
     c=fullHero(c); this.c=c; this.team=team; this.id=c.id;
     // 各种技能后来才会往身上加的字段，先全部占好位：所有角色长得一样，引擎读字段快得多（值还是 undefined，不影响任何判断）
     this.realm=this.downT=this.rew=this.kb=this.confT=this.confA=this.revives=this.colony=this.isSummon=this.summonLife=this.owner=this._hp0=this.hzC=this.cornerDir=this.cornerT=this.blockFlash=
-      this.flipT=this.flipFlash=this._scd=this.dodgeP=this.luckFlash=this.burst=this.bornAt=this.xqPoison=this.antiHeal=this.antiHealT=this.ud=this.tb=this.pick=this._u=this.boS=this.boP=this.boK=this.go=this.mh0=this.gx=this.skin=undefined; this.boT=0;
+      this.flipT=this.flipFlash=this._scd=this.dodgeP=this.luckFlash=this.burst=this.bornAt=this.xqPoison=this.antiHeal=this.antiHealT=this.ud=this.tb=this.pick=this._u=this.boS=this.boP=this.boK=this.go=this.mh0=this.gx=this.skin=undefined; this.boT=0; this.zm=1;
     this.r = tier('size', c.size);
     // 血量/撞击：默认走档位；也允许 hpRaw/contactRaw 直接给精确值（机制型角色用）
     this.maxHp = (c.hpRaw!==undefined ? c.hpRaw : tier('hp', c.hp)) * (c.hpMul||1) * (BALANCE_HP[c.id]||1);   // BALANCE_HP：js/balance.js 里的平衡微调表
@@ -542,7 +544,7 @@ class Fighter{
     if(this.mechDef && this.mechDef.init) this.mechDef.init(this, this.mechP);
   }
   alive(){ return this.hp>0; }
-  curSpeed(){ let s=this.boT>0 ? this.speed*this.boS : this.speed; if(this.gx!==undefined) s*=this.gx.s; return this.slowT>0 ? s*this.slowMul : s; }
+  curSpeed(){ let s=this.boT>0 ? this.speed*this.boS : this.speed; if(this.gx!==undefined) s*=this.gx.s; if(this.zm!==1) s*=this.zm; return this.slowT>0 ? s*this.slowMul : s; }
   enemies(){ const F=fighters, rm=this.realm||0, tm=this.team, o=[]; for(let i=0;i<F.length;i++){ const f=F[i]; if(f.hp>0 && f.team!==tm && (f.realm||0)===rm) o.push(f); } return o; }   // realm：被拉进鬼域的人和域外的人互相选不中
   nearestEnemy(){
     let best=null,bd=1e9;
@@ -712,14 +714,14 @@ function startBattle(){
 // 逆风补偿（js/matchup.js）：只在 1v1 时生效，弱的一方血量和伤害都乘一个倍率。
 // 表里只有实测胜率不到 20% 的对阵，倍率是把弱的一方补到刚过 20% 的最小值。
 // 同一对角色在不同地图上强弱差很多，所以每张地图各有一张表（MATCHUP.maps[地图id]）；没有的地图（自己加的）不补偿
-function udMult(a,b){ const t=curMap && MATCHUP.maps[curMap.id]; if(!t || a===b) return 0;
+function udMult(a,b){ const t=curMap && MATCHUP.maps[balId()]; if(!t || a===b) return 0;
   const i=MATCHUP.pos[a], j=MATCHUP.pos[b]; if(i===undefined || j===undefined) return 0;
   const n=MATCHUP.ids.length, lo=Math.min(i,j), hi=Math.max(i,j), k=2*(lo*n-lo*(lo+1)/2+hi-lo-1), v=(t.charCodeAt(k)-40)*80+t.charCodeAt(k+1)-40;
   return v>0 && (v%2===1)===(i<j) ? 1+(v>>1)/100 : 0; }                // 奇数：排在前面的那个逆风；偶数：后面的那个。一对里只会有一方逆风
 // 多人局平衡（js/teambalance.js）：2v2 到 10v10 时，按这张地图、这个人数给角色的血量和伤害乘一个倍率。两边人数不一样时按平均人数。1v1 和各自为战不用
 function teamMult(id, n){ const i=TEAMBAL.pos[id]; if(!curMap || i===undefined) return 1;
-  if(n<2){ const s=SOLOBAL[curMap.id]; return s ? Math.round(Math.exp((s.charCodeAt(i)-80)*0.025)*100)/100 : 1; }         // 1v1：js/solobalance.js，只乘血量
-  const t=TEAMBAL.maps[curMap.id]; if(!t) return 1;
+  if(n<2){ const s=SOLOBAL[balId()]; return s ? Math.round(Math.exp((s.charCodeAt(i)-80)*0.025)*100)/100 : 1; }         // 1v1：js/solobalance.js，只乘血量
+  const t=TEAMBAL.maps[balId()]; if(!t) return 1;
   return Math.round(Math.exp((t.charCodeAt((Math.min(n,10)-2)*TEAMBAL.ids.length+i)-80)*0.025)*100)/100; }
 function applyTeamBalance(){
   const k=new Set(fighters.map(f=>f.team)).size, n=Math.round(fighters.length/k); if(fighters.length<3 || k===fighters.length || n<2) return;      // 三队以上没有单独测过，先按每队人数用同一张表
@@ -1017,6 +1019,9 @@ function update(dt){
     if(curMap && curMap.hazards){             // 危险区持续掉血
       for(const hz of curMap.hazards)
         if(Math.hypot(f.x-hz.x, f.y-hz.y) < hz.r + f.r) hurt(f, hz.dps*dt);
+    }
+    if(curMap && curMap.zones){               // 特殊地面（自制地图才有）：球心踩进去才算
+      f.zm=1; for(const z of curMap.zones) if(Math.hypot(f.x-z.x, f.y-z.y) < z.r){ if(z.kind==='heal'){ if(f.alive()) f.hp=Math.min(f.maxHp, f.hp+z.v*dt); } else if(z.v>1 || !f.c.unstoppable) f.zm*=z.v; }
     }
   }
   // --- 球球物理碰撞 + 接触伤害 ---
@@ -1584,45 +1589,44 @@ function skillArt(f, st, full){
       }
     }
 }
+// 画一张地图：底纹、边界、熔岩、特殊地面、障碍。对战和地图编辑器（js/mapmaker.js）都用它
+function paintMap(ctx, m){
+  const P=pal(), W=m.w, H=m.h, shp=m.shape||'rect', cx=W/2, cy=H/2;
+  ctx.save();                                                // 非矩形时只在场地里画底纹
+  if(shp==='circle'){ ctx.beginPath(); ctx.arc(cx,cy,Math.min(W,H)/2,0,6.283); ctx.clip(); }
+  else if(shp==='diamond'){ ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(W,cy); ctx.lineTo(cx,H); ctx.lineTo(0,cy); ctx.closePath(); ctx.clip(); }
+  ctx.strokeStyle=P.grid; ctx.lineWidth=1;
+  for(let gx=0;gx<W;gx+=44){ ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke(); }
+  for(let gy=0;gy<H;gy+=44){ ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke(); }
+  ctx.restore();
+  const eDmg=m.edgeDamage;                                   // 带电边界画成红色虚线
+  ctx.strokeStyle = eDmg ? 'rgba(255,90,70,.9)' : P.edge; ctx.lineWidth = eDmg ? 3 : 2; if(eDmg) ctx.setLineDash([8,6]);
+  if(shp==='circle'){ ctx.beginPath(); ctx.arc(cx,cy,Math.min(W,H)/2-1,0,6.283); ctx.stroke(); }
+  else if(shp==='diamond'){ ctx.beginPath(); ctx.moveTo(cx,2); ctx.lineTo(W-2,cy); ctx.lineTo(cx,H-2); ctx.lineTo(2,cy); ctx.closePath(); ctx.stroke(); }
+  else ctx.strokeRect(1,1,W-2,H-2);
+  ctx.setLineDash([]);
+  if(m.zones) for(const z of m.zones){                       // 治疗泉（绿，加号）、泥沼（褐，横纹）、加速带（青，箭头）
+    const c={heal:'90,220,130', slow:'170,130,80', haste:'80,200,255'}[z.kind]; ctx.save(); ctx.beginPath(); ctx.arc(z.x,z.y,z.r,0,6.283); ctx.fillStyle='rgba('+c+',.16)'; ctx.fill(); ctx.strokeStyle='rgba('+c+',.6)'; ctx.lineWidth=2; ctx.stroke(); ctx.clip(); ctx.strokeStyle='rgba('+c+',.45)'; ctx.lineWidth=2.5; ctx.beginPath();
+    for(let y=z.y-z.r+14;y<z.y+z.r;y+=26) for(let x=z.x-z.r+14+(Math.round((y-z.y+z.r)/26)%2?13:0);x<z.x+z.r;x+=28){ if(z.kind==='heal'){ ctx.moveTo(x-4,y); ctx.lineTo(x+4,y); ctx.moveTo(x,y-4); ctx.lineTo(x,y+4); } else if(z.kind==='slow'){ ctx.moveTo(x-7,y); ctx.quadraticCurveTo(x-3,y-4,x,y); ctx.quadraticCurveTo(x+3,y+4,x+7,y); } else { ctx.moveTo(x-4,y+3); ctx.lineTo(x,y-2); ctx.lineTo(x+4,y+3); } }
+    ctx.stroke(); ctx.restore(); }
+  if(m.hazards) for(const hz of m.hazards){
+    ctx.beginPath(); ctx.arc(hz.x,hz.y,hz.r,0,6.283);
+    ctx.fillStyle='rgba(200,60,40,.18)'; ctx.fill();
+    ctx.strokeStyle='rgba(255,110,70,.55)'; ctx.setLineDash([6,6]); ctx.lineWidth=2; ctx.stroke(); ctx.setLineDash([]);
+  }
+  if(m.obstacles) for(const o of m.obstacles){
+    ctx.beginPath();
+    if(o.r!==undefined) ctx.arc(o.x,o.y,o.r,0,6.283); else ctx.rect(o.x-o.w/2, o.y-o.h/2, o.w, o.h);
+    ctx.fillStyle=P.obs; ctx.fill(); ctx.strokeStyle=P.obsEdge; ctx.lineWidth=2; ctx.stroke();
+  }
+}
 function draw(){
   const P=pal(); FX.sync();                 // 特效都在 js/fx.js：只画，不影响胜负
 
   ctx.save(); ctx.translate(0,PT);
   ctx.fillStyle=P.bg; fillAll();
   if(ko){ const z=koZoom(); ctx.save(); ctx.translate(Math.max(W-W*z,Math.min(0,W/2-ko.x*z)), Math.max(H-H*z,Math.min(0,H/2-ko.y*z))); ctx.scale(z,z); }      // 镜头推近，边上不会露白
-  // 场地形状：非矩形时把外侧挖空
-  const shp=arenaShape(), cx=W/2, cy=H/2;
-  ctx.save();
-  if(shp==='circle'){ ctx.beginPath(); ctx.arc(cx,cy,Math.min(W,H)/2,0,6.283); ctx.clip(); }
-  else if(shp==='diamond'){ ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(W,cy); ctx.lineTo(cx,H); ctx.lineTo(0,cy); ctx.closePath(); ctx.clip(); }
-  // 底纹
-  ctx.strokeStyle=P.grid; ctx.lineWidth=1;
-  for(let gx=0;gx<W;gx+=44){ ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke(); }
-  for(let gy=0;gy<H;gy+=44){ ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke(); }
-  ctx.restore();
-  // 边界线（带电边界画成红色虚线）
-  const eDmg = curMap && curMap.edgeDamage;
-  ctx.strokeStyle = eDmg ? 'rgba(255,90,70,.9)' : P.edge;
-  ctx.lineWidth = eDmg ? 3 : 2;
-  if(eDmg) ctx.setLineDash([8,6]);
-  if(shp==='circle'){ ctx.beginPath(); ctx.arc(cx,cy,Math.min(W,H)/2-1,0,6.283); ctx.stroke(); }
-  else if(shp==='diamond'){ ctx.beginPath(); ctx.moveTo(cx,2); ctx.lineTo(W-2,cy); ctx.lineTo(cx,H-2); ctx.lineTo(2,cy); ctx.closePath(); ctx.stroke(); }
-  else ctx.strokeRect(1,1,W-2,H-2);
-  ctx.setLineDash([]);
-  // 危险区（画在最底层）
-  if(curMap && curMap.hazards) for(const hz of curMap.hazards){
-    ctx.beginPath(); ctx.arc(hz.x,hz.y,hz.r,0,6.283);
-    ctx.fillStyle='rgba(200,60,40,.18)'; ctx.fill();
-    ctx.strokeStyle='rgba(255,110,70,.55)'; ctx.setLineDash([6,6]); ctx.lineWidth=2; ctx.stroke(); ctx.setLineDash([]);
-  }
-  // 障碍物
-  if(curMap && curMap.obstacles) for(const o of curMap.obstacles){
-    ctx.beginPath();
-    if(o.r!==undefined) ctx.arc(o.x,o.y,o.r,0,6.283);
-    else ctx.rect(o.x-o.w/2, o.y-o.h/2, o.w, o.h);
-    ctx.fillStyle=P.obs; ctx.fill();
-    ctx.strokeStyle=P.obsEdge; ctx.lineWidth=2; ctx.stroke();
-  }
+  paintMap(ctx, curMap||{w:W,h:H});
   for(const ex of explosions) FX.explosion(ctx, ex);
   for(const m of meteors) FX.meteor(ctx, m);                         // 陨石（预警 → 冲击）
   for(const p of projectiles) FX.lotus(ctx, p.x, p.y, p.r*1.5, battleT*4, 1);
@@ -1963,17 +1967,17 @@ const WINRATES_TEAM={};        // 2v2 到 10v10 的表：js/winrates/NvN.js 加�
 function loadTeamRates(ts){ if(ts<2 || WINRATES_TEAM[ts] || typeof WINRATES==='undefined') return Promise.resolve();
   return new Promise(ok=>{ const s=document.createElement('script'); s.src='js/winrates/'+ts+'v'+ts+'.js'+(typeof VERSION==='undefined' ? '' : '?v='+VERSION); s.onload=s.onerror=()=>ok(); document.head.appendChild(s); }); }      // 加载不到就现场打
 let _bakedKey=null;
-function bakedMatrix(ts){
+function bakedMatrix(ts, lend){                       // lend：自制地图没有现成胜率，锦标赛排签表时拿最像的地图估一下
   const D = !ts || ts===1 ? (typeof WINRATES==='undefined' ? null : WINRATES) : WINRATES_TEAM[ts];
-  if(!D || !curMap || !D.maps[curMap.id]) return null;
+  const id=curMap && (lend ? balId() : curMap.id); if(!D || !curMap || !D.maps[id]) return null;
   if(_bakedKey===null) _bakedKey=statKey(); if(D.key!==_bakedKey+(ts>1?'.'+TEAMBAL.ver:'')) return null;
-  const ids=D.ids, t=D.maps[curMap.id], m={}; ids.forEach(a=>{ m[a]={}; }); let p=0;
+  const ids=D.ids, t=D.maps[id], m={}; ids.forEach(a=>{ m[a]={}; }); let p=0;
   for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){ m[ids[i]][ids[j]]=(t.charCodeAt(p++)-65)/D.reps; m[ids[j]][ids[i]]=(t.charCodeAt(p++)-65)/D.reps; }   // 一对两个字母：各赢了几局（A=0）
   return m; }
 function tourIds(){ const withCustom = typeof CUSTOM!=='undefined' && CUSTOM.tourOn(); return activeRoster().filter(c=>!c.custom || withCustom).map(c=>c.id); }
 function ensureMatrix(cb){
   const ids=tourIds(), lack=()=>{ const out=[]; for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++) if(!matchupWR[ids[i]] || matchupWR[ids[i]][ids[j]]===undefined) out.push([ids[i],ids[j]]); return out; };
-  if(!matchupWR || matrixMap!==curMap.id){ matchupWR=bakedMatrix()||{}; matrixMap=curMap.id; }
+  if(!matchupWR || matrixMap!==curMap.id){ matchupWR=bakedMatrix(1,true)||{}; matrixMap=curMap.id; }
   const done=()=>{ const avg=a=>{ let s=0,n=0; for(const b of ids) if(b!==a){ s+=matchupWR[a][b]; n++; } return n?s/n:0; }, k={}; ids.forEach(a=>{ k[a]=avg(a); }); strengthRank=ids.slice().sort((a,b)=>k[b]-k[a]); cb(); };
   const todo=lack(); if(!todo.length){ done(); return; }
   const btn=$('#tourney'), old=btn.textContent; let p=0; btn.disabled=true;
@@ -2623,7 +2627,7 @@ function renderPacks(){
 function renderMaps(){
   const box=$('#maplist'); if(!box) return;
   box.innerHTML='';
-  MAPS.forEach(m=>{
+  MAPS.forEach(m=>{ if(m.remote && m!==curMap) return;            // 别人的地图只在正用着的时候露面
     const b=document.createElement('button');
     b.textContent=mName(m);
     if(curMap && curMap.id===m.id) b.className='primary';

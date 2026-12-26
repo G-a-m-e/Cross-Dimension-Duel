@@ -202,7 +202,7 @@ Per-unit fine-tuning fields: `speedMul`, `hpMul`, `contactCD`, `critChance` / `c
 
 ## 🗺️ Roadmap / 路线图
 
-**Done:** 80+ heroes / 80+ mechanics in three sets · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · per-map 1v1 and team balance · online rooms with bots and teams (up to 10v10, 3v3v3, 2v2v2v2) and barred heroes · codex with counters · one sound per skill · EN/中 i18n · strength test lab.
+**Done:** 80+ heroes / 80+ mechanics in three sets · 8+ maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) plus a map maker (draw it or write it as code) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · per-map 1v1 and team balance · online rooms with bots and teams (up to 10v10, 3v3v3, 2v2v2v2) and barred heroes · codex with counters · one sound per skill · EN/中 i18n · strength test lab.
 
 **Next:**
 1. More skill effects and sound polish.
@@ -223,6 +223,7 @@ js/balance.js       ← 平衡微调表：角色 id → 血量倍率（强度测
 js/solobalance.js   ← 1v1 每张地图各一份的血量倍率：每张图上每个角色的胜率都在 41% 到 59%
 js/online.js        ← 带种子的随机数和固定步长：让一局能在别的设备上原样重演
 js/rooms.js         ← 联机房间：2 到 10 个真人加人机，各打各的或分 2 到 5 队（最多 10v10）；公开列表、快速匹配
+js/mapmaker.js      ← 自制地图：画图编辑器、代码导入、给 AI 的提示词
 js/direct.js        ← 操控模式的直连：能直连就直连，连不上走服务器
 js/bans.js          ← 禁令：不许上场的角色名单，本地和联机房间都用
 js/codex.js         ← 百科：每个角色的应对方法和评价

@@ -67,7 +67,8 @@ const SCRIPT=(function(){
     if(isObj(o)){ if(!(k in o) && Object.keys(o).length>=60) throw new Err(VM.line,'对象里的东西太多了','Object has too many keys'); o[k]=v; return; }
     throw new Err(VM.line,'这里没有可以赋值的东西','Nothing to assign to here'); }
 
-  function parse(src){
+  // mode 是 'map' 时读的是地图代码（js/mapmaker.js）：最外层什么语句都能写，最后调用一次 map({...})
+  function parse(src, mode){
     const T=lex(src); let p=0; const used=new Set();
     // 后来才加的名字：以前写的角色可能拿它们当变量名，那就以角色自己写的为准，老角色照样能用
     const taken=new Set(); T.forEach((t,i)=>{ if(['let','const','var','function'].includes(t.t) && T[i+1] && LATER.has(T[i+1].v)) taken.add(T[i+1].v); });
@@ -167,6 +168,11 @@ const SCRIPT=(function(){
 
     /* 最外层：hero({...})、变量、函数 */
     let head=null; const top=[], fns=[];
+    let made=null; if(mode==='map'){ while(!at('end')){ const t=T[p];
+        if(t.t==='id' && (t.v==='map'||t.v==='registerMap') && T[p+1].t==='('){ if(made) throw new Err(t.line,'map({...}) 只能写一次','Write map({...}) only once'); p+=2; const e=expr(); eat(')'); opt(';'); made=true; top.push(r=>{ made=e(r); return 0; }); continue; }
+        const s=stmt(); if(s) (s.hoist?fns:top).push(s); }
+      for(const f of pending) f(); if(!made) throw new Err(1,'缺少 map({ name:..., w:..., h:... })','Missing map({ name:..., w:..., h:... })');
+      if(used.size) throw new Err(1,[...used][0]+' 是角色代码里用的，地图里用不了',[...used][0]+' belongs to hero code and does not work in a map'); return { size:root.fn.size, run:r=>{ for(const f of fns) f(r); for(const f of top) if(f(r)) break; return made; } }; }
     while(!at('end')){ const t=T[p];
       if(t.t==='id' && t.v==='hero' && T[p+1].t==='('){ if(head) throw new Err(t.line,'hero({...}) 只能写一次','Write hero({...}) only once'); p+=2; head=literal(); eat(')'); opt(';'); if(!head || typeof head!=='object' || Array.isArray(head)) throw new Err(t.line,'hero 里要写 {...}','hero needs {...}'); continue; }
       if(!['let','const','var','function',';'].includes(t.t)) throw new Err(t.line,'最外层只能写 hero({...})、变量和函数。要做的事放进 tick 里','Only hero({...}), variables and functions are allowed at the top level; put actions inside tick()');
@@ -537,5 +543,7 @@ THE HERO I WANT
   // 试跑没有画面，另外拿一块看不见的画布把 draw 跑一遍，写错了也能查出来
   let PC=null;
   const probe=f=>{ const v=f.sk.vm; if(!v || v.err || v.prog.hooks.draw===undefined) return; if(!PC) PC=document.createElement('canvas').getContext('2d'); CT=PC; hook(v,'draw',[],1); };
-  return { VER, MAXCODE, probe, compile, say, prompt, example:EX, err:()=>lastErr, clearErr:()=>{ lastErr=null; } };
+  // 地图代码：跑一遍，拿到 map({...}) 里的数据
+  function mapOf(code){ if(code.length>MAXCODE*2) throw new Err(0,'代码太长了','The code is too long'); const q=parse(code,'map'), v0=VM, m0=MODE; VM={ops:OPS*5, line:1, deep:0, fresh:new Set()}; MODE=0; try{ return q.run({v:new Array(q.size),up:null}); } catch(e){ throw e instanceof Err ? e : new Err(VM.line,'出错了：'+e.message,'Failed: '+e.message); } finally { VM=v0; MODE=m0; } }
+  return { VER, MAXCODE, mapOf, probe, compile, say, prompt, example:EX, err:()=>lastErr, clearErr:()=>{ lastErr=null; } };
 })();

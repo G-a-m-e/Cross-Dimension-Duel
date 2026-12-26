@@ -11,7 +11,7 @@ const ROOMS={
   INTRO:5, num:0, live:null, turns:[], step:0, sender:null, lastIn:'', sent:false,
   want:0, hold:new Map(), log:[], z:0,                          // want：等第几拍；hold：先到了的后面几拍；log：收过的拍子，服务器接管时可能要问；z：我的第几次操作
   aim:null, fill:0,                                             // aim：正在给哪一队挑人机（各打各的是 0），null 就是在挑自己的角色
-  ver(){ return '5.'+ONLINE.ver()+'.'+statKey()+'.'+TEAMBAL.ver; },          // 版本和数值不一样的人不会进到同一间房
+  ver(){ return '6.'+ONLINE.ver()+'.'+statKey()+'.'+TEAMBAL.ver; },          // 版本和数值不一样的人不会进到同一间房
   men(){ return this.live.men===undefined ? this.live.ids.length : this.live.men; },      // 前几个是真人，后面的是人机
   no(i){ return this.live.order ? this.live.order[i-1] : i; },                              // 场上第几个真人 → 他在房间里是几号
   teams(){ return Array.isArray(this.live.teams) ? this.live.teams : null; },      // 引擎来问：每个角色在哪一队；各打各的是 null
@@ -33,6 +33,8 @@ const ROOMS={
     this.draw(); },
   tx(m){ if(this.ws && this.ws.readyState===1) this.ws.send(JSON.stringify(m)); },
   drop(){ const w=this.ws; this.ws=null; this.busy=false; if(w){ w.onclose=null; try{ w.close(); }catch(e){} } this.room=null; this.aim=null; DIRECT.reset(); this.unpick(); this.cus='bal'; this.autoEnd=0; clearInterval(this.timer); this.timer=null; },
+  // 地图选项：自制地图连同整份数据一起发，别人那边才有
+  mapOpt(m){ return {t:'opt', map:m.id, mapDef:m.def||null}; },
   // 收回选的人；正在算的强制平衡也作废（fairNo 变了，它自己会停）
   unpick(){ this.pick=null; this.from=null; this.fairNo++; this.fairPct=''; this.fairTxt=''; },
   leave(){ this.drop(); this.msg=''; },
@@ -48,8 +50,9 @@ const ROOMS={
     else if(m.t==='room'){ const old=this.cus; this.cus=['bal','off','free'].includes(m.cus)?m.cus:'bal'; this.room=m;
       if(old!==this.cus && this.isCus(this.from||this.pick)){ this.unpick(); this.tx({t:'unpick'}); this.msg=L('房主改了自制角色的规则，重新选一个','The host changed the custom hero rule; pick again'); }
       this.autoEnd=m.auto ? Date.now()+m.auto : 0;            // 我刚选的人可能还在路上，所以这里不能看到"没选好"就清掉；清空只在一局结束时做
+      if(m.mapDef && typeof MAPMAKER!=='undefined') MAPMAKER.adopt(m.mapDef);
       if(m.map && curMap && curMap.id!==m.map && !this.live){ const x=MAPS.find(a=>a.id===m.map); if(x){ applyMap(x); renderMaps(); } }
-      if(!m.map && m.host===this.n && curMap) this.tx({t:'opt', map:curMap.id});
+      if(!m.map && m.host===this.n && curMap) this.tx(this.mapOpt(curMap));
       if(m.ban===null && m.host===this.n) this.tx({t:'opt', ban:[...heroBan]});          // 刚开的房间：先用房主自己的禁用名单
       if(this.pick && (m.ban||[]).includes(this.pick)){ this.msg=L('房主把「'+nm(this.pick)+'」加进了禁令，重新选一个','The host barred '+nm(this.pick)+'; pick again'); this.unpick(); }
       if(this.aim!==null && !this.canBot(this.aim)) this.aim=null;
@@ -94,7 +97,8 @@ const ROOMS={
   run(m){
     if(typeof CUSTOM!=='undefined' && m.defs && m.defs.length) CUSTOM.adopt(m.defs);
     if(!Array.isArray(m.ids) || !m.ids.every(id=>ROSTER.some(c=>c.id===id))){ this.tx({t:'out'}); this.say('有人用了你这边没有的角色，这局看不了','Someone picked a hero this device does not have'); return; }
-    const map=MAPS.find(x=>x.id===m.map); if(map) applyMap(map);
+    if(m.mapDef && typeof MAPMAKER!=='undefined') MAPMAKER.adopt(m.mapDef);
+    const map=MAPS.find(x=>x.id===m.map); if(map) applyMap(map); else { this.tx({t:'out'}); this.say('这局用的地图你这边打不开','This device cannot open the map of this match'); return; }
     if(typeof BANS!=='undefined') BANS.close();
     this.live=m; this.num=m.num; this.turns=[]; this.want=0; this.hold=new Map(); this.log=[]; this.z=0; this.aim=null; this.step=0; this.lastIn='0,0'; this.sent=false; this.msg='';
     this.fairNo++; this.fairPct=''; if(!this.num){ this.pick=null; this.from=null; }          // 还在算平衡就开打了：停下，这局看着
@@ -150,7 +154,7 @@ const ROOMS={
       b.append(row(inp, btn(L('用房间码加入','Join by code'),()=>this.join(inp.value),{disabled:this.busy})));
       b.append(row(el('b',{textContent:L('公开房间','Public rooms')}), btn(L('刷新','Refresh'),()=>{ this.msg=''; this.refresh(); })));
       if(this.list && !this.list.length) b.append(note(L('现在没有公开房间在等人。点快速匹配会新开一间等人来。','No public room is waiting. Quick match opens one for you.')));
-      for(const r of this.list||[]){ const m=MAPS.find(x=>x.id===r.map); b.append(el('div',{className:'open'}, el('span',{textContent:r.code+'　'+r.n+'/'+r.max+(r.bots?L(' +'+r.bots+' 人机',' +'+r.bots+' bots'):'')+'　'+modeName(r.mode)+(m?'　'+mName(m):'')}), el('span',{className:'tags'}, tag(this.cusName(r.cus), r.cus==='free'), banTag(r.ban), r.teams?tag(teamsName(r.teams)):null), btn(L('加入','Join'),()=>this.join(r.code)))); }
+      for(const r of this.list||[]){ const m=MAPS.find(x=>x.id===r.map); b.append(el('div',{className:'open'}, el('span',{textContent:r.code+'　'+r.n+'/'+r.max+(r.bots?L(' +'+r.bots+' 人机',' +'+r.bots+' bots'):'')+'　'+modeName(r.mode)+(m?'　'+mName(m):r.mapName?'　'+r.mapName:'')}), el('span',{className:'tags'}, tag(this.cusName(r.cus), r.cus==='free'), banTag(r.ban), r.teams?tag(teamsName(r.teams)):null), btn(L('加入','Join'),()=>this.join(r.code)))); }
       return; }
     const R=this.room, host=R.host===this.n, ok=R.seats.filter(s=>s.ok).length;
     b.append(row(el('span',{className:'code',textContent:R.code}), btn(L('复制房间码','Copy code'),e=>{ navigator.clipboard && navigator.clipboard.writeText(R.code).then(()=>{ e.target.textContent=L('已复制','Copied'); },()=>{}); }), el('span',{className:'note',textContent:R.pub?L('公开','Public'):L('不公开，凭房间码进','Private: code only')})));
@@ -167,7 +171,7 @@ const ROOMS={
     if(R.phase==='play') b.append(note(L('房间里还有人没打完，等一下就能选下一局','Someone is still in the last match; the next one opens in a moment')));
     else if(this.autoEnd){ b.append(el('div',{id:'roomclock',className:'note',css:'color:var(--accent);margin-top:8px'})); }
     const cusSel=el('select',{id:'roomcus',disabled:!host,onchange:()=>{ this.tx({t:'opt',cus:cusSel.value}); }}); for(const v of ['bal','off','free']) cusSel.append(el('option',{value:v,textContent:this.cusName(v),selected:v===this.cus}));
-    const maps=el('select',{disabled:!host,onchange:()=>this.tx({t:'opt',map:maps.value})}); for(const m of MAPS) maps.append(el('option',{value:m.id,textContent:mName(m),selected:m.id===R.map}));
+    const maps=el('select',{disabled:!host,onchange:()=>this.tx(this.mapOpt(MAPS.find(x=>x.id===maps.value)))}); for(const m of MAPS) if(!m.remote || m.id===R.map) maps.append(el('option',{value:m.id,textContent:mName(m),selected:m.id===R.map}));
     const tms = R.teams===undefined ? null : el('select',{id:'roomteams',disabled:!host||R.phase!=='wait',onchange:()=>this.tx({t:'opt',teams:+tms.value})}); if(tms) for(const k of [0,2,3,4,5]) tms.append(el('option',{value:k,textContent:teamsName(k),selected:k===R.teams}));
     const go=ok+B.length, sides=new Set(R.seats.filter(s=>s.ok).concat(B).map(s=>s.team)).size, short=R.teams>0 && sides<2;          // 分队时至少两队有角色能上
     b.append(row(maps, tms, modeSel(R.mode,v=>this.tx({t:'opt',mode:v}),!host), check(L('公开','Public'),R.pub,v=>this.tx({t:'opt',pub:v}),!host), cusSel,
