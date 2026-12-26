@@ -61,7 +61,7 @@ const FX=(function(){
       c.strokeStyle='rgb(238,246,255)'; c.lineWidth=2; c.beginPath(); c.moveTo(-h*0.4,w*0.45); c.lineTo(h*0.3,w*0.95); c.quadraticCurveTo(h*0.84,w*0.75,h*0.95,-w*1.1); c.stroke();
       line(c,h*0.42,-w*0.5,h*0.26,0,'rgb(255,150,70)',1.5); line(c,h*0.26,0,h*0.36,w*0.5,'rgb(255,150,70)',1.5); for(let i=0;i<3;i++) ring(c,-h*0.16+i*h*0.26,-w*1.25,2.6,'rgb(222,170,70)',1.5);
       line(c,-h*0.45,-w*1.1,-h*0.45,w*1.1,'rgb(176,120,50)',3); line(c,-h*0.48,0,-h*0.9,0,'rgb(170,50,45)',3.6); ring(c,-h*0.97,0,3,'rgb(222,170,70)',1.6); } };
-  function arm(c,k,x,y,a,L,al){ at(c,x,y,a,()=>{ if(al!==undefined && al<1) c.globalAlpha*=max(0,al); if((k==='taiping'||k==='ringSaber') && cos(a)<0) c.scale(1,-1); ARM[k](c,L); }); }
+  function arm(c,k,x,y,a,L,al,sg){ at(c,x,y,a,()=>{ if(al!==undefined && al<1) c.globalAlpha*=max(0,al); if(sg===undefined ? (k==='taiping'||k==='ringSaber') && cos(a)<0 : sg<0) c.scale(1,-1); ARM[k](c,L); }); }
 
   // 月牙刀光
   function crescent(c,x,y,a,r,spread,thick,col,al){ if(r<=0||al<=0) return; at(c,x,y,a,()=>{
@@ -124,7 +124,7 @@ const FX=(function(){
 
   /* ---------- 出手特效：k 是样式，p 从 0 走到 1 ---------- */
   const WPN={ thunderSpear:1, snowSpear:1, taiping:1, ringSaber:1, axe:1 };
-  const DUR={ thunderSpear:0.34, snowSpear:0.34, taiping:0.38, ringSaber:0.38, axe:0.4, muzzle:0.12, nuke:0.55, rift:0.42, rune:0.42, drain:0.4, chain:0.3, sky:0.45, dash:0.35, bigslash:0.38 };
+  const DUR={ thunderSpear:0.34, snowSpear:0.34, taiping:0.44, ringSaber:0.44, axe:0.44, muzzle:0.12, nuke:0.55, rift:0.42, rune:0.42, drain:0.4, chain:0.3, sky:0.45, dash:0.35, bigslash:0.38 };
   const ease=p=>1-(1-p)*(1-p);
   const STRIKE={
     muzzle(c,s,p,al){ for(let i=-1;i<=1;i++) flame(c,s.x0,s.y0,s.a+i*0.55,(i?9:16)*(1-p),3.5*(1-p),'255,190,90',al); },
@@ -139,14 +139,13 @@ const FX=(function(){
       if(p<0.6) poly(c,[[f.x+nx*3,f.y+ny*3],[x+cos(s.a)*L/2,y+sin(s.a)*L/2],[f.x-nx*3,f.y-ny*3]],rgba(s.col,al*0.45)); arm(c,k,x,y,d+(s.a-d)*u,L); if(p>0.25) at(c,s.x1,s.y1,s.a,()=>{ c.strokeStyle=rgba(s.col,al); c.lineWidth=2.5; c.beginPath(); c.ellipse(0,0,6+p*10,14+p*18,0,0,TAU); c.stroke(); }); },
     thunderSpear(c,s,p,al){ STRIKE.thrust(c,s,p,al,'thunderSpear',2.8); for(let i=0;i<3;i++) bolt(c,s.x1,s.y1,s.x1+cos(s.a+(i-1)*0.8)*34,s.y1+sin(s.a+(i-1)*0.8)*34,'205,160,255',al,s.sd+i,1.8); },
     snowSpear(c,s,p,al){ STRIKE.thrust(c,s,p,al,'snowSpear',2.7); for(let i=0;i<6;i++){ const g=i*TAU/6+s.sd, d=8+ease(p)*26; snow(c,s.x1+cos(g)*d,s.y1+sin(g)*d,5,'200,232,255',al,g+p*3); } },
-    // 抡：从手里举起来，抡过去，再收回手里。draw(x,y,角度) 画兵器，hold 是平时拿着的位置和角度，n 是刀光半径
-    heave(c,s,p,al,hold,n,draw){ const f=s.f, [hx,hy,ha]=hold(f,s.a), up=s.a-1.7, dn=s.a+1.0, D=max(f.r+n*0.35, Math.hypot(s.x1-f.x,s.y1-f.y)-n*0.55), px=f.x+cos(s.a)*D, py=f.y+sin(s.a)*D; let u, g;
-      if(p<0.22){ const q=ease(p/0.22); u=q*0.45; g=ha+(up-ha)*q; } else if(p<0.52){ const q=(p-0.22)/0.3; u=0.45+0.55*ease(q); g=up+(dn-up)*q*q*(3-2*q); } else { const q=(p-0.52)/0.48, e=q*q*(3-2*q); u=1-e; g=dn+(ha-dn)*e; }
-      const ox=px+cos(g)*n*0.45, oy=py+sin(g)*n*0.45; if(p>0.26 && p<0.86){ const q=min(1,(p-0.22)/0.3), w=(dn-up)*q*q*(3-2*q), fa=p<0.52?1:1-(p-0.52)/0.34; if(w>0.15) crescent(c,px,py,up+w/2,n,w,n*0.4,s.col,0.85*fa); } draw(hx+(ox-hx)*u,hy+(oy-hy)*u,g); },
-    cleave(c,s,p,al,k,n,z){ const L=s.f.r*z; STRIKE.heave(c,s,p,al,(f,a)=>{ const g=a+0.95, d=a+0.28; return [f.x+cos(g)*(f.r+1)+cos(d)*L*0.32, f.y+sin(g)*(f.r+1)+sin(d)*L*0.32, d]; },n,(x,y,g)=>arm(c,k,x,y,g,L)); },
-    taiping(c,s,p,al){ STRIKE.cleave(c,s,p,al,'taiping',44,2.2); if(p>0.35) line(c,s.x1-cos(s.a+1.1)*40*ease(p),s.y1-sin(s.a+1.1)*40*ease(p),s.x1+cos(s.a+1.1)*40*ease(p),s.y1+sin(s.a+1.1)*40*ease(p),rgba('255,236,170',al),2.4*(1-p)+0.6); },
-    ringSaber(c,s,p,al){ STRIKE.cleave(c,s,p,al,'ringSaber',38,2); if(p>0.35) for(let i=0;i<5;i++){ const g=s.a+(hs(s.sd,i)-0.5)*2.4, d=10+ease(p)*28; line(c,s.x1+cos(g)*d*0.6,s.y1+sin(g)*d*0.6,s.x1+cos(g)*d,s.y1+sin(g)*d,rgba('255,170,80',al),2.2); } },
-    axe(c,s,p,al){ STRIKE.heave(c,s,p,al,(f,a)=>[...held(f,a+0.75,3),a+0.4],30,(x,y,g)=>axe(c,x,y,g)); },
+    // 劈：刀柄一直握在手里，绕着自己的身体从上往下劈，再举回来。飞出去的只有刀光
+    chop(c,s,p,al,k,n){ const f=s.f, L=wlen(f,k), sg=s.sg, w=wield(f,s.a,sg,p,L); let q=min(1,max(0,(p-0.12)/0.26)); const fa=p<0.38?1:max(0,1-(p-0.38)/0.3), R=f.r+L*0.94, sweep=2.05*q*q*(3-2*q);
+      if(q>0 && fa>0){ crescent(c,f.x,f.y,s.a+sg*(-1.15+sweep/2),R,sweep,L*0.42,s.col,0.85*fa); const D=Math.hypot(s.x1-f.x,s.y1-f.y); if(D>R && q>=1){ const u=ease(min(1,(p-0.38)/0.2)), r=R+(D-R)*u; crescent(c,f.x+cos(s.a)*(r-n),f.y+sin(s.a)*(r-n),s.a,n,1.7,n*0.35,s.col,0.8*fa); } }
+      wdraw(c,k,w,L,sg); },
+    taiping(c,s,p,al){ STRIKE.chop(c,s,p,al,'taiping',40); if(p>0.3){ const q=ease(min(1,(p-0.3)/0.25)), g=s.a+s.sg*1.1; line(c,s.x1-cos(g)*36*q,s.y1-sin(g)*36*q,s.x1+cos(g)*36*q,s.y1+sin(g)*36*q,rgba('255,236,170',al),2.4*(1-p)+0.6); } },
+    ringSaber(c,s,p,al){ STRIKE.chop(c,s,p,al,'ringSaber',36); if(p>0.3) for(let i=0;i<5;i++){ const g=s.a+(hs(s.sd,i)-0.5)*2.4, d=10+ease(p)*28; line(c,s.x1+cos(g)*d*0.6,s.y1+sin(g)*d*0.6,s.x1+cos(g)*d,s.y1+sin(g)*d,rgba('255,170,80',al),2.2); } },
+    axe(c,s,p,al){ STRIKE.chop(c,s,p,al,'axe',30); },
     fruit(c,s,p,al){ const u=min(1,p*2.2), x=s.x0+(s.x1-s.x0)*u, y=s.y0+(s.y1-s.y0)*u-sin(u*PI)*16; if(u<1){ disc(c,x,y,6,rgba('255,110,150',al)); disc(c,x-2,y-2,1.8,rgba('255,235,240',al)); at(c,x,y-6,p*9,()=>{ c.fillStyle=rgba('110,200,110',al); c.beginPath(); c.ellipse(4,0,5,2.2,0,0,TAU); c.fill(); }); } else { ring(c,s.x1,s.y1,6+p*22,rgba('255,120,160',al),3*(1-p)+1); for(let i=0;i<7;i++){ const g=i*0.9+s.sd, d=(p-0.4)*50; disc(c,s.x1+cos(g)*d,s.y1+sin(g)*d,3.4*(1-p)+0.8,rgba(i%2?'255,130,165':'130,210,120',al)); } } },
     beam(c,s,p,al){ beam(c,s.x0,s.y0,s.x1,s.y1,s.col,al,6*(1-p*0.6)); star(c,s.x1,s.y1,20*(1-p*0.5),s.col,al*0.8,p*2,4); disc(c,s.x0,s.y0,6*(1-p),rgba('255,255,255',al)); },
     nuke(c,s,p,al){ beam(c,s.x0,s.y0,s.x1,s.y1,s.col,al,18*(1-p*0.7)); const q=ease(p); ring(c,s.x1,s.y1,q*80,rgba(s.col,al),8*(1-p)+1); ring(c,s.x1,s.y1,q*48,rgba('255,255,255',al*0.8),4*(1-p)+1); star(c,s.x1,s.y1,70*(1-p),s.col,al*0.8,0.4+p,8); star(c,s.x0,s.y0,26*(1-p),'255,255,255',al,p*3,4); },
@@ -208,7 +207,13 @@ const FX=(function(){
   const horns=(c,f,col,al,L)=>{ for(const k of [-1,1]){ c.fillStyle=rgba(col,al); c.beginPath(); c.moveTo(f.x+k*f.r*0.35,f.y-f.r*0.88); c.quadraticCurveTo(f.x+k*(f.r*0.95),f.y-f.r-L*0.3,f.x+k*f.r*0.75,f.y-f.r-L); c.quadraticCurveTo(f.x+k*f.r*1.25,f.y-f.r-L*0.1,f.x+k*f.r*0.78,f.y-f.r*0.6); c.closePath(); c.fill(); } };
   const ears=(c,f,col)=>{ for(const k of [-1,1]) poly(c,[[f.x+k*f.r*0.25,f.y-f.r*0.92],[f.x+k*f.r*0.8,f.y-f.r*1.5],[f.x+k*f.r*0.92,f.y-f.r*0.4]],col,'rgba(15,18,26,.7)',1.2); };
   const held=(f,a,d)=>[f.x+cos(a)*(f.r+d),f.y+sin(a)*(f.r+d)];
-  const axe=(c,x,y,a)=>at(c,x,y,a,()=>{ line(c,-13,0,13,0,'rgba(115,78,48,.98)',4); poly(c,[[5,-2],[2,-13],[16,-12],[15,-1]],'rgba(215,222,232,.98)','rgba(50,56,70,.95)',1.3); });
+  const axe=(c,L)=>{ line(c,-L/2,0,L/2,0,'rgba(115,78,48,.98)',4); poly(c,[[L*0.2,2],[L*0.08,13],[L*0.62,12],[L*0.58,1]],'rgba(215,222,232,.98)','rgba(50,56,70,.95)',1.3); line(c,L*0.12,12.4,L*0.58,11.6,'#fff',1.4); };
+  // 刀和斧：平时扛在前上方，刃朝前下。p 是出手的进度，不给就是平时的姿势。返回 [兵器中点 x, y, 角度]
+  const wlen=(f,k)=>f.r*(k==='taiping'?2.1:k==='axe'?1.35:1.9), side=(f,a)=>{ const o=rec(f), k=cos(a); if(!o.sg || Math.abs(k)>0.3) o.sg=k<0?-1:1; return o.sg; };       // 对手在正上方或正下方时不换边，免得来回跳
+  const wield=(f,a,sg,p,L)=>{ const mix=(u,v,q)=>u+(v-u)*q*q*(3-2*q), H=[-0.8,-0.55], U=[-1.15,-1.45], D=[0.75,1.0]; let h=H; if(p!==undefined){ if(p<0.12){ const q=p/0.12; h=[mix(H[0],U[0],q),mix(H[1],U[1],q)]; } else if(p<0.38){ const q=(p-0.12)/0.26; h=[mix(U[0],D[0],q),mix(U[1],D[1],q)]; } else if(p<0.56) h=D; else { const q=(p-0.56)/0.44; h=[mix(D[0],H[0],q),mix(D[1],H[1],q)]; } } else h=[H[0],H[1]+0.05*sin(T()*3)];
+    const g=a+sg*h[0], d=a+sg*h[1]; return [f.x+cos(g)*(f.r+1)+cos(d)*L*0.36, f.y+sin(g)*(f.r+1)+sin(d)*L*0.36, d]; };
+  const wdraw=(c,k,w,L,sg)=>{ if(k==='axe') at(c,w[0],w[1],w[2],()=>{ c.scale(1,sg); axe(c,L); }); else arm(c,k,w[0],w[1],w[2],L,1,sg); };
+  const ready=(c,f,a,k)=>{ if(out(f)) return; const sg=side(f,a), L=wlen(f,k); wdraw(c,k,wield(f,a,sg,undefined,L),L,sg); };
   const eye=(c,x,y,r,col,al)=>{ c.fillStyle=rgba('255,255,255',al); c.beginPath(); c.moveTo(x-r,y); c.quadraticCurveTo(x,y-r*0.95,x+r,y); c.quadraticCurveTo(x,y+r*0.95,x-r,y); c.fill(); c.strokeStyle=rgba(col,al); c.lineWidth=1.3; c.stroke(); disc(c,x,y,r*0.42,rgba(col,al)); };
   const ghosts=(f,o,fn)=>{ for(let i=0;i<o.trail.length;i++) fn(o.trail[i][0],o.trail[i][1],(i+1)/o.trail.length); };
 
@@ -310,8 +315,8 @@ const FX=(function(){
   const FRONT={
     skySplit(c,f,s,a){ if(!f.sk.wind) hand(f,a,f.r*2,(x,y,d,L)=>arm(c,'plainSword',x,y,d,L*1.12)); gourd(c,f); },
     meleeSwing(c,f,s,a){ if(!f.sk.swinging) hand(f,a,f.r*2.3,(x,y,d,L)=>arm(c,'bamboo',x,y,d,L)); },
-    groupChat(c,f,s,a){ hand(f,a,f.r*2,(x,y,d,L)=>arm(c,'ringSaber',x,y,d,L)); },
-    fortune(c,f,s,a){ hand(f,a,f.r*2,(x,y,d,L)=>arm(c,'taiping',x,y,d,L*1.1)); },
+    groupChat(c,f,s,a){ ready(c,f,a,'ringSaber'); },
+    fortune(c,f,s,a){ ready(c,f,a,'taiping'); },
     spearThrust(c,f,s,a){ hand(f,a,f.r*2.8,(x,y,d,L)=>arm(c,'thunderSpear',x,y,d,L)); },
     heartDomain(c,f,s,a){ hand(f,a,f.r*2.7,(x,y,d,L)=>arm(c,'snowSpear',x,y,d,L)); },
     soulDevour(c,f,s,a){ hand(f,a,f.r*2,(x,y,d,L)=>at(c,x,y,d,()=>{ line(c,-L*0.4,0,L*0.45,0,'rgba(20,14,18,.95)',6); line(c,-L*0.4,0,L*0.45,0,'rgba(105,72,82,1)',3.5); disc(c,L*0.5,0,5.5,'rgba(215,60,95,1)'); disc(c,L*0.5-1,-1,2,'rgba(255,205,215,1)'); })); },
@@ -320,7 +325,7 @@ const FX=(function(){
     snipe(c,f,s,a){ const p=held(f,a+0.5,-2); rifle(c,p[0],p[1],a,f.r/27); }, revolver(c,f,s,a){ const p=held(f,a+0.45,6); revolver(c,p[0],p[1],a,f.r/21); }, turretShot(c,f,s,a){ gun(c,f,a,f.r*0.9,'150,120,60'); },
     slasher(c,f,s,a){ const p=held(f,a+0.7,4); at(c,p[0],p[1],a,()=>{ line(c,-9,0,0,0,'rgba(60,44,36,.98)',4.5); poly(c,[[0,-3],[16,-2],[21,2],[0,3]],'rgba(232,238,246,.98)','rgba(60,66,80,.95)',1.1); }); },
     thirteenArrows(c,f,s,a){ const p=held(f,a,3); at(c,p[0],p[1],a,()=>{ c.strokeStyle='rgba(165,120,70,.98)'; c.lineWidth=3; c.beginPath(); c.arc(-9,0,19,-1.15,1.15); c.stroke(); const x=-9+19*cos(1.15), y=19*sin(1.15); c.strokeStyle='rgba(240,240,230,.9)'; c.lineWidth=1.2; c.beginPath(); c.moveTo(x,-y); c.lineTo(x-6,0); c.lineTo(x,y); c.stroke(); if(f.sk.left>0) line(c,x-6,0,15,0,'rgba(245,238,210,.95)',2); }); },
-    painChain(c,f,s,a){ if(out(f)) return; const p=held(f,a+0.75,3); axe(c,p[0],p[1],a+0.4); },
+    painChain(c,f,s,a){ ready(c,f,a,'axe'); },
     crystalArmor(c,f){ if(f.shield>0) for(let i=0;i<6;i++){ const g=-PI/2+i*PI/3, q=f.r+5; at(c,f.x+cos(g)*q,f.y+sin(g)*q,g,()=>poly(c,[[-4,-8],[3,-5],[8,0],[3,5],[-4,8]],rgba('140,215,255',.45+0.45*f.shield/f.maxShield),'rgba(235,250,255,.9)',1.2)); } },
     thirdEye(c,f){ at(c,f.x,f.y-f.r*0.72,PI/2,()=>eye(c,0,0,6.5,'235,150,40',1)); }, execute(c,f){ disc(c,f.x,f.y,2.6+sin(T()*5),'rgba(255,60,90,.95)'); },
     ghostRealm(c,f){ bloodEye(c,f.x,f.y-f.r*0.72,5.2); }, shield(c,f){ if(f.shield>0){ c.beginPath(); for(let i=0;i<6;i++){ const g=i*PI/3+PI/6; c[i?'lineTo':'moveTo'](f.x+cos(g)*(f.r+9),f.y+sin(g)*(f.r+9)); } c.closePath(); c.fillStyle=rgba('255,205,100',.14); c.fill(); } }
@@ -358,7 +363,7 @@ const FX=(function(){
       else if(ty==='demonBuddha'){ kind=k.demon?'claw':'punch'; col=k.demon?'220,50,70':'255,220,130'; }
       else if(ty==='fortune' && k.slash>0) kind='bigslash';
       else if(ty==='mecha' && !k.had) kind='punch';
-      if(ty==='blink') strike(kind,b.x,b.y,f.x,f.y,col); else strike(kind,f.x,f.y,b.x,b.y,col,WPN[kind]?Object.assign({f},ex):ex); }
+      if(ty==='blink') strike(kind,b.x,b.y,f.x,f.y,col); else strike(kind,f.x,f.y,b.x,b.y,col,WPN[kind]?Object.assign({f,sg:side(f,Math.atan2(b.y-f.y,b.x-f.x))},ex):ex); }
     o.beam=k.beam;
     if(k.ray && k.ray!==o.ray) strike(ty==='groupChat'?'bigslash':'beam',f.x,f.y,k.ray.x,k.ray.y,ty==='groupChat'?'255,150,80':'255,235,170'); o.ray=k.ray;
     if(ty==='revolver'){ if(o.kt!==undefined && k.t>o.kt+0.1){ const g=o.a+0.45, q=f.r/21, x=f.x+cos(g)*(f.r+5)+cos(o.a)*20*q, y=f.y+sin(g)*(f.r+5)+sin(o.a)*20*q; strike('muzzle',x,y,x+cos(o.a)*9,y+sin(o.a)*9,'255,190,90'); } o.kt=k.t; }

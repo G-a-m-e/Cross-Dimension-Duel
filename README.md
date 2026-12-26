@@ -34,8 +34,8 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
   <img src="figures/ui-en-d.png" alt="选人界面 / Hero select" width="420"> <br/>
   <img src="figures/shot-battle.png" alt="混战 / Battle" width="420">
 </p>
-<p align="center"><i>上：26 个角色，每人独有配色与图腾 &nbsp;·&nbsp; 下：录制模式下的混战</i></p>
-<p align="center"><i>Above: 26 characters, each with a unique color scheme and totem &nbsp;·&nbsp; Below: a brawl in recording mode</i></p>
+<p align="center"><i>上：每个角色都有独有的配色与图腾 &nbsp;·&nbsp; 下：录制模式下的混战</i></p>
+<p align="center"><i>Above: every character has a unique color scheme and totem &nbsp;·&nbsp; Below: a brawl in recording mode</i></p>
 
 ## ✨ Features / 功能
 
@@ -221,6 +221,7 @@ manifest.js         ← 唯一要改的清单：列出所有机制/地图/角色
 js/engine.js        ← 引擎：物理 / 循环 / 渲染 / AI / 伤害 / UI / 插件钩子
 js/emblems.js       ← 角色图腾（纯 Canvas 矢量，零素材）
 js/balance.js       ← 平衡微调表：角色 id → 血量倍率（强度测试自动收敛得到）
+js/solobalance.js   ← 1v1 每张地图各一份的血量倍率：每张图上每个角色的胜率都在 41% 到 59%
 js/online.js        ← 联机房间：同步队伍、地图和随机种子，两边各自算出同一场
 js/rooms.js         ← 联机大乱斗：2 到 10 人的房间、公开列表、快速匹配
 js/dmath.js         ← 联机专用的三角函数：保证各家浏览器算得一模一样

@@ -1,13 +1,13 @@
 # Technical Debrief: Four Times My Reasoning Was Confident and Wrong
 
-> A retrospective on building a 25-hero ball-battle simulator.
+> A retrospective on building a ball-battle simulator.
 > This is not a feature log. It documents **four design calls I got wrong, and what caught each one.**
 
 ---
 
 ## 0. The project, and the constraints I chose
 
-A browser auto-battler: 25 protagonists from Chinese web novels, each reduced to one distinct mechanic. Balls bounce around an arena, use abilities, and fight until one side is wiped.
+A browser auto-battler: protagonists from Chinese web novels, each reduced to one distinct mechanic. Balls bounce around an arena, use abilities, and fight until one side is wiped.
 
 Self-imposed constraints that shaped every later decision:
 
@@ -27,7 +27,7 @@ The engine's `update(dt)` is separated from rendering. So the same combat code r
 - **With rendering** → the game a player sees.
 - **Without rendering** → a simulation that runs as fast as the CPU allows.
 
-That gave me a strength-test lab: every hero fights every other hero, C(25,2) = 300 pairings, N runs each, producing a full power ranking and a **counter-matchup matrix** (who beats whom, and by how much) in seconds.
+That gave me a strength-test lab: every hero fights every other hero, N runs each, producing a full power ranking and a **counter-matchup matrix** (who beats whom, and by how much) in seconds.
 
 **The critical design choice: the lab runs the real game code, not a simplified model of it.** I never wrote a separate "combat model for analysis." That would only ever tell me what my model believes about balance, not what the game actually does.
 
@@ -82,7 +82,7 @@ Plus removing a 0.15 tangential component from the chase heading. It was meant t
 I expected the movement fix to mean "melee can finally connect." What actually happened, with **no numbers changed**:
 
 ```
-Before the fix (tuned balance):  38pt spread, 2 of 25 heroes marginally out of band
+Before the fix (tuned balance):  38pt spread, 2 heroes marginally out of band
 After the fix  (same numbers):   Cornerstone 95%, Shi Yu 93% … Xiao Yan 11%, Linley 15%
                                  84pt spread
 ```
@@ -145,7 +145,7 @@ For tournament mode I implemented three seeding algorithms and **defaulted to se
 
 My reasoning sounded solid:
 
-> If every match is forced to 50/50, the champion is just 24 coin flips and the "who is strongest" narrative dies.
+> If every match is forced to 50/50, the champion is just a string of coin flips and the "who is strongest" narrative dies.
 > Seeding keeps top contenders apart so **the final is the best match** — the episode builds to a climax.
 
 The playtest verdict: **"Closest-matchup is the most watchable. Seeded is the worst."**
@@ -191,7 +191,7 @@ The third instance is the most instructive: trying to *nerf* Jiang Nan, I cut hi
 
 At 1223 lines the single file needed splitting. The method mattered more than the result.
 
-**Don't hand-copy — write a script.** A brace-matching parser extracted the `ROSTER` entries, each `if (s.type === ...)` branch of the skill dispatcher, and the translation table, grouped them by hero id, and generated 25 character files automatically.
+**Don't hand-copy — write a script.** A brace-matching parser extracted the `ROSTER` entries, each `if (s.type === ...)` branch of the skill dispatcher, and the translation table, grouped them by hero id, and generated one file per character automatically.
 
 The core change replaced a large if/else chain with a **skill registry**, so each hero file owns both its data and its mechanic:
 
@@ -209,7 +209,7 @@ After refactor:   40pt spread   ← inside sampling noise
 
 That is the real payoff of the harness: **refactor correctness is confirmed by a quantitative behavioural fingerprint, not by "looks fine to me."**
 
-Result: `index.html` down to ~210 lines (markup plus script tags), `js/engine.js` ~1000 lines, 25 hero files, 8 map files, 1 emblem file. Adding a hero is one new file and one script tag, with no engine changes.
+Result: `index.html` down to ~210 lines (markup plus script tags), `js/engine.js` ~1000 lines, one file per hero, one per map, 1 emblem file. Adding a hero is one new file and one script tag, with no engine changes.
 
 ---
 
@@ -226,16 +226,16 @@ Independent of this project:
 
 ---
 
-## 9. Appendix: current state
+## 9. Appendix: state at the time of writing
 
 | Item | Value |
 |---|---|
-| Heroes / mechanics | 25 / 25 (no mechanic reused) |
+| Heroes / mechanics | no mechanic reused |
 | Maps | 8 — rectangles, a circle, a diamond, cross-corridors; obstacles, hazard zones, an electrified boundary |
 | 1v1 balance | 34pt spread; 2 heroes marginally out of band |
 | Mean match length | ~11s, 0% timeouts |
-| Smoke test | 25 heroes × 8 maps = 200/200 |
-| Code | 36 files: 1 HTML + 2 engine files + 25 heroes + 8 maps; zero dependencies, zero build, double-click to run |
+| Smoke test | every hero × every map, all passed |
+| Code | one file per hero and per map; zero dependencies, zero build, double-click to run |
 
 **The hardest ability**, as a closing example. From *Reverend Insanity*, the "Spring Autumn Cicada": every 5 seconds it rewinds **every unit on the field** to 5 → 4 → 3 → 2 → 1 seconds ago — positions, HP and shields alike, **including reviving anyone who died inside that window** — and is spent permanently after five uses. Meanwhile its user gains +5% to all stats per second, accumulated against *real elapsed time*, so **his own growth is never undone by his own rewind.**
 

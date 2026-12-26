@@ -697,7 +697,9 @@ function udMult(a,b){ const t=curMap && MATCHUP.maps[curMap.id]; if(!t || a===b)
   const n=MATCHUP.ids.length, lo=Math.min(i,j), hi=Math.max(i,j), k=2*(lo*n-lo*(lo+1)/2+hi-lo-1), v=(t.charCodeAt(k)-40)*80+t.charCodeAt(k+1)-40;
   return v>0 && (v%2===1)===(i<j) ? 1+(v>>1)/100 : 0; }                // 奇数：排在前面的那个逆风；偶数：后面的那个。一对里只会有一方逆风
 // 多人局平衡（js/teambalance.js）：2v2 到 10v10 时，按这张地图、这个人数给角色的血量和伤害乘一个倍率。两边人数不一样时按平均人数。1v1 和各自为战不用
-function teamMult(id, n){ const t=curMap && TEAMBAL.maps[curMap.id], i=TEAMBAL.pos[id]; if(!t || i===undefined || n<2) return 1;
+function teamMult(id, n){ const i=TEAMBAL.pos[id]; if(!curMap || i===undefined) return 1;
+  if(n<2){ const s=SOLOBAL[curMap.id]; return s ? Math.round(Math.exp((s.charCodeAt(i)-80)*0.025)*100)/100 : 1; }         // 1v1：js/solobalance.js，只乘血量
+  const t=TEAMBAL.maps[curMap.id]; if(!t) return 1;
   return Math.round(Math.exp((t.charCodeAt((Math.min(n,10)-2)*TEAMBAL.ids.length+i)-80)*0.025)*100)/100; }
 function applyTeamBalance(){
   if(fighters.length<3 || fighters.some(f=>f.team!=='L'&&f.team!=='R')) return;
@@ -712,6 +714,7 @@ function applyBonds(){
 function applyMatchup(){
   applyTeamBalance(); applyBonds();
   if(fighters.length!==2 || fighters[0].team===fighters[1].team) return;
+  for(const f of fighters){ const m=teamMult(f.c.id, 1); if(m!==1){ f.maxHp*=m; f.hp=f.maxHp; } }
   for(const [a,b] of [[fighters[0],fighters[1]],[fighters[1],fighters[0]]]){
     const m=udMult(a.c.id,b.c.id); if(!m) continue;
     a.ud=m; a.maxHp*=m; a.hp=a.maxHp; a.contact*=m; a.baseContact*=m;
@@ -878,7 +881,7 @@ function spreadEnt(src, dst){
 // 张衍·反震：把一部分伤害弹回攻击者（反伤本身不再触发反伤，避免无限循环）
 function doReflect(f, amt, atk){
   const rf = (f.gx!==undefined ? f.gx.r : 0) + (f.c.reflect||0) + (f.counterT>0 ? (f.c.counterRatio||1) : 0);
-  if(rf>0 && atk && atk!==f && atk.alive && atk.alive()) hurt(atk, amt*rf);
+  if(rf>0 && f.alive() && atk && atk!==f && atk.alive && atk.alive()) hurt(atk, amt*rf);      // 被这一下打倒了就弹不回去，不然老是同归于尽
 }
 // 单体攻击的额外落空判定：气运（概率落空）/ 星魂护体（挡掉一次，不论多大）。AoE 不走这里
 function luckOrBlock(f){
@@ -1933,7 +1936,7 @@ const QUICK_REPS = 10;
 let matrixMap='';        // 现在这份矩阵是哪张地图的
 // 数值指纹：平衡表、克制表、打法表、角色参数有任何一处变了，它就变，旧的胜率表自动作废
 function statKey(){
-  const own=o=>Object.keys(o).filter(k=>!k.includes('u_')).sort().map(k=>k+o[k]).join(), s=own(BALANCE_HP)+own(MATCHUP.maps)+own(AI_PICK)
+  const own=o=>Object.keys(o).filter(k=>!k.includes('u_')).sort().map(k=>k+o[k]).join(), s=own(BALANCE_HP)+own(MATCHUP.maps)+own(AI_PICK)+own(SOLOBAL)
     +ROSTER.filter(c=>!c.custom).map(c=>JSON.stringify([c.id,c.size,c.hp,c.hpRaw,c.hpMul,c.speed,c.speedMul,c.contact,c.contactRaw,c.contactCD,c.skill,c.revive,c.ai])).sort().join();
   let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
 const WINRATES_TEAM={};        // 2v2 到 10v10 的表：js/winrates/NvN.js 加载后自己填进来
