@@ -107,7 +107,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 罗峰 Luo Feng | 吞噬星空 Swallowed Star | Long charge → one-shot; **charges faster with more enemies**, floored at 6.66s |
 | 克莱恩 Klein | 诡秘之主 Lord of the Mysteries | Revolver + divination → brief dodge of single-target attacks (not AoE) |
 | 磐岳 Panyue | 原创 Original | Thick self-refreshing shield + falling-peak petrify |
-| 赵千夜 Zhao Qianye | 永夜君王 Nightfall King | Blood drain: damage converts into own HP |
+| 赵千夜 Zhao Qianye | 永夜君王 Nightfall King | Progenitor Blood Core: damage converts into own HP |
 | 林雷 Linley | 盘龙 Coiling Dragon | Earth, fire, water and wind in turn: a strike chains up to 3 times, changing element and decaying with each jump |
 | 方里 Fang Li | 直死无限 Infinite Death Perception | Execute: erases enemies below 35% HP (pierces shields) |
 | 叶凡 Ye Fan | 遮天 Shrouding the Heavens | Self-centred AoE nova + damage grows over the match |
@@ -202,7 +202,7 @@ Per-unit fine-tuning fields: `speedMul`, `hpMul`, `contactCD`, `critChance` / `c
 
 ## 🗺️ Roadmap / 路线图
 
-**Done:** 80+ heroes / 80+ mechanics in three sets · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · per-map 1v1 and team balance · online rooms with teams (5v5, 3v3v3, 2v2v2v2) and barred heroes · one sound per skill · EN/中 i18n · strength test lab.
+**Done:** 80+ heroes / 80+ mechanics in three sets · 8 maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · per-map 1v1 and team balance · online rooms with bots and teams (up to 10v10, 3v3v3, 2v2v2v2) and barred heroes · codex with counters · one sound per skill · EN/中 i18n · strength test lab.
 
 **Next:**
 1. More skill effects and sound polish.
@@ -221,9 +221,11 @@ js/engine.js        ← 引擎：物理 / 循环 / 渲染 / AI / 伤害 / UI / �
 js/emblems.js       ← 角色图腾（纯 Canvas 矢量，零素材）
 js/balance.js       ← 平衡微调表：角色 id → 血量倍率（强度测试自动收敛得到）
 js/solobalance.js   ← 1v1 每张地图各一份的血量倍率：每张图上每个角色的胜率都在 41% 到 59%
-js/online.js        ← 联机房间：同步队伍、地图和随机种子，两边各自算出同一场
-js/rooms.js         ← 联机大乱斗：2 到 10 人的房间，可以分 2 到 5 队；公开列表、快速匹配
+js/online.js        ← 带种子的随机数和固定步长：让一局能在别的设备上原样重演
+js/rooms.js         ← 联机房间：2 到 10 个真人加人机，各打各的或分 2 到 5 队（最多 10v10）；公开列表、快速匹配
+js/direct.js        ← 操控模式的直连：能直连就直连，连不上走服务器
 js/bans.js          ← 禁令：不许上场的角色名单，本地和联机房间都用
+js/codex.js         ← 百科：每个角色的应对方法和评价
 js/dmath.js         ← 联机专用的三角函数：保证各家浏览器算得一模一样
 js/winrates.js      ← 提前打好的胜率表（锦标赛排签和强度测试用），自动生成
 js/touch.js         ← 手机 / 触屏：选人界面折叠、操控模式的摇杆和技能键

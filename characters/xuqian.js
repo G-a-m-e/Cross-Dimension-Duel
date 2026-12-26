@@ -30,6 +30,6 @@ registerSkill('fortune', {
 registerHero({ id:'xuqian', pack:2, color:'#ffd166', emblem:'coin', name:'许七安', src:'大奉打更人',
   size:'中', hp:'中', speed:'中', contact:'低', critChance:0.40, critMult:2.0, luckDodge:0.20,
   skill:{type:'fortune', dmg:'中', range:'中', cd:1.1, bigDmg:'高', bigMul:1.9, bigCD:5.0, exhaust:0.8},
-  desc:'气运加身：暴击率40%，敌人打向他的单体攻击有20%的概率落空。每5秒一记天地一刀斩，把全身气机压进一刀，斩完自己脱力0.8秒动不了。同一场对局，运气好坏差很多。',
+  desc:'气运加身：暴击率40%，敌人打向他的单体攻击有20%的概率落空。每5秒一记天地一刀斩，把全身气机压进一刀，斩完自己脱力0.8秒动不了。',
   i18n:{name:'Xu Qi\'an', src:'Guardians of the Dafeng',
-    desc:'Fortune: 40% crit chance, and single-target attacks aimed at him miss 20% of the time. Every 5s he pours everything into one finishing blade, then stands exhausted for 0.8s. The same matchup swings a lot on luck.'} });
+    desc:'Fortune: 40% crit chance, and single-target attacks aimed at him miss 20% of the time. Every 5s he pours everything into one finishing blade, then stands exhausted for 0.8s.'} });

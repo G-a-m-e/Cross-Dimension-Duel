@@ -30,6 +30,6 @@ registerSkill('soulDevour', {
 registerHero({ id:'zhangxiaofan', pack:2, color:'#c98ea0', emblem:'stick', name:'张小凡', src:'诛仙',
   size:'中', hp:'高', speed:'中', contact:'低',
   skill:{type:'soulDevour', dmg:'中', range:'中', cd:1.3, steal:0.04, capSap:0.30, capGain:0.30},
-  desc:'噬魂：每次命中偷走对方4%的伤害，对方越打越软（最多少30%），自己越打越硬（最多加30%）。拖得越久差距越大，速战速决才是对付他的办法。',
+  desc:'噬魂：每次命中偷走对方4%的伤害，对方越打越软（最多少30%），自己越打越硬（最多加30%）。',
   i18n:{name:'Zhang Xiaofan', src:'Zhu Xian',
-    desc:'Soul devour: every hit steals 4% of the target\'s damage; the target keeps getting weaker (down to 30% less) while he keeps getting stronger (up to +30%). The longer it drags on the wider the gap, so ending it fast is the answer.'} });
+    desc:'Soul devour: every hit steals 4% of the target\'s damage; the target keeps getting weaker (down to 30% less) while he keeps getting stronger (up to +30%).'} });

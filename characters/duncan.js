@@ -21,6 +21,6 @@ registerSkill('spiritFire', {
 registerHero({ id:'duncan', pack:3, color:'#7ee6a8', emblem:'lantern', name:'邓肯·艾布诺马尔', short:'邓肯', src:'深海余烬',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:155,
   skill:{type:'spiritFire', dmg:'高', range:'大', cd:1.15, burn:12, dur:3},
-  desc:'灵体之火：幽绿色的火打中人，目标燃烧3秒持续掉血。打中的如果是召唤物，那只召唤物立刻归他所有，调头去打原来的主人。对面带的小弟越多他越强，对没有召唤物的人就只是个普通远程。',
+  desc:'灵体之火：幽绿色的火打中人，目标燃烧3秒持续掉血。打中的如果是召唤物，那只召唤物立刻归他所有，调头去打原来的主人。',
   i18n:{name:'Duncan Abnomar', short:'Duncan', src:'Deep Sea Embers',
-    desc:'Spirit fire: his green flame sets a target burning for 3s. If it strikes a summon, that summon is his from then on and turns on its old master. The more minions the other side brings the stronger he is; against a hero with none he is an ordinary ranged attacker.'} });
+    desc:'Spirit fire: his green flame sets a target burning for 3s. If it strikes a summon, that summon is his from then on and turns on its old master.'} });

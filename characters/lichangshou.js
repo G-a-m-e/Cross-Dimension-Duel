@@ -49,6 +49,6 @@ registerSkill('paperman', {
 registerHero({ id:'lichangshou', pack:2, color:'#b5e48c', emblem:'paperman', name:'李长寿', src:'我师兄实在太稳健了',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:230,
   skill:{type:'paperman', dmg:'低', reach:300, atkCD:1.5, cd:3.6, max:2, life:7, cloudR:62, cloudT:3.0, poison:12},
-  desc:'纸道人：不断放出纸人替身冲上去吸引火力，自己躲在最远的地方丢暗器。纸人很脆，但被打掉时会就地散开一团毒雾，站在里面持续掉血。最多同时2个纸人。稳健。',
+  desc:'纸道人：不断放出纸人替身冲上去吸引火力，自己躲在最远的地方丢暗器。纸人很脆，但被打掉时会就地散开一团毒雾，站在里面持续掉血。最多同时2个纸人。',
   i18n:{name:'Li Changshou', src:'My Senior Brother Is Too Steady',
-    desc:'Paper Daoists: he keeps sending paper decoys forward to soak up attacks while he hangs back at maximum range throwing darts. Decoys are flimsy, but each one bursts into a poison cloud where it falls, hurting anyone who stands in it. Up to 2 decoys at once. Steady.'} });
+    desc:'Paper Daoists: he keeps sending paper decoys forward to soak up attacks while he hangs back at maximum range throwing darts. Decoys are flimsy, but each one bursts into a poison cloud where it falls, hurting anyone who stands in it. Up to 2 decoys at once.'} });

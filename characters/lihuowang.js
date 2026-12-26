@@ -22,6 +22,6 @@ registerSkill('painPower', {
 registerHero({ id:'lihuowang', color:'#e5383b', emblem:'scar', name:'李火旺', src:'道诡异仙',
   size:'中', hp:'高', speed:'中', contact:'低',
   skill:{type:'painPower', dmg:'中', range:'中', cd:1.15, cost:0.07, rage:1.2},
-  desc:'以痛换力：每次出手先扣掉自己当前血量的7%，换来一记重击；自己血越少这一击越狠（最多+120%）。伤害高，但是在拿命打。',
+  desc:'以痛换力：每次出手先扣掉自己当前血量的7%，换来一记重击；自己血越少这一击越狠（最多+120%）。',
   i18n:{name:'Li Huowang', src:'Dao of the Bizarre Immortal',
-    desc:'Pain for power: every strike first burns 7% of his own current HP, then lands a heavy blow; the lower his HP, the harder that blow (up to +120%). High damage, paid for with his own life.'} });
+    desc:'Pain for power: every strike first burns 7% of his own current HP, then lands a heavy blow; the lower his HP, the harder that blow (up to +120%).'} });

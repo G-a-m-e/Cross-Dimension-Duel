@@ -31,6 +31,6 @@ registerSkill('spearThrust', {
 registerHero({ id:'linming', pack:2, color:'#a8dadc', emblem:'spear', name:'林铭', src:'武极天下',
   size:'中', hp:'中', speed:'中', contact:'中',
   skill:{type:'spearThrust', dmg:'高', range:'中', cd:1.75, knock:140, slamDmg:'低', stun:0.6},
-  desc:'枪贯：一枪把敌人捅飞一大截。如果对方被顶到墙上或障碍物上，追加一次伤害并眩晕0.6秒。在窄图和柱子多的图里特别凶，空旷的地方就只是普通一枪。',
+  desc:'枪贯：一枪把敌人捅飞一大截。如果对方被顶到墙上或障碍物上，追加一次伤害并眩晕0.6秒。',
   i18n:{name:'Lin Ming', src:'Martial World',
-    desc:'Piercing thrust: one thrust sends the enemy flying. If it is driven into a wall or an obstacle it takes a second hit and is stunned for 0.6s. Brutal on narrow maps and maps full of pillars; in the open it is just an ordinary thrust.'} });
+    desc:'Piercing thrust: one thrust sends the enemy flying. If it is driven into a wall or an obstacle it takes a second hit and is stunned for 0.6s.'} });

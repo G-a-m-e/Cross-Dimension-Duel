@@ -33,6 +33,6 @@ registerSkill('rapidCast', {
 registerHero({ id:'duwei', pack:2, color:'#cdb4ff', emblem:'tulip', name:'杜维', src:'恶魔法则',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:190,
   skill:{type:'rapidCast', dmg:'高', mul:0.9, charge:1.15, max:3, reach:260, gap:0.13, speed:520},
-  desc:'瞬发连珠：平时攒魔法充能，每1.15秒一发，最多攒3发，开局自带2发。攒满后只要敌人进了射程，就一口气把3发全打出去。两轮爆发之间有一段空窗，贴上去打断他最划算。',
+  desc:'瞬发连珠：平时攒魔法充能，每1.15秒一发，最多攒3发，开局自带2发。攒满后只要敌人进了射程，就一口气把3发全打出去。',
   i18n:{name:'Du Wei', src:'Law of the Devil',
-    desc:'Instant volley: he banks spell charges, one every 1.15s up to 3, and he starts with 2. Once full, the moment an enemy is in reach he unloads all three at once. There is a lull between volleys, and that is the time to get on top of him.'} });
+    desc:'Instant volley: he banks spell charges, one every 1.15s up to 3, and he starts with 2. Once full, the moment an enemy is in reach he unloads all three at once.'} });

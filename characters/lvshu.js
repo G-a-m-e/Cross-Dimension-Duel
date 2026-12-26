@@ -47,6 +47,6 @@ registerSkill('grudge', {
 registerHero({ id:'lvshu', pack:2, color:'#ffafcc', emblem:'tree', name:'吕树', src:'大王饶命',
   size:'中', hp:'中', speed:'中', contact:'中',
   skill:{type:'grudge', dmg:'中', range:'中', cd:1.1, perHit:1.0, perHurt:1.0, price:40, dmgUp:0.16, spdUp:0.10, hpUp:0.10},
-  desc:'负面情绪值：打人和挨打都会攒情绪值，头上会飘数字。每攒够40点自动换一颗果实，随机永久加伤害、速度或血量上限。开局普通，仗打得越久果实吃得越多。',
+  desc:'负面情绪值：打人和挨打都会攒情绪值，头上会飘数字。每攒够40点自动换一颗果实，随机永久加伤害、速度或血量上限。',
   i18n:{name:'Lü Shu', src:'Spare Me, Great Lord!',
-    desc:'Grudge points: he earns points both for hitting and for being hit, and the numbers float above his head. Every 40 points buys a fruit that permanently raises damage, speed or max HP at random. Ordinary at the start; the longer the fight, the more fruit he eats.'} });
+    desc:'Grudge points: he earns points both for hitting and for being hit, and the numbers float above his head. Every 40 points buys a fruit that permanently raises damage, speed or max HP at random.'} });

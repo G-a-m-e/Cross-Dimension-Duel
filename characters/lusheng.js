@@ -38,6 +38,6 @@ registerSkill('deepBlue', {
 registerHero({ id:'lusheng', pack:2, color:'#5b8def', emblem:'plus', name:'路胜', src:'极道天魔',
   size:'中', hpRaw:150, speed:'慢', contact:'低',
   skill:{type:'deepBlue', every:0.1, atkCD:1.4, dmg0:9, range0:55, crit0:0.05, hpUp:7, aspdUp:0.04, moveUp:3, dmgUp:1.1, critUp:0.03, rangeUp:2.6},
-  desc:'深蓝加点：开局血少、手短、打得慢。但每0.1秒随机给一项属性加一点（血量、攻速、移速、伤害、暴击、攻击范围），没有上限。暴击率过了100%，多出来的部分可以再暴击一次。前十秒是全场最弱的人，拖得越久越没人打得过。',
+  desc:'深蓝加点：开局血少、手短、打得慢。但每0.1秒随机给一项属性加一点（血量、攻速、移速、伤害、暴击、攻击范围），没有上限。暴击率过了100%，多出来的部分可以再暴击一次。',
   i18n:{name:'Lu Sheng', src:'Way of the Devil',
-    desc:'Deep Blue points: he starts with low HP, short reach and slow attacks. Every 0.1s one random stat gains a point (HP, attack speed, move speed, damage, crit, reach), with no cap. Crit chance above 100% lets the excess crit a second time. Weakest on the field for the first ten seconds; the longer it drags on, the less anyone can handle him.'} });
+    desc:'Deep Blue points: he starts with low HP, short reach and slow attacks. Every 0.1s one random stat gains a point (HP, attack speed, move speed, damage, crit, reach), with no cap. Crit chance above 100% lets the excess crit a second time.'} });

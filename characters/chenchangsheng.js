@@ -56,6 +56,6 @@ registerSkill('swordArray', {
 registerHero({ id:'chenchangsheng', pack:2, color:'#bfe0ff', emblem:'swords3', name:'陈长生', src:'择天记',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:170,
   skill:{type:'swordArray', castRange:280, radius:78, dur:3.6, dps:46, max:2, cd:2.3, lead:0.35},
-  desc:'剑阵：在敌人脚下布一片剑阵，持续3.6秒，站在里面的敌人持续掉血，最多同时两片。范围伤害躲不掉，只能走出去。',
+  desc:'剑阵：在敌人脚下布一片剑阵，持续3.6秒，站在里面的敌人持续掉血，最多同时两片。',
   i18n:{name:'Chen Changsheng', src:'Way of Choices',
-    desc:'Sword array: lays a field of swords under the enemy for 3.6s; anyone standing in it takes damage over time, and two arrays can be up at once. It is area damage and cannot be dodged, only walked out of.'} });
+    desc:'Sword array: lays a field of swords under the enemy for 3.6s; anyone standing in it takes damage over time, and two arrays can be up at once.'} });

@@ -45,6 +45,6 @@ registerSkill('runeMines', {
 registerHero({ id:'zhouyuan', pack:2, color:'#f4a261', emblem:'brush', name:'周元', src:'元尊',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:150,
   skill:{type:'runeMines', dmg:'高', range:'中', mul:1.6, cd:1.4, max:4, life:12, arm:0.45, trigger:26, ahead:70},
-  desc:'源纹：用天元笔在自己和敌人之间画源纹，画好半秒后成形，敌人踩上去就炸，范围伤害。最多同时4枚。追他的人要么绕路，要么吃雷。',
+  desc:'源纹：用天元笔在自己和敌人之间画源纹，画好半秒后成形，敌人踩上去就炸，范围伤害。最多同时4枚。',
   i18n:{name:'Zhou Yuan', src:'Yuan Zun',
-    desc:'Source runes: he draws runes on the ground between himself and the enemy; half a second later they arm and explode in an area when stepped on. Up to 4 at once. Anyone chasing him either takes the long way round or eats a rune.'} });
+    desc:'Source runes: he draws runes on the ground between himself and the enemy; half a second later they arm and explode in an area when stepped on. Up to 4 at once.'} });

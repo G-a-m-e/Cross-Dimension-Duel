@@ -47,6 +47,6 @@ registerSkill('groupChat', {
 registerHero({ id:'songshuhang', pack:2, color:'#ffb07c', emblem:'chat', name:'宋书航', src:'修真聊天群',
   size:'中', hp:'中', speed:'中', contact:'中',
   skill:{type:'groupChat', dmg:'中', range:'中', cd:1.2, callCD:3.3, len:320, slash:'高', slashMul:1.5, heal:0.16, dogLife:5},
-  desc:'群友助阵：自己用刀近战，每3.3秒在群里喊一声，随机来一位群友帮忙。狂刀三浪劈一刀直线，药师给他回血，或者豆豆冲出来咬人5秒。来的是谁全看运气。',
+  desc:'群友助阵：自己用刀近战，每3.3秒在群里喊一声，随机来一位群友帮忙。狂刀三浪劈一刀直线，药师给他回血，或者豆豆冲出来咬人5秒。',
   i18n:{name:'Song Shuhang', src:'Cultivation Chat Group',
-    desc:'Group assist: he fights with a saber up close, and every 3.3s he pings the chat group and a random member helps out. Mad Saber cuts a straight line, Medicine Master heals him, or Doudou runs out and bites for 5s. Who shows up is pure luck.'} });
+    desc:'Group assist: he fights with a saber up close, and every 3.3s he pings the chat group and a random member helps out. Mad Saber cuts a straight line, Medicine Master heals him, or Doudou runs out and bites for 5s.'} });

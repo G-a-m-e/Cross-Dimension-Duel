@@ -39,6 +39,6 @@ registerSkill('soulSword', {
 registerHero({ id:'qinyun', pack:3, color:'#a9d8ec', emblem:'flysword', name:'秦云', src:'飞剑问道',
   size:'小', hp:'中', speed:'中', contact:'低',
   skill:{type:'soulSword', power:3, gap:0.4, accel:24, heal:0.004, healUp:0.005, rushSpeed:900, idleStop:4},
-  desc:'烟雨飞剑：他的元神就是一把剑，本体直接去戳人。戳多疼看的是双方的相对速度，自己飞得快疼，对面冲过来也疼，所以靠高速撞人的对手是自己往剑尖上撞。速度一直在涨，没有上限；每秒回血也越来越快。前期弱，越拖越强。由人操控时，4秒没戳到人就暂停成长。',
+  desc:'烟雨飞剑：他的元神就是一把剑，本体直接去戳人。戳多疼看的是双方的相对速度，自己飞得快疼，对面冲过来也疼。速度一直在涨，没有上限；每秒回血也越来越快。',
   i18n:{name:'Qin Yun', src:'Seeking the Flying Sword Path',
-    desc:'Misty Rain Sword: his soul is a sword, so his body is the weapon. A stab hurts by closing speed: his own speed counts, and so does the enemy charging in, so anyone who relies on ramming runs onto the point. His speed grows with no cap, and he heals faster and faster. Weak early, stronger the longer it lasts. Under player control growth pauses after 4s without a stab.'} });
+    desc:'Misty Rain Sword: his soul is a sword, so his body is the weapon. A stab hurts by closing speed: his own speed counts, and so does the enemy charging in. His speed grows with no cap, and he heals faster and faster.'} });

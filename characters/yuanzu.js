@@ -33,6 +33,6 @@ registerSkill('originWill', {
 registerHero({ id:'yuanzu', pack:3, color:'#f6d98b', emblem:'cosmos', name:'原祖', src:'吞噬星空',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:120,
   skill:{type:'originWill', dmg:'高', range:'大', cd:1.15, field:150, push:140, band:34, burn:24},
-  desc:'掌控本源：他身边150范围内有一圈斥力，敌人靠近会被往外推；场地的边界对敌人是烫的，贴边就持续掉血，什么形状的场地都一样。近战想贴他很费劲，被推到墙边更糟。远程站在中间打他则完全不受影响。',
+  desc:'掌控本源：他身边150范围内有一圈斥力，敌人靠近会被往外推；场地的边界对敌人是烫的，贴边就持续掉血，什么形状的场地都一样。',
   i18n:{name:'Yuan Zu', src:'Swallowed Star',
-    desc:'Will of the origin: a repelling field 150 wide pushes enemies away from him, and the arena edges burn any enemy that touches them, on any arena shape. Brawlers struggle to reach him and suffer when shoved to the wall. A ranged enemy standing mid-field is unaffected.'} });
+    desc:'Will of the origin: a repelling field 150 wide pushes enemies away from him, and the arena edges burn any enemy that touches them, on any arena shape.'} });

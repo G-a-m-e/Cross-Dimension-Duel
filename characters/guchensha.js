@@ -32,6 +32,6 @@ registerSkill('enshrine', {
 registerHero({ id:'guchensha', color:'#e0c068', emblem:'talisman', name:'古尘沙', src:'龙符',
   size:'中', hp:'中', speed:'中', contact:'高',
   skill:{type:'enshrine', dmg:'高', range:'大', cd:1.5, gain:0.22},
-  desc:'天子封神术：每有敌人阵亡便永久封神叠加一层，增伤22%并回血，人越多越滚雪球。平时用符诏一击（高伤）。',
+  desc:'天子封神术：每有敌人阵亡便永久封神叠加一层，增伤22%并回血。平时用符诏一击（高伤）。',
   i18n:{name:'Gu Chensha', src:'Dragon Talisman',
-    desc:'Divine Investiture: every enemy death permanently stacks +22% damage and heals him, so he snowballs hard in crowds. His basic attack is a talisman strike (high).'} });
+    desc:'Divine Investiture: every enemy death permanently stacks +22% damage and heals him. His basic attack is a talisman strike (high).'} });

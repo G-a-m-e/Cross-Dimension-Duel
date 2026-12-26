@@ -33,6 +33,6 @@ registerSkill('heartDomain', {
 registerHero({ id:'xueying', pack:2, color:'#cfe8ff', emblem:'snow', name:'东伯雪鹰', src:'雪鹰领主',
   size:'中', hp:'高', speed:'中', contact:'中',
   skill:{type:'heartDomain', dmg:'中', range:'中', cd:1.3, domain:'大', weak:0.15, slow:0.8},
-  desc:'心之领域：身边一圈领域，走进来的敌人移速被压到80%，打出的伤害少15%。他贴上去用长枪近战，敌人在他身边会被弱化。',
+  desc:'心之领域：身边一圈领域，走进来的敌人移速被压到80%，打出的伤害少15%。他贴上去用长枪近战。',
   i18n:{name:'Dongbo Xueying', short:'Xueying', src:'Lord Xue Ying',
-    desc:'Heart domain: a field around him; enemies inside move at 80% speed and deal 15% less damage. He closes in and fights with his spear, and enemies near him are weakened.'} });
+    desc:'Heart domain: a field around him; enemies inside move at 80% speed and deal 15% less damage. He closes in and fights with his spear.'} });

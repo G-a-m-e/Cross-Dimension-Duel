@@ -21,6 +21,6 @@ registerSkill('spacetime', {
 registerHero({ id:'zhangruochen', pack:2, color:'#7fe3e0', emblem:'hourglass', name:'张若尘', src:'万古神帝',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:210,
   skill:{type:'spacetime', dmg:'高', cd:1.7, dur:3.0, slow:0.55},
-  desc:'时空印记：出手无视距离，隔着整张地图也打得到（空间）。被打中的敌人身上留下印记，3秒内技能冷却只有平时一半快（时间）。伤害不高，靠拖慢对面的节奏赢。',
+  desc:'时空印记：出手无视距离，隔着整张地图也打得到（空间）。被打中的敌人身上留下印记，3秒内技能冷却只有平时一半快（时间）。',
   i18n:{name:'Zhang Ruochen', src:'Ancient God Emperor',
-    desc:'Spacetime mark: his strike ignores range and lands from across the whole map (space). The enemy it hits is marked, and for 3s its skill cooldowns run at about half speed (time). Low damage, he wins by dragging down the other side\'s tempo.'} });
+    desc:'Spacetime mark: his strike ignores range and lands from across the whole map (space). The enemy it hits is marked, and for 3s its skill cooldowns run at about half speed (time).'} });

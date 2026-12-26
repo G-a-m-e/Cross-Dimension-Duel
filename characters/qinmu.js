@@ -26,6 +26,6 @@ registerSkill('summon', {
 registerHero({ id:'qinmu', color:'#2fbf9f', emblem:'leaf', name:'秦牧', src:'牧神记',
     size:'中', hp:'中', speed:'中', contact:'低', kiteDist:165,
     skill:{type:'summon', count:2, life:8, cd:4.5},
-    desc:'放牧诸神：召唤2尊诸神替你作战（存活8秒）。自身脆，靠随从铺场。' ,
+    desc:'放牧诸神：召唤2尊诸神替你作战（存活8秒）。' ,
     i18n:{name:'Qin Mu', src:'Records of the Human Emperor',
-    desc:'Herding the Gods: summons 2 herded gods to fight for you (8s). Fragile himself, he wins by flooding the field.'} });
+    desc:'Herding the Gods: summons 2 herded gods to fight for you (8s).'} });

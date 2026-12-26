@@ -5,7 +5,7 @@ registerSkill('drain', {
   init:(s)=>s.cd,
   cd:(f,s)=>({t:f.sk.t,total:s.cd}),
   badges:(s,L,T)=>[L('汲取回血','Drain heal'), `${L('伤害','Dmg')} ${T(s.dmg)}`],
-  tick(f, dt, s){          // 赵千夜：汲取——伤害并等量回血
+  tick(f, dt, s){          // 赵千夜：始祖血核，伤害并等量回血
     f.sk.t-=dt;
     if(f.sk.beam){ f.sk.beam.t-=dt; if(f.sk.beam.t<=0) f.sk.beam=null; }
     if(f.sk.t<=0){
@@ -23,6 +23,6 @@ registerSkill('drain', {
 registerHero({ id:'zhaoqianye', color:'#c0392b', emblem:'fang', name:'赵千夜', src:'永夜君王',
     size:'中', hp:'中', speed:'中', contact:'中',
     skill:{type:'drain', dmg:'高', range:'中', cd:2.2, healRatio:1.0},
-    desc:'血裔汲取：对近处敌人造成高伤，并把伤害等量转化为自身生命。越打越活，怕被放风筝。' ,
+    desc:'始祖血核：对近处敌人造成高伤，并把伤害等量转化为自身生命。' ,
     i18n:{name:'Zhao Qianye', src:'Nightfall King',
-    desc:'Blood drain: hits a nearby enemy hard and converts the damage into its own HP. Sustains through fights, but suffers against kiters.'} });
+    desc:'Progenitor Blood Core: hits a nearby enemy hard and converts the damage into its own HP.'} });

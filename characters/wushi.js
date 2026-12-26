@@ -24,6 +24,6 @@ registerSkill('wushiBell', {
 registerHero({ id:'wushi', pack:3, color:'#f3cf6e', emblem:'bell', name:'无始大帝', short:'无始', src:'遮天',
   size:'中', hpRaw:115, speed:'中', contact:'中',
   skill:{type:'wushiBell', dmg:'中', range:'小', cd:1.2, bellCD:8, bellRange:'中', bellDmg:'低', stun:0.3, knock:110, safe:0.3},
-  desc:'无始钟：每8秒，只要身边有敌人就敲一次钟。钟声范围内的敌人挨一下，被震开并眩晕0.3秒，他自己接下来0.3秒躲在钟里几乎不掉血。贴着他打的近战最吃亏，站远了钟够不着。',
+  desc:'无始钟：每8秒，只要身边有敌人就敲一次钟。钟声范围内的敌人挨一下，被震开并眩晕0.3秒，他自己接下来0.3秒躲在钟里几乎不掉血。',
   i18n:{name:'Emperor Wushi', short:'Wushi', src:'Shrouding the Heavens',
-    desc:'Wushi Bell: every 8s, if an enemy is near, he tolls the bell. Enemies in range are hit, thrown back and stunned 0.3s, and he spends the next 0.3s inside the bell taking almost no damage. Brawlers in his face suffer most; from far away the bell cannot reach.'} });
+    desc:'Wushi Bell: every 8s, if an enemy is near, he tolls the bell. Enemies in range are hit, thrown back and stunned 0.3s, and he spends the next 0.3s inside the bell taking almost no damage.'} });

@@ -41,6 +41,6 @@ registerSkill('palace', {
 registerHero({ id:'renxiaosu', pack:2, color:'#d9b36c', emblem:'palace', name:'任小粟', src:'第一序列',
   size:'中', hpRaw:185, speed:'中', contact:'中',
   skill:{type:'palace', dmg:'中', range:'中', cd:1.0, hits:3, safeT:2.5, dmgUp:0.18, hpUp:0.14, spdUp:0.07},
-  desc:'精神宫殿：脑子里的宫殿轮流发两种任务，连续命中3次，或者连续2.5秒不掉血。每完成一个，永久加一项属性（力量、体质、敏捷轮着来）。头顶写着当前任务和进度。任务做得顺就越打越强，被压着打就一个也完不成。',
+  desc:'精神宫殿：脑子里的宫殿轮流发两种任务，连续命中3次，或者连续2.5秒不掉血。每完成一个，永久加一项属性（力量、体质、敏捷轮着来）。头顶写着当前任务和进度。',
   i18n:{name:'Ren Xiaosu', src:'The First Order',
-    desc:'Mind palace: the palace in his head alternates two tasks, land 3 hits in a row, or go 2.5s without losing HP. Each one completed permanently raises a stat (power, vitality, agility in turn). The current task and progress show over his head. When tasks flow he snowballs; kept under pressure he completes none.'} });
+    desc:'Mind palace: the palace in his head alternates two tasks, land 3 hits in a row, or go 2.5s without losing HP. Each one completed permanently raises a stat (power, vitality, agility in turn). The current task and progress show over his head.'} });

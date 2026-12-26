@@ -23,6 +23,6 @@ registerSkill('deduce', {
 registerHero({ id:'tianyan', pack:3, color:'#dfe9f7', emblem:'grid9', name:'天衍', src:'原创',
   size:'中', hp:'中', speed:'中', contact:'中', kiteDist:120,
   skill:{type:'deduce', dmg:'高', range:'中', cd:1.1, lead:0.12, dodge:0.35, readCD:2.2, cut:0.3},
-  desc:'推演：他知道对面打算怎么走，对面想贴上来他就拉开，对面想拉开他就算准退路，抄近道堵到前面，追的时候快三成。对面的技能要出手的那一下他会提前闪开，每2.2秒能算一次。出手快、技能多的对手他算不过来；一招一招慢慢打的最怕他。罗峰那种蓄力秒杀闪不掉，得抢在蓄满之前打完。',
+  desc:'推演：他知道对面打算怎么走，对面想贴上来他就拉开，对面想拉开他就算准退路，抄近道堵到前面，追的时候快三成。对面的技能要出手的那一下他会提前闪开，每2.2秒能算一次。',
   i18n:{name:'Tianyan', src:'Original',
-    desc:'Deduction: he knows how the opponent means to move, so he backs off from those who close in and cuts off the escape of those who back off, moving 30% faster while he hunts. He sidesteps the moment an enemy skill is about to land, once every 2.2s. Fast, frequent attackers outpace his reading; slow, deliberate ones fear him most. A fully charged one-shot like Luo Feng\'s cannot be sidestepped, so he has to win before it is ready.'} });
+    desc:'Deduction: he knows how the opponent means to move, so he backs off from those who close in and cuts off the escape of those who back off, moving 30% faster while he hunts. He sidesteps the moment an enemy skill is about to land, once every 2.2s.'} });

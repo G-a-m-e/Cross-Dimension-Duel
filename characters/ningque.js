@@ -51,6 +51,6 @@ registerSkill('thirteenArrows', {
 registerHero({ id:'ningque', color:'#e9e4d0', emblem:'bow', name:'宁缺', src:'将夜',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:240,
   skill:{type:'thirteenArrows', count:13, dmg:'高', cd:1.1, speed:760, minMul:0.6, ramp:220, maxMul:2.0},
-  desc:'元十三箭：整场只有13支箭，直线飞行、不追踪、会被障碍挡住；箭飞得越远伤害越高（贴脸只有六成，远距离翻倍）。箭射完就只剩一身弱撞击。',
+  desc:'元十三箭：整场只有13支箭，直线飞行、不追踪、会被障碍挡住；箭飞得越远伤害越高（贴脸只有六成，远距离翻倍）。',
   i18n:{name:'Ning Que', src:'Nightfall (Jiang Ye)',
-    desc:'Thirteen Primordial Arrows: only 13 arrows for the whole match. They fly straight, do not home and are blocked by obstacles; the farther an arrow flies the harder it hits (60% damage point-blank, double at long range). Once they are gone he has only a weak ram.'} });
+    desc:'Thirteen Primordial Arrows: only 13 arrows for the whole match. They fly straight, do not home and are blocked by obstacles; the farther an arrow flies the harder it hits (60% damage point-blank, double at long range).'} });

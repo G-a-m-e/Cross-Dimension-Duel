@@ -53,6 +53,6 @@ registerSkill('skySplit', {
 registerHero({ id:'chenpingan', color:'#8ecae6', emblem:'gourd', name:'陈平安', src:'剑来',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:200,
   skill:{type:'skySplit', dmg:'高', mul:3.0, cd:3.2, windup:0.6, lock:0.15, width:30},
-  desc:'一剑开天：蓄势0.6秒（地上先出现剑线，最后0.15秒变红锁定方向），然后一剑从他脚下斩到场地尽头，线上所有敌人吃一记重伤，无视障碍。伤害很高，但看到红线可以走位躲。',
+  desc:'一剑开天：蓄势0.6秒（地上先出现剑线，最后0.15秒变红锁定方向），然后一剑从他脚下斩到场地尽头，线上所有敌人吃一记重伤，无视障碍。',
   i18n:{name:'Chen Ping\'an', src:'Sword of Coming (Jian Lai)',
-    desc:'Sky-Splitting Sword: winds up for 0.6s (a sword line appears; it turns red and locks its direction for the last 0.15s), then one slash cuts from his feet to the far edge of the arena, hitting every enemy on the line hard and ignoring obstacles. Huge damage, but you can sidestep the red line.'} });
+    desc:'Sky-Splitting Sword: winds up for 0.6s (a sword line appears; it turns red and locks its direction for the last 0.15s), then one slash cuts from his feet to the far edge of the arena, hitting every enemy on the line hard and ignoring obstacles.'} });

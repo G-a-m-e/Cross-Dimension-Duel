@@ -69,6 +69,6 @@ registerSkill('prison', {
 registerHero({ id:'handong', pack:2, color:'#dfe7f2', emblem:'bars', name:'瓦伦·尼古拉斯（韩东）', short:'韩东', src:'我的细胞监狱',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:135,
   skill:{type:'prison', dmg:'高', range:'大', atkCD:1.1, castRange:240, radius:58, dur:2.8, cd:4.4},
-  desc:'监狱：在目标脚下升起一圈牢笼，2.8秒内它走不出去，韩东站在外面用触手抽它。近战被关住就只能干挨打，远程照样能还手。',
+  desc:'监狱：在目标脚下升起一圈牢笼，2.8秒内它走不出去，韩东站在外面用触手抽它。',
   i18n:{name:'Valen Nicholas (Han Dong)', short:'Han Dong', src:'My Cell Prison',
-    desc:'Prison: raises a cage under the target; for 2.8s it cannot leave the ring while Han Dong lashes it from outside. A caged melee hero can only take it, ranged heroes can still shoot back.'} });
+    desc:'Prison: raises a cage under the target; for 2.8s it cannot leave the ring while Han Dong lashes it from outside.'} });

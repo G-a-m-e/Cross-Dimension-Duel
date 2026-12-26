@@ -15,6 +15,6 @@ registerSkill('slasher', {
 registerHero({ id:'myers', pack:3, color:'#e8e8ee', emblem:'knife', name:'麦克尔·麦尔斯', short:'麦尔斯', src:'终末的绅士',
   size:'中', hp:'高', speed:'慢', contact:'中', unstoppable:true, revive:{hpFrac:0.4, times:1},
   skill:{type:'slasher', dmg:'中', range:'小', cd:1.3, hunt:0.2, rise:0.25},
-  desc:'月光杀手：走得慢，但眩晕、减速、封印、击退对他都没用。开局盯死一个猎物（头上打叉），猎物受到的所有伤害多两成。被打倒一次会带着四成血再站起来，而且下手更狠。跑得过他就能赢，跑不过就没了。',
+  desc:'月光杀手：走得慢，但眩晕、减速、封印、击退对他都没用。开局盯死一个猎物（头上打叉），猎物受到的所有伤害多两成。被打倒一次会带着四成血再站起来，而且下手更狠。',
   i18n:{name:'Michael Myers', short:'Myers', src:'The Gentleman of the End',
-    desc:'Slasher: he walks slowly, but stuns, slows, seals and knockbacks do nothing to him. He picks one prey at the start (marked with a cross) and it takes 20% more damage from everything. Knocked down once, he gets back up at 40% HP and hits harder. Outrun him and you win; fail to and you are done.'} });
+    desc:'Slasher: he walks slowly, but stuns, slows, seals and knockbacks do nothing to him. He picks one prey at the start (marked with a cross) and it takes 20% more damage from everything. Knocked down once, he gets back up at 40% HP and hits harder.'} });

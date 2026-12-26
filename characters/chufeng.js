@@ -47,6 +47,6 @@ registerSkill('shackles', {
 registerHero({ id:'chufeng', pack:2, color:'#f6bd60', emblem:'chain', name:'楚风', src:'圣墟',
   size:'中', hp:'高', speed:'中', contact:'中',
   skill:{type:'shackles', dmg:'中', range:'中', cd:1.6, stages:5, gain:0.04, haste:0.04, heal:0.0},
-  desc:'断枷锁：身上50道枷锁，血量每掉过一档就挣断10道，一共5次。每断一次伤害和速度涨一截，并清掉身上的减速、灼烧、封印等负面状态。越打越凶。',
+  desc:'断枷锁：身上50道枷锁，血量每掉过一档就挣断10道，一共5次。每断一次伤害和速度涨一截，并清掉身上的减速、灼烧、封印等负面状态。',
   i18n:{name:'Chu Feng', src:'The Sacred Ruins',
-    desc:'Breaking shackles: he carries 50 shackles and snaps 10 each time his HP drops past another tier, five times in all. Every break raises his damage and speed and cleanses slows, burns, seals and other debuffs. He gets nastier as the fight goes on.'} });
+    desc:'Breaking shackles: he carries 50 shackles and snaps 10 each time his HP drops past another tier, five times in all. Every break raises his damage and speed and cleanses slows, burns, seals and other debuffs.'} });

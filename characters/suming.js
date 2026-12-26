@@ -29,6 +29,6 @@ registerSkill('mark', {
 registerHero({ id:'suming', color:'#b5179e', emblem:'candle', name:'苏铭', src:'求魔',
   size:'中', hp:'中', speed:'中', contact:'中', kiteDist:130,
   skill:{type:'mark', dmg:'高', range:'大', cd:2.0, dur:3.0, mul:1.5},
-  desc:'厄众苍生：把最近敌人的命化成一支烛火，烧3秒。烛火亮着的时候，它受到的【所有来源】伤害放大50%，自己打算，队友打也算。混搭队里的伤害放大器。',
+  desc:'厄众苍生：把最近敌人的命化成一支烛火，烧3秒。烛火亮着的时候，它受到的【所有来源】伤害放大50%，自己打算，队友打也算。',
   i18n:{name:'Su Ming', src:'Beseech the Devil',
-    desc:'Bane of All Beings: turns the life of the nearest enemy into a candle that burns for 3s. While it is lit, ALL damage that enemy takes rises by 50%, from him and from teammates alike. A damage amplifier built for mixed teams.'} });
+    desc:'Bane of All Beings: turns the life of the nearest enemy into a candle that burns for 3s. While it is lit, ALL damage that enemy takes rises by 50%, from him and from teammates alike.'} });

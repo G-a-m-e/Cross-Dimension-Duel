@@ -16,6 +16,6 @@ registerSkill('gale', {
 registerHero({ id:'mrwind', pack:3, color:'#bfe9f2', emblem:'gust', name:'风先生', src:'原创·哈利',
   size:'小', hp:'高', speed:'中', contact:'低', windRam:2.4, contactCD:0.5,
   skill:{type:'gale', accel:32, idleStop:4},
-  desc:'疾风：没有技能，撞击也很轻，但他每秒都在变快，没有上限。撞人的时候，身体撞进对方多少像素，就额外造成2.4倍于此的伤害，所以越快一下撞得越深、越疼。前几秒像挠痒，半分钟后是一颗炮弹。由人操控时，4秒没撞到人就暂停加速。',
+  desc:'疾风：没有技能，撞击也很轻，但他每秒都在变快，没有上限。撞人的时候，身体撞进对方多少像素，就额外造成2.4倍于此的伤害，所以越快一下撞得越深、越疼。',
   i18n:{name:'Mr. Wind', src:'Original by Harry',
-    desc:'Gale: no skill and a light ram, but he gets faster every second with no cap. When he rams, every pixel his body sinks into the target deals 2.4 extra points of damage, so the faster he goes the deeper and harder he hits. A tickle at first, a cannonball half a minute in. Under player control he stops accelerating after 4s without touching an enemy.'} });
+    desc:'Gale: no skill and a light ram, but he gets faster every second with no cap. When he rams, every pixel his body sinks into the target deals 2.4 extra points of damage, so the faster he goes the deeper and harder he hits.'} });

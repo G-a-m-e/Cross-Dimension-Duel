@@ -21,6 +21,6 @@ registerSkill('snipe', {
 registerHero({ id:'fanxian', pack:3, color:'#e57373', emblem:'scope', name:'范闲', src:'庆余年',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:230,
   skill:{type:'snipe', dmg:'高', mul:2.6, cd:1.5, aim:1.2},
-  desc:'狙击：不看距离。红色瞄准线锁住目标1.2秒后开一枪，伤害是全场普攻里最重的一档。但子弹走直线：枪线上离他最近的敌人替后面的人挨这一枪，柱子也能挡。带召唤物的、会躲到障碍后面的，能让他一枪都打不到正主。',
+  desc:'狙击：不看距离。红色瞄准线锁住目标1.2秒后开一枪，伤害是全场普攻里最重的一档。但子弹走直线：枪线上离他最近的敌人替后面的人挨这一枪，柱子也能挡。',
   i18n:{name:'Fan Xian', src:'Joy of Life',
-    desc:'Sniper: range does not matter. A red line locks the target for 1.2s, then he fires one of the heaviest single shots in the game. But the bullet flies straight: the nearest enemy on the line takes it for those behind, and pillars stop it. Summoners and heroes who use cover may never let him hit the real target.'} });
+    desc:'Sniper: range does not matter. A red line locks the target for 1.2s, then he fires one of the heaviest single shots in the game. But the bullet flies straight: the nearest enemy on the line takes it for those behind, and pillars stop it.'} });

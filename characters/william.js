@@ -26,6 +26,6 @@ registerSkill('williamCells', {
 registerHero({ id:'william', pack:3, color:'#f29aa8', emblem:'cells', name:'威廉·贝伦斯', short:'威廉', src:'终末的绅士',
   size:'中', hpRaw:200, speed:'中', contact:'中', mechanic:'flipSide', mechParams:{heal:0.35},
   skill:{type:'williamCells', dmg:'中', range:'小', cd:1.05, regrow:0.7, fill:0.6, maxGrow:1.6, bulk:1.2, flipCD:8, flipDur:1.6},
-  desc:'威廉细胞：每次掉血，掉的量有七成会长成新的细胞，血量上限跟着涨，身体也跟着变大，出手也更重。上限最多涨到原来的2.6倍。小刀慢慢割只会把他越养越大。每8秒他把自己翻个面，持续1.6秒：这段时间他挨的打全部变成回血（回三成半）。要打他得看准翻面结束的那一下。',
+  desc:'威廉细胞：每次掉血，掉的量有七成会长成新的细胞，血量上限跟着涨，身体也跟着变大，出手也更重。上限最多涨到原来的2.6倍。每8秒他把自己翻个面，持续1.6秒：这段时间他挨的打全部变成回血（回三成半）。',
   i18n:{name:'William Behrens', short:'William', src:'The Gentleman of the End',
-    desc:'William Cells: whenever he loses HP, 70% of that amount grows back as new cells, raising his max HP, his size and the weight of his blows. Max HP can reach 2.6 times the original. Chipping away only feeds him. Every 8s he flips himself inside out for 1.6s: every hit he takes in that window heals him instead (for 35% of its value). Hit him right after the flip ends.'} });
+    desc:'William Cells: whenever he loses HP, 70% of that amount grows back as new cells, raising his max HP, his size and the weight of his blows. Max HP can reach 2.6 times the original. Every 8s he flips himself inside out for 1.6s: every hit he takes in that window heals him instead (for 35% of its value).'} });

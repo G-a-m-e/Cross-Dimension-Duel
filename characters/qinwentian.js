@@ -30,6 +30,6 @@ registerSkill('astralGuard', {
 registerHero({ id:'qinwentian', pack:2, color:'#a5b4fc', emblem:'stars3', name:'秦问天', src:'太古神王',
   size:'中', hp:'中', speed:'中', contact:'中',
   skill:{type:'astralGuard', dmg:'中', range:'中', cd:1.3, max:3, recharge:3.2},
-  desc:'星魂护体：三颗星魂绕着他转，每颗能完全挡掉一次单体攻击，不管那一下有多重，之后每3.2秒回充一颗。专克一刀流和蓄力秒杀；范围伤害和持续伤害挡不住。',
+  desc:'星魂护体：三颗星魂绕着他转，每颗能完全挡掉一次单体攻击，不管那一下有多重，之后每3.2秒回充一颗。',
   i18n:{name:'Qin Wentian', src:'Ancient Godly Monarch',
-    desc:'Astral guard: three astral souls orbit him, and each one fully blocks a single-target hit no matter how big, recharging one every 3.2s. A hard counter to one-big-hit heroes and charged one-shots; area and damage-over-time effects go straight through.'} });
+    desc:'Astral guard: three astral souls orbit him, and each one fully blocks a single-target hit no matter how big, recharging one every 3.2s.'} });

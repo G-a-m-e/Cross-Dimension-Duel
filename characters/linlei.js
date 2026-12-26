@@ -30,6 +30,6 @@ registerSkill('chain', {
 registerHero({ id:'linlei', color:'#a88bff', emblem:'elements', name:'林雷', src:'盘龙',
     size:'中', hp:'中', speed:'快', contact:'低', kiteDist:170,
     skill:{type:'chain', dmg:'高', cd:1.4, jumps:3, jumpRange:165, decay:0.7},
-    desc:'鸿蒙之力：地、火、水、风四系奥义轮流出手，命中最近的敌人后在敌人之间连锁传开（最多3次），每传一次换一系，伤害衰减。单挑一般，人越多越强。' ,
+    desc:'鸿蒙之力：地、火、水、风四系奥义轮流出手，命中最近的敌人后在敌人之间连锁传开（最多3次），每传一次换一系，伤害衰减。' ,
     i18n:{name:'Linley', src:'Coiling Dragon',
-    desc:'Power of Hongmeng: earth, fire, water and wind take turns; each strike hits the nearest enemy, then chains up to 3 times, changing element and weakening with every jump. Mediocre 1v1, scales hard with crowds.'} });
+    desc:'Power of Hongmeng: earth, fire, water and wind take turns; each strike hits the nearest enemy, then chains up to 3 times, changing element and weakening with every jump.'} });

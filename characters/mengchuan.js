@@ -22,6 +22,6 @@ registerSkill('thunderDash', {
 registerHero({ id:'mengchuan', pack:3, color:'#b9a6f5', emblem:'bolt', name:'孟川', src:'沧元图',
   size:'中', hp:'中', speed:'快', contact:'低', kiteDist:150,
   skill:{type:'thunderDash', dmg:'高', cd:1.45, reach:260, past:40, blur:0.3},
-  desc:'雷霆：每1.45秒化成一道雷光，从目标身上穿过去，落在它身后，路上碰到的敌人都吃一下。穿的那一瞬间单体攻击打不中他。他总是出现在你背后，追他的人永远在掉头。',
+  desc:'雷霆：每1.45秒化成一道雷光，从目标身上穿过去，落在它身后，路上碰到的敌人都吃一下。穿的那一瞬间单体攻击打不中他。',
   i18n:{name:'Meng Chuan', src:'Cang Yuan Tu',
-    desc:'Thunder: every 1.45s he becomes a bolt of lightning that passes through his target and lands behind it, hitting every enemy on the way. He cannot be hit by single-target attacks during the dash. He is always behind you; whoever chases him is forever turning around.'} });
+    desc:'Thunder: every 1.45s he becomes a bolt of lightning that passes through his target and lands behind it, hitting every enemy on the way. He cannot be hit by single-target attacks during the dash.'} });

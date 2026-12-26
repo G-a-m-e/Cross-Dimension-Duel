@@ -29,6 +29,6 @@ registerSkill('meteorTear', {
 registerHero({ id:'qinyu', pack:2, color:'#9be8c6', emblem:'tear', name:'秦羽', src:'星辰变',
   size:'中', hp:'高', speed:'中', contact:'中',
   skill:{type:'meteorTear', dmg:'中', range:'中', cd:1.5, back:0.12, over:3.0, minRate:6},
-  desc:'流星泪：每次受伤，有12%的伤害会在之后几秒里慢慢回上来。血厚再加上能回，磨他很费劲；怕的是斩杀和高爆发。',
+  desc:'流星泪：每次受伤，有12%的伤害会在之后几秒里慢慢回上来。',
   i18n:{name:'Qin Yu', src:'Stellar Transformations',
-    desc:'Meteoric Tear: 12% of every hit he takes flows back as healing over the next few seconds. Tanky and self-mending, he is a chore to grind down; executes and heavy burst are what he fears.'} });
+    desc:'Meteoric Tear: 12% of every hit he takes flows back as healing over the next few seconds.'} });

@@ -47,6 +47,6 @@ registerSkill('ghostRealm', {
 registerHero({ id:'yangjian', pack:2, color:'#c0392b', emblem:'ghosteye', name:'杨戬', src:'人间如狱',
   size:'中', hpRaw:180, speed:'中', contact:'低',
   skill:{type:'ghostRealm', dmg:'高', range:'中', atkCD:1.1, castRange:200, radius:92, dur:4, bonus:1.45, cd:7.5},
-  desc:'鬼域：把自己和最近的一个敌人拉进一片暗红的鬼域，持续4秒。域里的两个人出不去，域外的人选不中他们、也撞不到他们。在鬼域里他出手不看距离，伤害多四成五。专门把对面最要紧的人单独拎出来打；大范围的伤害还是会波及进来。',
+  desc:'鬼域：把自己和最近的一个敌人拉进一片暗红的鬼域，持续4秒。域里的两个人出不去，域外的人选不中他们、也撞不到他们。在鬼域里他出手不看距离，伤害多四成五。',
   i18n:{name:'Yang Jian', src:'Hell on Earth',
-    desc:'Ghost realm: drags himself and the nearest enemy into a dark red realm for 4s. Neither can leave, and those outside can neither target nor bump into them. Inside, his strikes ignore distance and deal 45% more. Built to pull the other side\'s key unit out and fight it alone; wide area damage still spills in.'} });
+    desc:'Ghost realm: drags himself and the nearest enemy into a dark red realm for 4s. Neither can leave, and those outside can neither target nor bump into them. Inside, his strikes ignore distance and deal 45% more.'} });

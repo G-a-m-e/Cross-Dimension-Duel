@@ -21,6 +21,6 @@ registerSkill('geneLock', {
 registerHero({ id:'zhengzha', pack:3, color:'#f0a070', emblem:'genelock', name:'郑吒', src:'无限恐怖',
   size:'中', hp:'中', speed:'中', contact:'中',
   skill:{type:'geneLock', dmg:'中', range:'小', cd:1.0, step:0.2, pow:0.16, haste:0.1, spd:0.07, dodge:0.07, surge:0.05},
-  desc:'基因锁：血每掉两成就解开一阶，一共四阶（身边四个点），解开了就不会再锁上。每解一阶：伤害多16%，出手快一成，跑得快7%，还多7%的几率预判并闪开单体攻击，解锁那一下回5%血。开局只是个普通近战，打到残血时是全场最凶的一个；想赢他要么一口气秒掉，要么别把他打残了又放跑。',
+  desc:'基因锁：血每掉两成就解开一阶，一共四阶（身边四个点），解开了就不会再锁上。每解一阶：伤害多16%，出手快一成，跑得快7%，还多7%的几率预判并闪开单体攻击，解锁那一下回5%血。',
   i18n:{name:'Zheng Zha', src:'Terror Infinity',
-    desc:'Gene lock: every 20% of HP he loses unlocks one stage, four in all (the dots beside him), and a stage never locks again. Each stage: 16% more damage, 10% faster attacks, 7% more speed and a further 7% chance to read and dodge single-target attacks, plus a 5% heal at the moment of unlocking. He starts as an ordinary brawler and ends as the fiercest unit on the field; burst him down in one go, or do not leave him wounded and alive.'} });
+    desc:'Gene lock: every 20% of HP he loses unlocks one stage, four in all (the dots beside him), and a stage never locks again. Each stage: 16% more damage, 10% faster attacks, 7% more speed and a further 7% chance to read and dodge single-target attacks, plus a 5% heal at the moment of unlocking.'} });

@@ -26,22 +26,26 @@
   #topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
   #topbar .tools{display:flex;gap:6px}
   #topbar button{font-size:13px;padding:6px 10px}
-  #testpanel, #makerpanel, #roompanel, #setpanel, #sharepanel, #banpanel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:50;align-items:center;justify-content:center}
-  #testpanel .box, #makerpanel .box, #roompanel .box, #setpanel .box, #sharepanel .box, #banpanel .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:540px;width:92%;max-height:86vh;overflow:auto}
-  #testpanel h2, #makerpanel h2, #roompanel h2, #setpanel h2, #sharepanel h2, #banpanel h2{margin:0 0 6px;font-size:17px}
+  #testpanel, #makerpanel, #roompanel, #setpanel, #sharepanel, #banpanel, #codexpanel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:50;align-items:center;justify-content:center}
+  #testpanel .box, #makerpanel .box, #roompanel .box, #setpanel .box, #sharepanel .box, #banpanel .box, #codexpanel .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:540px;width:92%;max-height:86vh;overflow:auto}
+  #testpanel h2, #makerpanel h2, #roompanel h2, #setpanel h2, #sharepanel h2, #banpanel h2, #codexpanel h2{margin:0 0 6px;font-size:17px}
   /* 自制角色（js/custom.js） */
-  #makerpanel .box, #roompanel .box, #banpanel .box{max-width:620px}
+  #makerpanel .box, #roompanel .box, #banpanel .box, #codexpanel .box{max-width:620px}
+  #codexpanel .box{display:flex;flex-direction:column;overflow:hidden} #codexpanel .sethead{display:flex;justify-content:space-between;align-items:center} #codexpanel input{flex:0 0 auto;margin:6px 0 4px} .cxlist{overflow:auto;flex:1}
+  .cxrow{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.6} .cxrow:first-child{border-top:0} .cxrow .nm{font-weight:700;font-size:15px} .cxrow .src{color:var(--dim);font-size:12px;margin-left:8px} .cxrow canvas{flex:0 0 auto} .cxrow .badges{margin:4px 0}
+  .cx{margin-top:5px;font-size:12px;line-height:1.55} .cx b{display:inline-block;margin-right:7px;padding:0 6px;border-radius:6px;font-size:11px;border:1px solid currentColor} .cx.tip b{color:var(--accent)} .cx.say b{color:var(--gold)} .cxrow .cx{font-size:13px}
   #banpanel{z-index:60} #banpanel .sethead{display:flex;justify-content:space-between;align-items:center}
   #roompanel .rrow, #banpanel .rrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
   #roompanel .code{font-size:26px;font-weight:800;letter-spacing:5px}
   #roompanel .note, #banpanel .note{font-size:12px;color:var(--dim);line-height:1.5}
-  #roompanel input[type=text], #roompanel select, #banpanel input[type=text]{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;font-family:inherit}
+  #roompanel input[type=text], #roompanel select, #banpanel input[type=text], #codexpanel input[type=text]{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;font-family:inherit}
   #roompanel .seats{display:flex;gap:6px;flex-wrap:wrap}
   #roompanel .seat{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:5px 9px;font-size:12px;background:var(--panel2)}
   #roompanel .heroes, #banpanel .heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;max-height:270px;overflow:auto;background:var(--sunk);border-radius:10px;padding:8px}
   #roompanel .hero, #banpanel .hero{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 2px;border-radius:8px;border:2px solid transparent;cursor:pointer;text-align:center}
   #banpanel .heroes{max-height:46vh}
   #banpanel .hero.ban{border-color:#ff5a6a;opacity:.55} #banpanel .hero.ban span{text-decoration:line-through}
+  #roompanel .seat.bot{border-style:dashed;border-left-style:solid;color:var(--dim)} #roompanel .seat .x{border:0;background:none;color:var(--dim);padding:0 0 0 6px;font-size:14px;line-height:1;min-height:0;cursor:pointer}
   #roompanel .crew{display:flex;gap:10px;align-items:center;border-left:4px solid;border-radius:8px;background:var(--sunk);padding:7px 10px;margin:6px 0;font-size:13px} #roompanel .crew .seats{flex:1} #roompanel .crew b{flex:0 0 auto}
   #roompanel .hero.on{border-color:var(--accent);background:var(--panel2)}
   #roompanel .open{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;font-size:13px}
@@ -195,7 +199,7 @@
     #hud button{min-height:40px;padding:8px 14px}
     #result{padding:14px;width:100%}
     #result .row{flex-wrap:wrap;justify-content:center}
-    #testpanel .box, #makerpanel .box, #roompanel .box, #setpanel .box, #sharepanel .box, #banpanel .box{padding:12px;width:96%}
+    #testpanel .box, #makerpanel .box, #roompanel .box, #setpanel .box, #sharepanel .box, #banpanel .box, #codexpanel .box{padding:12px;width:96%}
     #makerpanel .mlab{flex-basis:100%}
   }
   @media (pointer:coarse){ #speedhint{display:none} }
@@ -208,6 +212,7 @@
     <div class="tools">
       <button id="rooms" data-zh="联机" data-en="Online"></button>
       <button id="maker" data-zh="自制角色" data-en="Custom heroes"></button>
+      <button id="codex" data-zh="百科" data-en="Codex"></button>
       <button id="gear" data-zh="强度测试" data-en="Power test"></button>
       <button id="settings" title="设置 · Settings" aria-label="设置 · Settings">⚙&#xFE0E;</button>
     </div>
@@ -230,6 +235,8 @@
       <div class="field"><span class="lab" data-zh="画面" data-en="Effects"></span><div class="body">
           <label class="opt"><input type="checkbox" id="setko"><span><span class="t" data-zh="KO 慢镜头" data-en="KO slow motion"></span><span class="s" data-zh="最后一击放慢并推近" data-en="Slows down and zooms in on the final blow"></span></span></label>
           <label class="opt"><input type="checkbox" id="setnum"><span><span class="t" data-zh="显示具体数值" data-en="Show numbers"></span><span class="s" data-zh="角色卡上的体型、血量、速度、撞击带上数字" data-en="Adds numbers to size, HP, speed and ram on hero cards"></span></span></label>
+          <label class="opt"><input type="checkbox" id="settip"><span><span class="t" data-zh="显示应对方法" data-en="Show counters"></span><span class="s" data-zh="选人卡片上写出怎么对付他" data-en="How to beat each hero, on the hero cards"></span></span></label>
+          <label class="opt"><input type="checkbox" id="setsay"><span><span class="t" data-zh="显示评价" data-en="Show verdicts"></span><span class="s" data-zh="选人卡片上写出一句评价" data-en="A one-line verdict on the hero cards"></span></span></label>
         </div></div>
       <div class="field">
         <span class="lab" data-zh="出片" data-en="Video"></span>
@@ -248,6 +255,8 @@
   <!-- 分享链接（js/share.js） -->
   <div id="sharepanel"><div class="box" id="sharebox"></div></div>
 
+  <!-- 百科（js/codex.js） -->
+  <div id="codexpanel"><div class="box" id="codexbox"></div></div>
   <!-- 禁令（js/bans.js） -->
   <div id="banpanel"><div class="box" id="banbox"></div></div>
 
@@ -318,10 +327,6 @@
           <label class="opt"><input type="checkbox" id="ctrlmode"><span><span class="t" data-zh="操控左方首位" data-en="Control Left's first"></span><span class="s" id="ctrlhint" data-zh="WASD 移动 · J 放技能" data-en="WASD move · J skill"></span></span></label>
           <label class="opt"><input type="checkbox" id="pvpmode"><span><span class="t" data-zh="本地双人 PvP" data-en="Local 2-player PvP"></span><span class="s" id="pvphint" data-zh="左 WASD+J · 右 方向键+/" data-en="L: WASD+J · R: arrows + /"></span></span></label>
         </div>
-      </div>
-      <div class="field" id="onlinerow" style="display:none">
-        <span class="lab" data-zh="组队房间" data-en="Team room"></span>
-        <div class="body"><div id="online" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div></div>
       </div>
     </div>
     <div class="actions">
@@ -395,10 +400,10 @@
 <script>
 // 版本号：V年.月.日+字母，同一天再发就换下一个字母，每天从 A 开始。主界面「胜率数据」那行右边显示的就是它。
 // 每个文件都带着版本号加载，浏览器不会拿旧缓存来凑，所以显示哪个版本，跑的就是哪个版本。
-const VERSION='V2026.12.26E';
+const VERSION='V2026.12.26F';
 function tag(src){ document.write('<scr'+'ipt src="'+src+'?v='+VERSION+'"><\/scr'+'ipt>'); }
 document.getElementById('version').textContent=VERSION;
-['js/emblems.js', 'js/balance.js', 'js/matchup.js', 'js/teambalance.js', 'js/solobalance.js', 'js/aipick.js', 'js/tags.js', 'js/bonds.js', 'js/winrates.js', 'js/bgm.js', 'js/sfx.js', 'js/dmath.js', 'js/online.js', 'js/pinyin.js', 'js/engine.js', 'js/fx.js', 'js/touch.js', 'js/script.js', 'js/custom.js', 'js/rooms.js', 'js/bans.js', 'js/settings.js', 'js/share.js'].forEach(tag);
+['js/emblems.js', 'js/balance.js', 'js/matchup.js', 'js/teambalance.js', 'js/solobalance.js', 'js/aipick.js', 'js/tags.js', 'js/bonds.js', 'js/winrates.js', 'js/bgm.js', 'js/sfx.js', 'js/dmath.js', 'js/online.js', 'js/pinyin.js', 'js/engine.js', 'js/fx.js', 'js/touch.js', 'js/script.js', 'js/custom.js', 'js/direct.js', 'js/rooms.js', 'js/bans.js', 'js/codex.js', 'js/settings.js', 'js/share.js'].forEach(tag);
 </script>
 
 <!-- 内容清单：加角色/地图/机制只改 manifest.js，本文件永久不用动 -->

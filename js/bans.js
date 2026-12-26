@@ -22,12 +22,12 @@ const BANS=(function(){
     fill(); put(); }
 
   // 名单变了以后：已经选上场的被禁角色拿掉，列表重画
-  function apply(){ const ban=banNow(); for(const s of ['L','R']) teams[s]=teams[s].filter(id=>!ban.has(id));
+  function apply(){ for(const s of ['L','R']) teams[s]=teams[s].filter(id=>!heroBan.has(id));
     matchupWR=null; strengthRank=null; renderTeam('L'); renderTeam('R'); renderList('L'); renderList('R'); refreshStart(); show(); }
-  function show(){ const n=banNow().size, guest=ONLINE.me && ONLINE.role()!=='host', b=g('banbtn'), t=g('banlist'); b.textContent=L('设置禁令','Bar heroes')+(n?' ('+n+')':''); b.disabled=!!guest;
-    t.textContent=n ? (guest ? L('房主的禁令：','Barred by the host: ') : L('不许上场：','Barred: '))+names([...banNow()]) : ''; }
+  function show(){ const n=heroBan.size, b=g('banbtn'), t=g('banlist'); b.textContent=L('设置禁令','Bar heroes')+(n?' ('+n+')':'');
+    t.textContent=n ? L('不许上场：','Barred: ')+names([...heroBan]) : ''; }
   g('banbtn').onclick=()=>open({ ids:heroBan, title:L('禁令','Barred heroes'), note:L('点一下禁止上场，再点一下解除。被禁的角色不出现在选人、锦标赛和强度测试里。你开的联机房间也按这份名单来。','Click to bar a hero, click again to allow. Barred heroes are left out of hero lists, tournaments and the power test. Online rooms you create start with this list.'),
-    save(ids){ heroBan=new Set(ids); try{ localStorage.setItem(BAN_KEY, JSON.stringify(ids)); }catch(e){} apply(); if(ONLINE.role()==='host') ONLINE.sendOpt(); } });
+    save(ids){ heroBan=new Set(ids); try{ localStorage.setItem(BAN_KEY, JSON.stringify(ids)); }catch(e){} apply(); } });
   g('banpanel').addEventListener('pointerdown', e=>{ if(e.target===g('banpanel')) close(); });
   addEventListener('keydown', e=>{ if(on && e.key==='Escape'){ close(); e.stopImmediatePropagation(); } }, true);
   show(); renderList('L'); renderList('R');

@@ -16,6 +16,6 @@ registerSkill('devourHeaven', {
 registerHero({ id:'henren', pack:3, color:'#c79bf2', emblem:'jar', name:'狠人大帝', short:'狠人', src:'遮天',
   size:'中', hp:'中', speed:'中', contact:'中',
   skill:{type:'devourHeaven', dmg:'中', range:'中', cd:1.15, gain:0.7, cap:1.0, heal:0.08},
-  desc:'吞天魔功：场上的敌人每掉一成血，不管是谁打掉的，她的伤害永久涨7%，自己还回一口血，最多翻倍。身边一圈紫色是已经吞了多少。队友越能打她长得越快，一个人单挑也在涨，只是慢。',
+  desc:'吞天魔功：场上的敌人每掉一成血，不管是谁打掉的，她的伤害永久涨7%，自己还回一口血，最多翻倍。身边一圈紫色是已经吞了多少。',
   i18n:{name:'The Ruthless Empress', short:'Ruthless', src:'Shrouding the Heavens',
-    desc:'Heaven-Devouring Art: for every 10% of HP any enemy loses, no matter who dealt it, her damage rises 7% for good and she heals a little, up to double. The purple arc shows how much she has taken. Strong allies feed her fastest; alone she still grows, only slower.'} });
+    desc:'Heaven-Devouring Art: for every 10% of HP any enemy loses, no matter who dealt it, her damage rises 7% for good and she heals a little, up to double. The purple arc shows how much she has taken.'} });

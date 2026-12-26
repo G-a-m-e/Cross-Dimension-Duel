@@ -41,6 +41,6 @@ registerSkill('skyChain', {
 registerHero({ id:'chennan', pack:2, color:'#b7b9c9', emblem:'tomb', name:'辰南', src:'神墓',
   size:'中', hp:'高', speed:'中', contact:'中',
   skill:{type:'skyChain', dmg:'中', range:'中', atkCD:1.4, castRange:210, len:92, dur:3.0, bonus:1.1, cd:5.0},
-  desc:'困天索：甩出锁链拴住最近的敌人3秒，对方离他不能超过一段链长，想放风筝也跑不掉。他打被拴住的目标伤害多一成。',
+  desc:'困天索：甩出锁链拴住最近的敌人3秒，对方离他不能超过一段链长。他打被拴住的目标伤害多一成。',
   i18n:{name:'Chen Nan', src:'Shen Mu (Tomb of God)',
-    desc:'Sky-binding chain: chains the nearest enemy for 3s; it cannot get farther from him than the chain is long, so kiting away does not work. His strikes hit a chained target 10% harder.'} });
+    desc:'Sky-binding chain: chains the nearest enemy for 3s; it cannot get farther from him than the chain is long. His strikes hit a chained target 10% harder.'} });

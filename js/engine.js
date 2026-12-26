@@ -44,12 +44,12 @@ const PACK_KEY='ctdz_packs_off';
 let packsOff=(()=>{ try{ return JSON.parse(localStorage.getItem(PACK_KEY))||[]; }catch(e){ return []; } })();
 function heroPack(c){ return c.custom ? -1 : (c.pack||1); }                 // 自制角色（js/custom.js）不属于任何一弹，记作 -1
 function packList(){ return [...new Set(ROSTER.filter(c=>!c.custom).map(heroPack))].sort((a,b)=>a-b); }
-// 禁用的角色：不出现在选人、随机、锦标赛和强度测试里（界面在 js/bans.js）。在别人的组队房间里用房主的那份名单，不用自己的
+// 禁用的角色：不出现在选人、随机、锦标赛和强度测试里（界面在 js/bans.js）
 const BAN_KEY='ctdz_ban';
 let heroBan=(()=>{ try{ const a=JSON.parse(localStorage.getItem(BAN_KEY)); return new Set(Array.isArray(a)?a:[]); }catch(e){ return new Set(); } })();
-function banNow(){ return typeof ONLINE!=='undefined' && ONLINE.me && ONLINE.role()!=='host' ? ONLINE.ban : heroBan; }
 function activeRoster(ban){
-  ban=ban||banNow(); const ok=c=>!c.remote && !ban.has(c.id);                 // remote：联机时对方带来的自制角色，只在那一局里用，不进自己的名单
+  ban=ban||heroBan;                                                          // 联机房间用房主那份，由 js/rooms.js 传进来
+  const ok=c=>!c.remote && !ban.has(c.id);                 // remote：联机时对方带来的自制角色，只在那一局里用，不进自己的名单
   const on=ROSTER.filter(c=>ok(c) && !packsOff.includes(heroPack(c)));
   if(on.length) return on; const all=ROSTER.filter(ok); return all.length ? all : ROSTER.filter(c=>!c.remote);      // 包全关了或者全禁了就当没关，免得界面空掉
 }
@@ -133,7 +133,6 @@ function applyLang(){
   if(window.SETTINGS) SETTINGS.sync();
   if(typeof BANS!=='undefined') BANS.show();
   if(window.touchFold) touchFold();          // 手机选人界面的折叠提示跟着换语言
-  ONLINE.render();
   renderFilters();
   document.querySelectorAll('[data-zh]').forEach(el=>{
     const s = LANG==='en'? el.getAttribute('data-en') : el.getAttribute('data-zh');
@@ -243,6 +242,7 @@ function renderList(side){
       const rest=document.createElement('div');
       rest.innerHTML=`<div class="badges">${badgeRow(c)}</div>
         <div class="desc">${cDesc(c)}</div>${wrLine(c)}`;
+      if(typeof CODEX!=='undefined') CODEX.card(rest, c);           // 设置里打开了才有：应对方法、评价
       el.appendChild(rest);
       el.onclick = ()=>{ if(teams[side].length<MAX_TEAM){ teams[side].push(c.id); renderTeam(side); renderList(side); refreshStart(); } };
       box.appendChild(el);
@@ -271,7 +271,6 @@ function refreshStart(){
   const label=s=> teams[s].length? L(teams[s].length+'人', teams[s].length+' unit'+(teams[s].length>1?'s':'')) : '';
   $('#lpick').textContent=label('L'); $('#rpick').textContent=label('R');
   $('#start').disabled = ffaOn ? ffaIds().length<2 : !(teams.L.length && teams.R.length);
-  ONLINE.sync();                                  // 联机时：把自己这边的队伍发出去，别人那边的不让改
 }
 $('#lsearch').oninput = ()=>renderList('L');
 $('#rsearch').oninput = ()=>renderList('R');
@@ -283,7 +282,7 @@ $('#pvpmode').onchange = (e)=>{ pvpMode=e.target.checked; if(pvpMode){ controlMo
 $('#clearL').onclick = ()=>{ teams.L=[]; renderTeam('L'); renderList('L'); refreshStart(); };
 $('#clearR').onclick = ()=>{ teams.R=[]; renderTeam('R'); renderList('R'); refreshStart(); };
 $('#resetstats').onclick = ()=>{ if(confirm(L('清空所有胜率数据？','Clear all win-rate data?'))){ STATS={}; saveStats(); renderList('L'); renderList('R'); } };
-$('#start').onclick = ()=> ONLINE.me ? ONLINE.hostStart() : startMatch();
+$('#start').onclick = ()=> startMatch();
 
 // ---- 强度测试台交互 ----
 let lastTest=null;   // 存最近一次结果供导出
@@ -682,7 +681,7 @@ function startBattle(){
   else { const LR=[[teams.L,'L'],[teams.R,'R']]; if(Math.random()<0.5) LR.reverse(); LR.forEach(t=>spawn(...t)); }      // 每一步总是排在前面的先动，先动占便宜：每局抛硬币决定哪边排前面
   applyMatchup();
   players={1:null,2:null};
-  if(live){ if(ONLINE.lock) made.forEach((p,i)=>{ p.player=true; p.pnum=i+1; players[i+1]=p; }); }
+  if(live){ if(ONLINE.lock) made.forEach((p,i)=>{ if(i>=ONLINE.drv.men()) return; p.player=true; p.pnum=i+1; players[i+1]=p; }); }
   else if(ffa){ const n=pvpMode?2:controlMode?1:0; for(let i=0;i<n;i++){ const p=fighters[i]; p.player=true; p.pnum=i+1; players[i+1]=p; } }
   else if(controlMode||pvpMode){ const p=fighters.find(f=>f.team==='L'); if(p){ p.player=true; p.pnum=1; players[1]=p; } }
   if(!ffa && pvpMode){ const p=fighters.find(f=>f.team==='R'); if(p){ p.player=true; p.pnum=2; players[2]=p; } }
@@ -847,7 +846,7 @@ function loop(t){
   // 倍速 = 每帧多跑几个物理子步（不拉大单步，避免穿模）
   if(!paused || ONLINE.lock){                         // 联机操控时不能单方面暂停
     if(ONLINE.sim){                                   // 联机对战：固定步长 + 带种子的随机数，两边才能算出同一场。倍速只是多走几步，不影响结果
-      ONLINE.acc+=dt*(ONLINE.lock ? (ONLINE.drv ? ONLINE.drv.rate() : 1) : speedMul); let n=0;            // 联机操控时固定 1 倍速
+      ONLINE.acc+=dt*(ONLINE.lock ? ONLINE.drv.rate() : speedMul); let n=0;            // 联机操控时固定 1 倍速
       while(ONLINE.acc>=1/60 && running && n<20){
         if(ONLINE.lock && !ONLINE.ready()){ ONLINE.acc=Math.min(ONLINE.acc, 1/60); break; }   // 对方这一步的操作还没到：等一下，不往前算
         update(1/60); ONLINE.acc-=1/60; n++; }
@@ -1674,12 +1673,12 @@ function draw(){
     if(f.dodgeT>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r+4,0,6.283);
       ctx.setLineDash([3,5]); ctx.strokeStyle='rgba(190,130,255,.85)'; ctx.lineWidth=2.5; ctx.stroke(); ctx.setLineDash([]); }
     // 玩家操控标记：白色光环 + "你"
-    if(f.player && ONLINE.drv && f.pnum!==ONLINE.drv.num){ ctx.fillStyle=f.color; ctx.font='bold 11px sans-serif'; ctx.textAlign='center'; ctx.fillText(f.pnum+L('号',''), f.x, f.y-f.r-18); }     // 联机大乱斗：别人只标号码，不露冷却
+    if(f.player && ONLINE.drv && f.pnum!==ONLINE.drv.num){ ctx.fillStyle=f.color; ctx.font='bold 11px sans-serif'; ctx.textAlign='center'; ctx.fillText(ONLINE.drv.no(f.pnum)+L('号',''), f.x, f.y-f.r-18); }     // 联机大乱斗：别人只标号码，不露冷却
     else if(f.player){
       ctx.beginPath(); ctx.arc(f.x,f.y,f.r+7,0,6.283);
       ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; ctx.stroke();
       ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
-      ctx.fillText(ONLINE.lock ? (f.pnum===ONLINE.myNum() ? L('你','YOU') : L('对手','FOE')) : pvpMode? ('P'+f.pnum) : L('你','YOU'), f.x, f.y-f.r-14);
+      ctx.fillText(ONLINE.lock ? L('你','YOU') : pvpMode? ('P'+f.pnum) : L('你','YOU'), f.x, f.y-f.r-14);
       // 技能冷却环：转满=就绪(绿)，充能中(金)+剩余秒数
       const cd=skillCD(f);
       if(cd){
@@ -1862,14 +1861,14 @@ function showResultDom(winner){
   $('#result').style.display='flex';
   $('#winnerText').textContent = winner+(ffa && ffa.draw ? '' : L(' 获胜',' wins'));
   $('#rematch').style.display = ONLINE.drv ? 'none' : '';
-  { const b=$('#sharematch'); if(b) b.style.display = window.SHARE && !tour && !ONLINE.me && !ONLINE.drv ? '' : 'none'; }
+  { const b=$('#sharematch'); if(b) b.style.display = window.SHARE && !tour && !ONLINE.drv ? '' : 'none'; }
   const same=window.SHARE ? SHARE.check() : null, shared=$('#sharedNote');       // 从链接重放的：说明和分享的那一局对不对得上
   if(shared){ shared.style.display=same===null?'none':''; shared.textContent=same===null ? '' : same ? L('和分享的那一局结果一致','Same result as the shared match') : L('和分享的那一局结果不一样（浏览器不同）','Different result from the shared match (different browser)'); }
   if(ffa){ const box=$('#statLine'); box.innerHTML='';                       // 大乱斗：列名次，不算进胜率（人数不同，胜率没法和 1v1 放一起比）
     ffa.rank.forEach((r,k)=>{ const d=document.createElement('div'); d.style.cssText='display:flex;gap:10px;justify-content:center;align-items:center;margin:3px 0';
       const me=ONLINE.drv && r.idx.includes(ONLINE.drv.num-1); const dot=document.createElement('span'); dot.style.cssText='flex:0 0 10px;height:10px;border-radius:50%;background:'+TEAM_COL[r.team];
       const t=document.createElement('span'); if(me||r.place===1) t.style.cssText='font-weight:700;color:var(--text)';
-      const who=i=>nm(ffa.ids[i])+(ONLINE.drv ? (ONLINE.drv.num===i+1 ? L('（你）',' (you)') : L('（'+(i+1)+'号）',' (player '+(i+1)+')')) : '');
+      const who=i=>nm(ffa.ids[i])+(ONLINE.drv ? (ONLINE.drv.num===i+1 ? L('（你）',' (you)') : i>=ONLINE.drv.men() ? L('（人机）',' (bot)') : L('（'+ONLINE.drv.no(i+1)+'号）',' (player '+ONLINE.drv.no(i+1)+')')) : '');
       t.textContent=placeText(r)+(ffa.team ? teamNm(r.team)+L('：',': ') : '')+r.idx.map(who).join(L('、',', '))+(r.t===undefined ? '' : L('　撑了 '+r.t.toFixed(1)+' 秒','  lasted '+r.t.toFixed(1)+'s'));
       d.appendChild(dot); d.appendChild(t); box.appendChild(d); });
     return; }
@@ -1884,7 +1883,7 @@ $('#pause').onclick=()=>{ paused=!paused; $('#pause').textContent=paused?L('继�
 function setSpeed(m){ if(ONLINE.lock) m=1; speedMul=m; $('#speed').textContent=L('倍速 ×','Speed ×')+m; }
 $('#speed').onclick=()=>setSpeed(speedMul===1?2:speedMul===2?4:speedMul===4?8:1);
 $('#back').onclick=()=>backToSelect();
-$('#rematch').onclick=()=> ONLINE.me ? ONLINE.hostStart() : startMatch();   // 联机时由房主重开，两边一起
+$('#rematch').onclick=()=> startMatch();
 $('#rechoose').onclick=()=>backToSelect();
 // 导出对阵树：离屏 2 倍重画，直接得到一张能发的高清图，不用手动截屏
 $('#dlbracket').onclick=()=>{
@@ -2135,7 +2134,7 @@ function recBegin(kind, go){
 // 开一场普通对局（开始对战 / 再战）
 function startMatch(seed){
   // 自动对战都用带种子的随机数：同样的阵容、地图、种子打出来是同一局，分享链接靠它（js/share.js）。有人操控的局做不到
-  if(!ONLINE.sim){ if(!controlMode && !pvpMode && !ONLINE.me) ONLINE.solo(typeof seed==='number' ? seed : undefined); if(window.SHARE) SHARE.mark(); }
+  if(!ONLINE.sim){ if(!controlMode && !pvpMode) ONLINE.solo(typeof seed==='number' ? seed : undefined); if(window.SHARE) SHARE.mark(); }
   recBegin('match', isTurbo=>{ startBattle(); if(isTurbo) turboLoop(); });
 }
 const AUTOREC_KEY='ctdz_autorec';
@@ -2628,8 +2627,7 @@ function renderMaps(){
     const b=document.createElement('button');
     b.textContent=mName(m);
     if(curMap && curMap.id===m.id) b.className='primary';
-    b.onclick=()=>{ if(ONLINE.me && ONLINE.role()!=='host') return;     // 联机时地图由房主选
-      applyMap(m); renderMaps(); if(ONLINE.me){ ONLINE.remote.L=null; ONLINE.sync(); } };
+    b.onclick=()=>{ applyMap(m); renderMaps(); };
     box.appendChild(b);
   });
   const d=$('#mapdesc');

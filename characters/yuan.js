@@ -23,6 +23,6 @@ registerSkill('lieyuan', {
 registerHero({ id:'yuan', pack:3, color:'#a9c4f5', emblem:'rows', name:'元', src:'雪鹰领主',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:150,
   skill:{type:'lieyuan', dmg:'中', range:'大', cd:1.15, each:0.8, max:6, every:2.5},
-  desc:'列元术：他的一次出手会列成并排的几道，每道伤害不高，但各算一次命中。开局2道，每2.5秒多列1道，最多6道。挡单次攻击的护体和闪避对他很有效，拖久了挡不过来。',
+  desc:'列元术：他的一次出手会列成并排的几道，每道伤害不高，但各算一次命中。开局2道，每2.5秒多列1道，最多6道。',
   i18n:{name:'Yuan', src:'Lord Xue Ying',
-    desc:'Array technique: each attack is drawn up into several parallel bolts, weak individually but each a separate hit. He starts with 2 and adds one every 2.5s, up to 6. Blocks and dodges that stop single hits work well early; later there are too many to stop.'} });
+    desc:'Array technique: each attack is drawn up into several parallel bolts, weak individually but each a separate hit. He starts with 2 and adds one every 2.5s, up to 6.'} });

@@ -16,6 +16,6 @@ registerSkill('goldenBody', {
 registerHero({ id:'muchen', pack:3, color:'#f5d06b', emblem:'pagoda', name:'牧尘', src:'大主宰',
   size:'中', hp:'中', speed:'中', contact:'中',
   skill:{type:'goldenBody', dmg:'中', range:'中', cd:1.0, formCD:5, formT:3.5, grow:0.7, formDmg:1.5, take:0.7},
-  desc:'不朽金身：每5秒变成一尊金身，持续3.5秒。金身期间个头大七成，伤害多五成，受到的伤害只有七成。金身的时候别跟他硬碰，等它收了再打；他的问题是金身之外只是个普通近战。',
+  desc:'不朽金身：每5秒变成一尊金身，持续3.5秒。金身期间个头大七成，伤害多五成，受到的伤害只有七成。',
   i18n:{name:'Mu Chen', src:'The Great Ruler',
-    desc:'Immortal golden body: every 5s he becomes a golden giant for 3.5s. In that form he is 70% bigger, deals 50% more damage and takes 70% of incoming damage. Do not trade with the giant; wait for it to end. Outside it he is an ordinary brawler.'} });
+    desc:'Immortal golden body: every 5s he becomes a golden giant for 3.5s. In that form he is 70% bigger, deals 50% more damage and takes 70% of incoming damage.'} });

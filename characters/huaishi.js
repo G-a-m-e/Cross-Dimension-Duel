@@ -41,6 +41,6 @@ registerSkill('abyssSun', {
 registerHero({ id:'huaishi', pack:2, color:'#ff9f45', emblem:'sun', name:'槐诗', src:'天启预报',
   size:'中', hp:'高', speed:'中', contact:'中',
   skill:{type:'abyssSun', dmg:'中', range:'小', cd:1.2, rise:4, base:3, ramp:0.9, maxDps:26},
-  desc:'深渊烈日：开打4秒后，一轮黑色的烈日升起，场上所有敌人不管躲在哪都持续掉血，而且越烧越疼。躲不掉也挡不住，召唤物只吃一半。他本人只是普通近战，但对面必须在被烧干之前解决他。',
+  desc:'深渊烈日：开打4秒后，一轮黑色的烈日升起，场上所有敌人不管躲在哪都持续掉血，而且越烧越疼。躲不掉也挡不住，召唤物只吃一半。',
   i18n:{name:'Huai Shi', src:'Apocalypse Forecast',
-    desc:'Abyssal Sun: four seconds in, a black sun rises and every enemy on the field burns wherever it hides, harder the longer it lasts. It cannot be dodged or blocked; summons take half. He is an ordinary brawler himself, but the other side has to finish him before it burns out.'} });
+    desc:'Abyssal Sun: four seconds in, a black sun rises and every enemy on the field burns wherever it hides, harder the longer it lasts. It cannot be dodged or blocked; summons take half.'} });

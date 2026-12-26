@@ -45,6 +45,6 @@ registerSkill('nineDragons', {
 registerHero({ id:'linfeng', pack:2, color:'#b388eb', emblem:'serpent', name:'林枫', src:'绝世武神',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:170,
   skill:{type:'nineDragons', cd:3.6, gap:0.16, speed:330, bite:8, devour:0.03},
-  desc:'九龙天噬：武魂放出九条黑龙依次扑向敌人，会追踪。每咬中一口除了伤害，还吞掉对方3%的血量上限，其中一半补到自己身上。血越厚的对手被吞得越多。',
+  desc:'九龙天噬：武魂放出九条黑龙依次扑向敌人，会追踪。每咬中一口除了伤害，还吞掉对方3%的血量上限，其中一半补到自己身上。',
   i18n:{name:'Lin Feng', src:'Peerless Martial God',
-    desc:'Nine Dragons Devouring: his martial soul sends nine black dragons at the enemy one after another, and they home in. Each bite deals damage and also devours 3% of the target\'s max HP, half of which is added to his own. The tankier the opponent, the more there is to eat.'} });
+    desc:'Nine Dragons Devouring: his martial soul sends nine black dragons at the enemy one after another, and they home in. Each bite deals damage and also devours 3% of the target\'s max HP, half of which is added to his own.'} });

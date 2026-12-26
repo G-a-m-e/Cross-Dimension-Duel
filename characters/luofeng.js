@@ -25,6 +25,6 @@ registerSkill('chargeNuke', {
 registerHero({ id:'luofeng', color:'#8b5cf6', emblem:'starburst', name:'罗峰', src:'吞噬星空',
     size:'中', hp:'高', speed:'中', contact:'低',
     skill:{type:'chargeNuke', chargeTime:10.081, perEnemy:0.25, minCharge:6.66},
-    desc:'终极力道：蓄力 10.081 秒，一刀秒杀最近敌人。敌人越多蓄得越快，但最快也要 6.66 秒。前期是空气，攒满则一击致命，拖到读条就赢。' ,
+    desc:'终极力道：蓄力 10.081 秒，一刀秒杀最近敌人。敌人越多蓄得越快，但最快也要 6.66 秒。' ,
     i18n:{name:'Luo Feng', src:'Swallowed Star',
     desc:'Ultimate Force: charges 10.081s then one-shots the nearest enemy. The more enemies, the faster it charges, but never faster than 6.66s.'} });
