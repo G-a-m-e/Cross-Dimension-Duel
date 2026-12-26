@@ -1,13 +1,13 @@
 // js/player.js  音乐播放器（可选模块）：放玩家自己电脑里的歌。设置里打开才会加载这个文件；删掉它，游戏照常能玩。
 // 歌留在玩家自己的设备上，浏览器直接读，不上传也不复制。放自己的歌时，游戏自带的背景音乐让位；暂停或者换回「游戏音乐」它再回来。
 // Chrome / Edge 选过的文件夹会记住（IndexedDB 里存文件夹的句柄），下次打开接着放；其他浏览器不让网页记，每次重新选。
-// 自己的歌不会录进视频：视频里配的还是游戏自带的音乐（js/bgm.js）。
+// 录视频时：勾着「录进视频」就录自己的歌，从开录那一刻放到的地方接着往下；不勾就还是配游戏自带的音乐（js/bgm.js）。
 (function(){
   const EXT=/\.(mp3|mp4|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i, MAX=10000, SHOW=300, SKEY='ctdz_player_set', NKEY='ctdz_player_now', LKEY='ctdz_player_loud';
   const read=(k,d)=>{ try{ const o=JSON.parse(localStorage.getItem(k)); return o && typeof o==='object' && !Array.isArray(o) ? o : d; }catch(e){ return d; } }, save=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
   const T=(zh,en)=>LANG==='en'?en:zh, el=(tag,p,...kids)=>{ const n=document.createElement(tag); for(const k in p||{}) k==='on' ? Object.keys(p.on).forEach(e=>n.addEventListener(e,p.on[e])) : k in n && k!=='list' ? n[k]=p[k] : n.setAttribute(k,p[k]); n.append(...kids.filter(x=>x!=null)); return n; };
   const phoneVol=/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);      // 苹果手机和平板不让网页改音量，用机身按键
-  const set=Object.assign({mode:'shuffle', vol:0.6, mine:false, playing:true}, read(SKEY,{})), keepSet=()=>save(SKEY,set); if(!['one','order','shuffle'].includes(set.mode)) set.mode='shuffle'; set.vol=Math.max(0,Math.min(1,+set.vol||0));
+  const set=Object.assign({mode:'shuffle', vol:0.6, mine:false, playing:true, film:true}, read(SKEY,{})), keepSet=()=>save(SKEY,set); if(!['one','order','shuffle'].includes(set.mode)) set.mode='shuffle'; set.vol=Math.max(0,Math.min(1,+set.vol||0));
 
   /* ---------- 下一首放什么 ---------- */
   let songs=[], cur=-1, round=new Set(), past=[], ahead=-1, folder='', handle=null, state='', on=true, note='';
@@ -20,9 +20,20 @@
   function before(){ if(set.mode!=='shuffle') return cur=(cur-1+songs.length)%songs.length; while(past.length && past[past.length-1]===cur) past.pop(); cur=past.length ? past.pop() : rnd(pool()); round.add(cur); return cur; }
 
   /* ---------- 放 ---------- */
-  const au=new Audio(); au.preload='auto'; let url='', loads=0, fails=0, startAt=0, gain=1, waiting=false, dir=1, savedAt=0;
-  const live=()=>on && !!url && !au.paused, applyVol=()=>{ au.volume=Math.max(0,Math.min(1,set.vol*gain)); };
-  const yieldBgm=()=>BGM.hush(on && set.mine && songs.length>0 && set.playing);      // 自己的歌在放：游戏音乐只进视频，不出声
+  const au=new Audio(); au.preload='auto'; let url='', loads=0, fails=0, startAt=0, gain=1, /* 这首歌的响度系数 */ waiting=false, dir=1, savedAt=0;
+  const live=()=>on && !!url && !au.paused, applyVol=()=>{ const v=Math.max(0,Math.min(1,set.vol*gain)); if(node){ au.volume=1; node.out.gain.value=v; node.rec.gain.value=films() ? FILM*gain : 0; } else au.volume=v; };
+  const using=()=>on && set.mine && songs.length>0 && set.playing, films=()=>using() && set.film && !phoneVol, yieldBgm=()=>{ BGM.hush(using(), films()); applyVol(); };      // 自己的歌在放：游戏音乐不出声；不录自己的歌时它只进视频
+  // 录进视频。边打边录：歌分两路，一路去喇叭（跟着音量走），一路去录像（音量固定，和音效配得上）。接上以后不能拆，所以真要录了才接
+  const FILM=0.55; let node=null, from=null;
+  function wire(ac, tap){ if(node || phoneVol || !on || !set.film || !songs.length) return; try{ const s=ac.createMediaElementSource(au), out=ac.createGain(), rec=ac.createGain(); s.connect(out); out.connect(ac.destination); s.connect(rec); rec.connect(tap); node={out,rec}; applyVol(); }catch(e){} }
+  // 极速录制：画面是快进算的，声音录完再拼。mark 记住开录时放到哪；film 给出一个「把第几秒到第几秒的歌放进来」的函数，一次只解一首，长视频也不占太多内存
+  function mark(){ from=films() && songs[cur] ? {i:cur, at:startAt || au.currentTime || 0} : null; }
+  function film(){ if(!from || !set.film) return null; const plan=[{i:from.i, off:from.at, t:0}], used=new Set([from.i]); let end=false, have=null;
+    const load=async(c,p)=>{ if(have && have.i===p.i) return have.buf; const s=songs[p.i]; let buf=null; try{ const f=s.file || await s.handle.getFile(); if(!s.bad && await hasSound(f)){ if(!(kf(f) in loud)){ const l=await measure(f,()=>true); if(l!==null){ loud[kf(f)]=l; save(LKEY,loud); } } s.lufs=loud[kf(f)]; buf=await c.decodeAudioData(await f.arrayBuffer()); } }catch(e){} have={i:p.i,buf}; return buf; };
+    const after=i=>{ if(set.mode==='one') return i; if(set.mode==='order') return (i+1)%songs.length; let l=songs.map((s,k)=>k).filter(k=>!used.has(k)); if(!l.length){ used.clear(); l=songs.map((s,k)=>k).filter(k=>k!==i || songs.length===1); } const k=rnd(l); used.add(k); return k; };
+    return async(c, dst, t0, len)=>{ let miss=0; for(let n=0; n<plan.length && !end; n++){ const p=plan[n]; if(p.t>=t0+len) break; if(p.d!==undefined && p.t+p.d<=t0) continue; const buf=await load(c,p); p.d=buf ? Math.max(0,buf.duration-p.off) : 0; if(!buf && ++miss>=8) end=true;
+        if(n===plan.length-1 && p.t+p.d<t0+len) plan.push({i:after(p.i), off:0, t:p.t+p.d}); if(!buf || p.t+p.d<=t0) continue;
+        const s=c.createBufferSource(), g=c.createGain(), skip=Math.max(0,t0-p.t); s.buffer=buf; g.gain.value=FILM*toGain(songs[p.i].lufs); s.connect(g); g.connect(dst); s.start(Math.max(0,p.t-t0), p.off+skip); } }; }
   function remember(){ const s=songs[cur]; if(!s) return; savedAt=Date.now(); save(NKEY,{folder, path:s.path, at:startAt || Math.round(au.currentTime*10)/10, past:past.slice(-30).map(i=>songs[i].path)}); }
   async function play(i, at){ const s=songs[i]; if(!s || !on) return; const me=++loads; startAt=at||0; let f=s.file; if(!f){ try{ f=await s.handle.getFile(); }catch(e){} } if(me!==loads) return;
     if(!f || !(await hasSound(f))){ if(me===loads) bad(s); return; } if(me!==loads) return;
@@ -98,7 +109,8 @@
       U.info=el('div',{className:'dim'}), U.body=el('div',{style:'display:flex;flex-direction:column;gap:10px;min-height:0'}, U.now=el('div',{className:'now'}), el('div',{className:'row',style:'flex-wrap:nowrap'},U.at=el('span',{className:'t'}),U.seek,U.end=el('span',{className:'t'})),
         el('div',{className:'row mid'},ctl('prev',T('上一首','Previous'),prev),ctl('play',T('播放 / 暂停','Play / pause'),toggle,1),ctl('next',T('下一首','Next'),next)),
         el('div',{className:'row mid'},U.mode=el('div',{className:'seg'},...[['shuffle','随机','Shuffle'],['order','顺序','In order'],['one','单曲循环','Repeat one']].map(([v,z,e])=>{ const n=el('button',{textContent:T(z,e),onclick:()=>{ set.mode=v; au.loop=v==='one'||songs.length===1; keepSet(); draw(); }}); n.dataset.v=v; return n; }))),
-        phoneVol ? null : el('div',{className:'row',style:'flex-wrap:nowrap'},el('span',{className:'dim',textContent:T('音量','Volume')}),U.vol), U.find, U.list=el('div',{className:'songs'})), U.note=el('div',{className:'dim'}), el('div',{className:'dim',textContent:T('歌只在你自己的设备上读，不会上传，也不会录进视频。','Songs are only read on your device: never uploaded, never recorded into videos.')})); }
+        phoneVol ? null : el('div',{className:'row',style:'flex-wrap:nowrap'},el('span',{className:'dim',textContent:T('音量','Volume')}),U.vol), U.find, U.list=el('div',{className:'songs'})), U.note=el('div',{className:'dim'}), phoneVol ? null : el('label',{className:'opt',style:'align-self:flex-start'},el('input',{type:'checkbox',checked:set.film,onchange:e=>{ set.film=e.target.checked; keepSet(); yieldBgm(); }}),el('span',{},el('span',{className:'t',textContent:T('录进视频','Record into videos')}),el('span',{className:'s',textContent:T('不勾就配游戏自带的音乐','Off: videos use the game music')}))),
+      el('div',{className:'dim',textContent:T('歌只在你自己的设备上读，不会上传。','Songs are only read on your device, never uploaded.')})); }
   function list(){ const f=found(), n=f.slice(0,SHOW).map(i=>{ const s=songs[i], d=s.path.split('/').slice(0,-1).join(' / '), b=el('button',{className:(i===cur?'on':'')+(s.bad?' bad':''),textContent:s.name,onclick:()=>{ dir=1; note=''; play(go(i)); }}); if(d && d!==folder) b.append(el('i',{textContent:d})); return b; });
     if(f.length>SHOW) n.push(el('div',{className:'dim',textContent:T('还有 '+(f.length-SHOW)+' 首，用搜索找',(f.length-SHOW)+' more: use the search')})); if(!f.length) n.push(el('div',{className:'dim',textContent:T('没有找到','Nothing found')})); const y=U.list.scrollTop; U.list.replaceChildren(...n); U.list.scrollTop=y; }
   function tick(){ if(panel.style.display!=='flex' || drag) return; const d=url && au.duration>0 && Number.isFinite(au.duration) ? au.duration : 0; U.seek.disabled=!d; U.seek.max=d||1; U.seek.value=startAt||au.currentTime||0; U.at.textContent=clock(startAt||au.currentTime); U.end.textContent=d?clock(d):'-:--'; }
@@ -116,6 +128,6 @@
 
   // 设置里的开关：关掉就停、收起按钮，游戏音乐回来；歌单留着，再打开还在
   function enable(yes){ on=yes; open.style.display=yes?'':'none'; keys(yes); if(!yes){ loads++; if(url) remember(); au.pause(); shut(); media(); } else if(songs.length && set.mine && set.playing){ if(url) start(); else play(cur<0?following(false):cur,startAt); } else if(!songs.length) wake(); yieldBgm(); draw(); }
-  window.PLAYER={ enable, open:show, relang:()=>{ if(panel.style.display==='flex') draw(); else lang=''; }, fromFiles, next, prev, toggle, info:()=>({on, live:live(), songs:songs.length, cur, name:songs[cur]&&songs[cur].name, mine:set.mine, mode:set.mode, gain, vol:au.volume, at:au.currentTime, dur:au.duration}) };
+  window.PLAYER={ wire, mark, film, films, enable, open:show, relang:()=>{ if(panel.style.display==='flex') draw(); else lang=''; }, fromFiles, next, prev, toggle, info:()=>({on, live:live(), songs:songs.length, cur, name:songs[cur]&&songs[cur].name, mine:set.mine, mode:set.mode, gain, vol:au.volume, at:au.currentTime, dur:au.duration}) };
   applyVol(); enable(true);
 })();

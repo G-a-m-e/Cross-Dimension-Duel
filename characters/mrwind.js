@@ -3,8 +3,8 @@ registerSkill('gale', {
   ai:'chase', init:(s)=>0, state:()=>({v0:0, idle:0}),
   badges:(s,L,T)=>[L('每秒加速','Speeds up every second'), L('撞多深疼多少','Damage by depth')],
   tick(f, dt, s){
-    // 由人操控时：一直绕着跑不撞人就能白攒速度，所以 4 秒没碰到敌人就先不加速，撞上了再接着加。电脑操控的不受影响
-    if(f.player){ const e=f.nearestEnemy(); if(e && Math.hypot(e.x-f.x,e.y-f.y) < e.r+f.r+3) f.sk.idle=0; else f.sk.idle+=dt; if(f.sk.idle>s.idleStop) return; }
+    // 一直绕着跑不撞人不能白攒速度：4 秒没碰到敌人就先不加速，撞上了再接着加
+    const e=f.nearestEnemy(); if(e && Math.hypot(e.x-f.x,e.y-f.y) < e.r+f.r+3) f.sk.idle=0; else f.sk.idle+=dt; if(f.sk.idle>s.idleStop) return;
     f.speed+=s.accel*dt; },
   draw(f, ctx, s){
     const sp=Math.hypot(f.vx,f.vy)||1, n=Math.min(5, Math.floor(f.speed/90));
@@ -16,6 +16,6 @@ registerSkill('gale', {
 registerHero({ id:'mrwind', pack:3, color:'#bfe9f2', emblem:'gust', name:'风先生', src:'原创·哈利',
   size:'小', hp:'高', speed:'中', contact:'低', windRam:2.4, contactCD:0.5,
   skill:{type:'gale', accel:32, idleStop:4},
-  desc:'疾风：没有技能，撞击也很轻，但他每秒都在变快，没有上限。撞人的时候，身体撞进对方多少像素，就额外造成2.4倍于此的伤害。由人操控时，4秒没撞到人就暂停加速。',
+  desc:'疾风：没有技能，撞击也很轻，但他每秒都在变快，没有上限。撞人的时候，身体撞进对方多少像素，就额外造成2.4倍于此的伤害。4秒没撞到人就先不加速，撞到了再接着加。',
   i18n:{name:'Mr. Wind', src:'Original by Harry',
-    desc:'Gale: no skill and a light ram, but he gets faster every second with no cap. When he rams, every pixel his body sinks into the target deals 2.4 extra points of damage. Under player control, 4s without a ram pauses the speed gain.'} });
+    desc:'Gale: no skill and a light ram, but he gets faster every second with no cap. When he rams, every pixel his body sinks into the target deals 2.4 extra points of damage. 4s without a ram pauses the speed gain until he rams again.'} });

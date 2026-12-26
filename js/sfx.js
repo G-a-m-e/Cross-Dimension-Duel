@@ -150,11 +150,11 @@
   const strike=(k, x, ty)=>{ if(!CAST[ty] || !cast(ty,x)) play(OF[k]||'beam', 0.45, x); };
 
   // 实时录像要的那条音轨：音乐、音效哪个开着就有哪个，都关着就没有音轨
-  function stream(){ if(!on && !BGM.isOn()) return null; try{ return BGM.track(); }catch(e){ return null; } }
+  function stream(){ if(!on && !BGM.isOn() && !(window.PLAYER && PLAYER.films())) return null; try{ return BGM.track(); }catch(e){ return null; } }
 
   // 极速录制收尾：把记下来的声音合成并编成 AAC。分段合成，锦标赛那种很长的录像也不会占太多内存。编不了就返回 null（视频没有声音）
   async function encode(ev, secs){
-    const music=BGM.isOn(); if(!on) ev=[];
+    const own=window.PLAYER ? PLAYER.film() : null, music=own || BGM.isOn(); if(!on) ev=[];      // own：玩家在放自己的歌，而且要录进视频
     if(!music && !ev.length || !window.AudioEncoder || !window.AudioData || !window.OfflineAudioContext) return null;
     const cfg={ codec:'mp4a.40.2', sampleRate:RATE, numberOfChannels:2, bitrate:128000 };
     try{
@@ -162,9 +162,9 @@
       const R={ samples:[], desc:null, rate:RATE }; let bad=null;
       const enc=new AudioEncoder({ error:e=>{ bad=e; }, output:(c,m)=>{ const d=m && m.decoderConfig && m.decoderConfig.description; if(d) R.desc=new Uint8Array(d.buffer ? d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength) : d.slice(0)); const b=new Uint8Array(c.byteLength); c.copyTo(b); R.samples.push(b); } });
       enc.configure(cfg);
-      const song=music ? await BGM.render(RATE) : null, STEP=30, PRE=2, end=Math.round(secs*RATE);
+      const song=music && !own ? await BGM.render(RATE) : null, STEP=30, PRE=2, end=Math.round(secs*RATE);
       for(let s=0; s*RATE<end && !bad; s+=STEP){
-        const from=Math.max(0,s-PRE), len=Math.min(end, (s+STEP)*RATE)-from*RATE, c=new OfflineAudioContext(2, len, RATE), [g,k]=master(c), nb=noiseOf(c), lim=c.createDynamicsCompressor(); lim.threshold.value=-3; lim.ratio.value=20; lim.attack.value=0.001; lim.release.value=0.08; const top=c.createGain(); top.gain.value=0.9; lim.connect(top); top.connect(c.destination); k.connect(lim); if(song){ const v=c.createGain(); v.gain.value=0.8; v.connect(lim); BGM.put(c, v, song, from); }
+        const from=Math.max(0,s-PRE), len=Math.min(end, (s+STEP)*RATE)-from*RATE, c=new OfflineAudioContext(2, len, RATE), [g,k]=master(c), nb=noiseOf(c), lim=c.createDynamicsCompressor(); lim.threshold.value=-3; lim.ratio.value=20; lim.attack.value=0.001; lim.release.value=0.08; const top=c.createGain(); top.gain.value=0.9; lim.connect(top); top.connect(c.destination); k.connect(lim); if(song){ const v=c.createGain(); v.gain.value=0.8; v.connect(lim); BGM.put(c, v, song, from); } if(own) await own(c, lim, from, len/RATE);
         for(const [t,kind,v,p,q] of ev) if(t>=from && t<s+STEP) voice(c, g, nb, kind, t-from, v, p, q);
         const buf=await c.startRendering(), skip=(s-from)*RATE, n=len-skip, L0=buf.getChannelData(0), R0=buf.getChannelData(1);
         for(let i=0;i<n;i+=RATE){ const m=Math.min(RATE,n-i), d=new Float32Array(m*2); d.set(L0.subarray(skip+i,skip+i+m),0); d.set(R0.subarray(skip+i,skip+i+m),m);

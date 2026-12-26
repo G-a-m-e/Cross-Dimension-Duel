@@ -2283,7 +2283,7 @@ async function turboStart(){
     });
     T.enc.configure(cfg);
   }catch(e){ console.warn('turbo-record unavailable:', e); return false; }
-  turbo=T;
+  turbo=T; if(window.PLAYER) PLAYER.mark();
   const d=$('#recdot'); if(d){ d.style.display=''; d.textContent=L('● 极速录制','● TURBO REC'); }
   return true;
 }

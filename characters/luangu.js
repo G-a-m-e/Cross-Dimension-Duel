@@ -9,7 +9,7 @@ registerSkill('defiant', {
   // 站起来：满血，而且比上一条命更强。增强没有上限
   onRise(f, s){ const k=f.sk; k.rises++; f.maxHp*=1+s.hpRise; f.hp=f.maxHp; f.dmgMult*=1+s.rise; f.contact*=1+s.rise; f.dodgeT=Math.max(f.dodgeT,0.5); k.flash=0.6; },
   // 攒复活次数放在 tickAlways：躺在地上、被封印的时候也照样在攒
-  tickAlways(f, dt, s){ const k=f.sk; if(!f.alive()) return; k.acc+=dt; if(k.acc>=s.every){ k.acc-=s.every; if(!f.player || k.lives<s.playerCap) k.lives++; } },    // 由人操控时最多存 playerCap 次：不然靠跑就能攒出用不完的命
+  tickAlways(f, dt, s){ const k=f.sk; if(!f.alive()) return; k.acc+=dt; if(k.acc>=s.every){ k.acc-=s.every; if(k.lives<s.cap) k.lives++; } },    // 最多存 cap 次：不然靠跑就能攒出用不完的命
   tick(f, dt, s){ if(f.sk.flash>0) f.sk.flash-=dt; basicAttack(f, dt, s); },
   draw(f, ctx, s){
     const k=f.sk, n=Math.min(k.lives, 8);
@@ -22,7 +22,7 @@ registerSkill('defiant', {
 });
 registerHero({ id:'luangu', pack:3, color:'#f0a35a', emblem:'phoenix', name:'乱古大帝', short:'乱古', src:'遮天',
   size:'中', hpRaw:60, speed:'快', contact:'低', revive:{hpFrac:0.01, times:9999},
-  skill:{type:'defiant', dmg:'低', range:'小', cd:1.0, every:5, down:2.4, quick:0.75, minDown:0.6, rise:0.3, hpRise:0.25, playerCap:2},
-  desc:'屡败屡战：每5秒攒一次复活（头顶的圆点），倒下后在地上躺一会儿就满血爬起来，伤害涨三成、血量涨两成半，没有上限。躺的时间一次比一次短，最短0.6秒，躺着的时候谁也打不着他。由人操控时最多存两次复活。',
+  skill:{type:'defiant', dmg:'低', range:'小', cd:1.0, every:5, down:2.4, quick:0.75, minDown:0.6, rise:0.3, hpRise:0.25, cap:2},
+  desc:'屡败屡战：每5秒攒一次复活（头顶的圆点），倒下后在地上躺一会儿就满血爬起来，伤害涨三成、血量涨两成半，没有上限。躺的时间一次比一次短，最短0.6秒，躺着的时候谁也打不着他。最多存两次复活。',
   i18n:{name:'Emperor Luangu', short:'Luangu', src:'Shrouding the Heavens',
-    desc:'Beaten but unbowed: he banks one revive every 5s (the dots over his head); when he falls he lies down briefly, then rises at full HP with 30% more damage and 25% more HP, with no cap. Each time he is down for less, down to 0.6s, and nothing can hit him while he is down. Under player control he banks at most two revives.'} });
+    desc:'Beaten but unbowed: he banks one revive every 5s (the dots over his head); when he falls he lies down briefly, then rises at full HP with 30% more damage and 25% more HP, with no cap. Each time he is down for less, down to 0.6s, and nothing can hit him while he is down. He banks at most two revives.'} });
