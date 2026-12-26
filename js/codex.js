@@ -1,6 +1,6 @@
 // js/codex.js  百科：每个角色的描述、应对方法、评价。右上角「百科」打开。
 // 角色文件里的 desc 只写技能怎么运作；怎么对付他、好不好用，都写在这里。选人界面默认不显示这两样，设置里可以打开。
-// 每行：id:[应对方法中文, 英文, 评价中文, 英文]，每个角色四项都要写。评价按 js/winrates 的胜率表来，别凭感觉。规则（比如由人操控时的限制）写在描述里，不写在评价里。
+// 每行：id:[应对方法中文, 英文, 评价中文, 英文]，每个角色四项都要写。评价按 js/winrates 的胜率表来，别凭感觉。规则写在描述里，不写在评价里。
 const CODEX_TEXT={
   jishi:["别跟他硬撞。用减速、束缚或护盾拖住他，或者保持距离慢慢磨。", "Do not trade rams with him. Slow, bind or shield against him, or keep your distance and wear him down.", "没有技能，全靠身板。放风筝的大多甩不开他，碰上厚护盾就吃力。", "No skill at all, just raw stats. Most kiters cannot shake him, but thick shields give him trouble."],
   jining:["齐射打完、六把剑重新长出来之前是空窗，这时候贴上去。血厚的能硬吃一轮，召唤物和分身能替你挡剑。", "Close in after a volley, before the six swords grow back. Tanks can absorb a round, and summons can soak up the blades.", "单发不疼，胜在六把剑一起追过来。单挑和团战差不多，很少碾压谁，也很少被谁碾压。", "Each blade is light; the strength is six homing in together. About the same in duels and teams. He rarely crushes anyone and is rarely crushed."],

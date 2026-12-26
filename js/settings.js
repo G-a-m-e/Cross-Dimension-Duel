@@ -6,7 +6,7 @@
     const mark=(id,v)=>g(id).querySelectorAll('button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===v); b.setAttribute('aria-pressed', b.dataset.v===v); });
     mark('setlang', LANG); mark('settheme', themeMode); g('themehint').style.display = themeMode==='time' ? '' : 'none';
     g('setmusic').checked=BGM.isOn(); g('setsfx').checked=SFX.isOn(); g('setko').checked=koCam; g('setnum').checked=showNums; g('settip').checked=CODEX.show.tip; g('setsay').checked=CODEX.show.note; }
-  pick('setlang', v=>{ LANG=v; save(LANG_KEY,v); applyLang(); });
+  pick('setlang', v=>{ LANG=v; save(LANG_KEY,v); applyLang(); if(window.PLAYER) PLAYER.relang(); });
   pick('settheme', v=>{ themeMode=v; save(THEME_KEY,v); applyTheme(); });
   g('setmusic').onchange=()=>{ if(g('setmusic').checked!==BGM.isOn()) BGM.toggle(); };
   g('setsfx').onchange=()=>SFX.set(g('setsfx').checked);
@@ -18,9 +18,14 @@
   try{ matchMedia('(prefers-color-scheme: light)').addEventListener('change', again); }catch(e){} setInterval(again, 30000);
   const p=g('setpanel'), close=()=>{ p.style.display='none'; };
   let held=false;                                          // 对战中打开设置：先暂停，关掉再继续
-  const shut=()=>{ close(); if(held){ held=false; if(paused && running) g('pause').click(); } };
-  g('settings').onclick=()=>{ sync(); p.style.display='flex'; if(running && !paused && !ONLINE.lock && !(ONLINE.sim && ONLINE.sim!=='solo')){ held=true; g('pause').click(); } };
+  const hold=()=>{ if(running && !paused && !ONLINE.lock && !(ONLINE.sim && ONLINE.sim!=='solo')){ held=true; g('pause').click(); } }, release=()=>{ if(held){ held=false; if(paused && running) g('pause').click(); } };
+  const shut=()=>{ close(); release(); };
+  g('settings').onclick=()=>{ sync(); p.style.display='flex'; hold(); };
   g('setclose').onclick=shut; p.addEventListener('pointerdown', e=>{ if(e.target===p) shut(); });
   addEventListener('keydown', e=>{ if(p.style.display!=='flex') return; if(e.key==='Escape') shut(); e.stopImmediatePropagation(); }, true);
-  window.SETTINGS={ sync };
+  window.SETTINGS={ sync, hold, release };
+  // 音乐播放器是可选模块（js/player.js）：打开才加载，平时不占任何东西
+  const PKEY='ctdz_player', want=()=>{ try{ return localStorage.getItem(PKEY)==='1'; }catch(e){ return false; } }, box=g('setplayer');
+  const load=()=>{ if(window.PLAYER){ PLAYER.enable(box.checked); return; } if(!box.checked) return; const s=document.createElement('script'); s.src='js/player.js?v='+VERSION; s.onload=()=>{ if(!box.checked) PLAYER.enable(false); }; s.onerror=()=>{ box.checked=false; }; document.head.appendChild(s); };
+  box.checked=want(); box.onchange=()=>{ save(PKEY, box.checked?'1':'0'); load(); }; if(document.readyState==='complete') load(); else addEventListener('load', load);
 })();

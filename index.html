@@ -102,6 +102,8 @@
   .side.L .chip{border-left:3px solid var(--accent)}
   .side.R .chip{border-left:3px solid var(--red)}
   .list{overflow-y:auto;max-height:40vh;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+  .filt{display:flex;flex-wrap:wrap;gap:3px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:6px 7px;margin:0 0 8px}
+  .filt button{padding:3px 6px;font-size:12px;border-color:transparent;background:none;border-radius:7px;color:var(--dim)} .filt button.primary{background:var(--accent);color:var(--on-accent)}
   .card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;
     padding:9px 10px;cursor:pointer;transition:border-color .12s,background-color .12s,transform .12s}
   .card:hover{border-color:var(--dim)}
@@ -173,7 +175,7 @@
     h1{font-size:16px}
     #topbar .tools{flex-wrap:wrap}
     #topbar button{white-space:nowrap;padding:8px 10px}
-    #filters .chip, #filters button{padding:7px 10px;font-size:13px}
+    .filt button{padding:7px 10px;font-size:13px}
     /* 选人：左右两队上下排，一次只展开一队的角色列表（点队伍标题切换），卡片就能用整行的宽度 */
     .picker{grid-template-columns:1fr;gap:8px}
     .side h2{cursor:pointer;margin-bottom:6px;align-items:center}
@@ -231,6 +233,7 @@
       <div class="field"><span class="lab" data-zh="声音" data-en="Sound"></span><div class="body">
           <label class="opt"><input type="checkbox" id="setmusic"><span><span class="t" data-zh="背景音乐" data-en="Music"></span><span class="s" data-zh="开着时也会录进视频" data-en="Also recorded into videos when on"></span></span></label>
           <label class="opt"><input type="checkbox" id="setsfx"><span><span class="t" data-zh="打击音效" data-en="Hit sounds"></span><span class="s" data-zh="开着时也会录进视频" data-en="Also recorded into videos when on"></span></span></label>
+          <label class="opt"><input type="checkbox" id="setplayer"><span><span class="t" data-zh="音乐播放器" data-en="Music player"></span><span class="s" data-zh="放自己电脑里的歌，右上角多一个 ♪" data-en="Play your own songs; adds a ♪ button at the top right"></span></span></label>
         </div></div>
       <div class="field"><span class="lab" data-zh="画面" data-en="Effects"></span><div class="body">
           <label class="opt"><input type="checkbox" id="setko"><span><span class="t" data-zh="KO 慢镜头" data-en="KO slow motion"></span><span class="s" data-zh="最后一击放慢并推近" data-en="Slows down and zooms in on the final blow"></span></span></label>
@@ -291,7 +294,6 @@
 
   <!-- ============ 选人界面 ============ -->
   <div id="select">
-    <div id="filters" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px"></div>
     <div class="picker" data-show="L">
       <div class="side L">
         <h2 data-side="L"><span><span data-zh="左方队伍" data-en="Left Team">左方队伍</span><span class="fold"></span></span> <span class="muted" id="lpick"></span></h2>
@@ -402,7 +404,7 @@
 <script>
 // 版本号：V年.月.日+字母，同一天再发就换下一个字母，每天从 A 开始。主界面「胜率数据」那行右边显示的就是它。
 // 每个文件都带着版本号加载，浏览器不会拿旧缓存来凑，所以显示哪个版本，跑的就是哪个版本。
-const VERSION='V2026.12.26K';
+const VERSION='V2026.12.26L';
 function tag(src){ document.write('<scr'+'ipt src="'+src+'?v='+VERSION+'"><\/scr'+'ipt>'); }
 document.getElementById('version').textContent=VERSION;
 ['js/emblems.js', 'js/balance.js', 'js/matchup.js', 'js/teambalance.js', 'js/solobalance.js', 'js/aipick.js', 'js/tags.js', 'js/bonds.js', 'js/winrates.js', 'js/bgm.js', 'js/sfx.js', 'js/dmath.js', 'js/online.js', 'js/pinyin.js', 'js/engine.js', 'js/fx.js', 'js/touch.js', 'js/script.js', 'js/custom.js', 'js/mapmaker.js', 'js/direct.js', 'js/rooms.js', 'js/bans.js', 'js/codex.js', 'js/settings.js', 'js/share.js'].forEach(tag);

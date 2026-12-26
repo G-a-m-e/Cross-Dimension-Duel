@@ -200,7 +200,7 @@ function heroAvatar(c, px){
   return cv;
 }
 // 选人界面顶上的筛选：按弹、按定位各选一个（再点一次取消），两边的列表一起筛
-const listFilter={pack:0, tag:''};
+const listFilter={L:{pack:0, tag:''}, R:{pack:0, tag:''}};
 const TAG_NAMES={melee:['近战','Melee'], ranged:['远程','Ranged'], summon:['召唤','Summoner'], growth:['成长','Scaling'], control:['控制','Control'], tank:['肉盾','Tank']};
 function heroTags(c){
   const ai=c.ai || (SKILLS[c.skill.type]||{}).ai || 'chase';
@@ -208,24 +208,22 @@ function heroTags(c){
   for(const k in HERO_TAGS) if(HERO_TAGS[k].includes(c.id)) t.push(k);
   return t;
 }
-function renderFilters(){
-  const box=$('#filters'); if(!box) return;
-  const CN=['零','一','二','三','四','五','六','七','八','九','十'];
-  box.innerHTML='';
-  const add=(text,on,fn)=>{ const b=document.createElement('button'); b.textContent=text; if(on) b.className='primary';
-    b.style.cssText='padding:4px 10px;font-size:12px'; b.onclick=()=>{ fn(); renderFilters(); renderList('L'); renderList('R'); }; box.appendChild(b); };
-  const lab=document.createElement('span'); lab.textContent=L('筛选','Filter'); lab.style.cssText='color:var(--dim);font-size:12px;margin-right:2px'; box.appendChild(lab);
-  const packs=packList().filter(n=>!packsOff.includes(n));
-  if(packs.length>1) for(const n of packs) add(L('第'+(CN[n]||n)+'弹','Set '+n), listFilter.pack===n, ()=>{ listFilter.pack = listFilter.pack===n ? 0 : n; });
-  if(ROSTER.some(c=>c.custom && !c.remote)) add(L('自制','Custom'), listFilter.pack===-1, ()=>{ listFilter.pack = listFilter.pack===-1 ? 0 : -1; });
-  else if(listFilter.pack===-1) listFilter.pack=0;
-  for(const k in TAG_NAMES) add(L(TAG_NAMES[k][0],TAG_NAMES[k][1]), listFilter.tag===k, ()=>{ listFilter.tag = listFilter.tag===k ? '' : k; });
+const filterBox={}; for(const k of ['L','R']){ filterBox[k]=document.createElement('div'); filterBox[k].className='filt'; }
+function renderFilters(){                              // 列表最上面的灰块，跟着列表一起滑走；左右各筛各的
+  const CN=['零','一','二','三','四','五','六','七','八','九','十'], packs=packList().filter(n=>!packsOff.includes(n)), own=ROSTER.some(c=>c.custom && !c.remote);
+  for(const side of ['L','R']){
+    const box=filterBox[side], F=listFilter[side]; box.innerHTML=''; if(F.pack===-1 && !own) F.pack=0;
+    const add=(text,on,fn)=>{ const b=document.createElement('button'); b.textContent=text; if(on) b.className='primary'; b.setAttribute('aria-pressed',on); b.onclick=()=>{ fn(); renderFilters(); renderList(side); }; box.appendChild(b); };
+    if(packs.length>1) for(const n of packs) add(L('第'+(CN[n]||n)+'弹','Set '+n), F.pack===n, ()=>{ F.pack = F.pack===n ? 0 : n; });
+    if(own) add(L('自制','Custom'), F.pack===-1, ()=>{ F.pack = F.pack===-1 ? 0 : -1; });
+    for(const k in TAG_NAMES) add(L(TAG_NAMES[k][0],TAG_NAMES[k][1]), F.tag===k, ()=>{ F.tag = F.tag===k ? '' : k; });
+  }
 }
 function renderList(side){
   const q = $(side==='L'?'#lsearch':'#rsearch').value.trim().toLowerCase();
-  const box = $(side==='L'?'#llist':'#rlist');
-  box.innerHTML = '';
-  activeRoster().filter(c=> (!listFilter.pack || heroPack(c)===listFilter.pack) && (!listFilter.tag || heroTags(c).includes(listFilter.tag)))
+  const box = $(side==='L'?'#llist':'#rlist'), F=listFilter[side];
+  box.replaceChildren(filterBox[side]);
+  activeRoster().filter(c=> (!F.pack || heroPack(c)===F.pack) && (!F.tag || heroTags(c).includes(F.tag)))
     .filter(c=> heroMatch(c,q))
     .slice().sort((a,b)=> heroSortKey(a).localeCompare(heroSortKey(b)))
     .forEach(c=>{
@@ -2626,7 +2624,7 @@ function tourAdvance(winnerSide){
 
 /* ---------- 角色包勾选 UI ---------- */
 function renderPacks(){
-  if(listFilter.pack && packsOff.includes(listFilter.pack)) listFilter.pack=0;
+  for(const F of [listFilter.L,listFilter.R]) if(F.pack && packsOff.includes(F.pack)) F.pack=0;
   renderFilters();
   const box=$('#packs'); if(!box) return;
   const CN=['零','一','二','三','四','五','六','七','八','九','十'];

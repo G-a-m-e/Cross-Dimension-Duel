@@ -4,6 +4,7 @@
 (function(){
   const KEY='ctdz_music';
   let on=(()=>{ try{ return localStorage.getItem(KEY)!=='0'; }catch(e){ return true; } })();
+  let comp=null, hushed=false;      // hushed：玩家在放自己的歌（js/player.js），这首只接到录像里，不出声
   let ac=null, master=null, noiseBuf=null, bus=null, tap=null, timer=null, nextT=0, step=0;
   const BPM=150, S16=60/BPM/4;
   const hz=m=>440*Math.pow(2,(m-69)/12);
@@ -77,7 +78,7 @@
   const hiss=c=>{ const b=c.createBuffer(1, c.sampleRate, c.sampleRate), d=b.getChannelData(0); let q=1; for(let i=0;i<d.length;i++){ q=(q*16807)%2147483647; d[i]=q/1073741823.5-1; } return b; };
   // 音乐和音效共用一个声音出口，实时录像时才能一起录进去
   function shared(){ if(!ac){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; ac=new AC(); bus=ac.createGain(); bus.connect(ac.destination); } if(ac.state==='suspended') ac.resume(); return {ac, bus}; }
-  function track(){ if(!shared() || !ac.createMediaStreamDestination) return null; if(!tap){ tap=ac.createMediaStreamDestination(); bus.connect(tap); } return tap.stream.getAudioTracks()[0].clone(); }
+  function track(){ if(!shared() || !ac.createMediaStreamDestination) return null; if(!tap){ tap=ac.createMediaStreamDestination(); bus.connect(tap); if(hushed){ route(); start(); } } return tap.stream.getAudioTracks()[0].clone(); }
   // 极速录制用：前奏 + 循环段放两遍，离线合成一次；长视频就反复放第二遍那段（第一遍的尾音已经叠在里面，接得上）
   const LOOP0=TOTAL*S16, LOOP1=(TOTAL+TOTAL-LOOP_FROM)*S16;
   async function render(rate){ const c=new OfflineAudioContext(2, Math.round(LOOP1*rate), rate), g=c.createGain(), k=c.createDynamicsCompressor(), keep=[ac,master,noiseBuf]; k.threshold.value=-16; k.ratio.value=5; k.attack.value=0.004; k.release.value=0.16; g.gain.value=0.6; g.connect(k); k.connect(c.destination);
@@ -85,13 +86,13 @@
     return c.startRendering(); }
   function put(c, dst, buf, from){ const s=c.createBufferSource(); s.buffer=buf; s.loop=true; s.loopStart=LOOP0; s.loopEnd=LOOP1; s.connect(dst); s.start(0, from<LOOP1 ? from : LOOP0+(from-LOOP0)%(LOOP1-LOOP0)); }
   function start(){
-    if(!on || timer) return;
+    if(!on || timer || (hushed && !tap)) return;
     if((typeof turbo!=='undefined' && turbo) || (typeof headless!=='undefined' && headless)) return;
     try{
       if(!master){
         if(!shared()) return;
-        const comp=ac.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=5; comp.attack.value=0.004; comp.release.value=0.16;
-        master=ac.createGain(); master.gain.value=0.0001; master.connect(comp); comp.connect(bus);
+        comp=ac.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=5; comp.attack.value=0.004; comp.release.value=0.16;
+        master=ac.createGain(); master.gain.value=0.0001; master.connect(comp); route();
         noiseBuf=hiss(ac);     // 不用 Math.random：开局时它是联机两边对好的，音乐不能去动它的顺序
       }
       if(ac.state==='suspended') ac.resume();
@@ -109,9 +110,11 @@
     on=!on; try{ localStorage.setItem(KEY, on?'1':'0'); }catch(e){}
     if(!on) stop(); else start();
   }
-  window.BGM={ start, stop, toggle, isOn:()=>on, shared, track, render, put, isPlaying:()=>!!timer, node:()=>master };
+  function route(){ if(!comp) return; comp.disconnect(); if(!hushed) comp.connect(bus); else if(tap) comp.connect(tap); }
+  function hush(yes){ if(yes===hushed) return; hushed=yes; if(yes && !tap){ stop(); setTimeout(()=>{ if(hushed) route(); },320); } else { route(); start(); } }      // 先淡出再断开，不会「啪」一声
+  window.BGM={ hush, start, stop, toggle, isOn:()=>on, shared, track, render, put, isPlaying:()=>!!timer, node:()=>master };
 
   // 主界面也播：浏览器不允许没有用户操作就出声，所以等第一次点击或按键再开始
-  const first=()=>{ start(); if(timer || !on){ removeEventListener('pointerdown',first,true); removeEventListener('keydown',first,true); } };
+  const first=()=>{ start(); if(timer || !on || hushed){ removeEventListener('pointerdown',first,true); removeEventListener('keydown',first,true); } };
   addEventListener('pointerdown',first,true); addEventListener('keydown',first,true);
 })();

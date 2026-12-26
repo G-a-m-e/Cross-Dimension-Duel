@@ -386,6 +386,9 @@ const CUSTOM=(function(){
     const keep=()=>{ if(!orig) try{ localStorage.setItem(DKEY, JSON.stringify({code,idea})); }catch(e){} };
     // 检查语法；不对就把原因写在 bad 里
     const check=()=>{ bad=''; code=fixCode(code); if(!code){ bad=L('还没有代码','There is no code yet'); return null; } try{ SCRIPT.compile(code); }catch(e){ bad=SCRIPT.say(e); return null; } const d=clean({code,balance:bal}); if(!d) bad=L('这份代码用不了','This code cannot be used'); return d; };
+    // 把找到的打法写回代码的 hero({...}) 里：存下来、发给别人都还在。写完重新读一遍，对不上就算没写成
+    const putAi=v=>{ const i=code.search(/hero\s*\(\s*\{/); if(i<0) return false; const h=code.slice(i), at=/([{,\s]ai\s*:\s*)(['"])[^'"\n]*\2/, n=code.slice(0,i)+(at.test(h) ? h.replace(at,(m,a,q)=>a+q+v+q) : h.replace(/\{/,"{\n  ai: '"+v+"',"));
+      try{ if(headOf(SCRIPT.compile(n).head).ai!==v) return false; }catch(e){ return false; } code=n; keep(); return true; };
     const draw=()=>{ const b=box(), top=b.scrollTop; b.innerHTML='';
       b.appendChild(el('h2',{text:orig?L('编辑代码角色','Edit coded hero'):L('写代码做新机制','Code a new mechanic')}));
       b.appendChild(el('div',{className:'note',text:L('不会写代码也行：先写下想要什么角色，复制提示词发给任意一个 AI，再把它回复的代码粘贴到下面。代码只能用游戏给的功能，碰不到你的电脑和网页，所以别人发来的也可以放心导入。',
@@ -402,8 +405,13 @@ const CUSTOM=(function(){
       b.appendChild(el('div',{className:'mrow'},[ el('button',{className:'primary',text:L('检查并试跑','Check and test'),disabled:busy,onclick:()=>run(async(d,p)=>{ const r=await tryCode(d,p); if(r.err) bad=r.err; else note=L('没有问题。试打 '+r.n+' 局赢了 '+r.w+' 局，平均 '+r.t.toFixed(0)+' 秒一局。','No errors. Won '+r.w+' of '+r.n+' test matches, '+r.t.toFixed(0)+'s each on average.'); })}),
         el('button',{text:L('自动平衡','Auto-balance'),disabled:busy,onclick:()=>run(async(d,p)=>{ SCRIPT.clearErr(); const r=await autoBalance({code,balance:bal},p); if(SCRIPT.err()){ bad=SCRIPT.err(); return; } bal=r.balance; note=L('调好了：血量 ×'+r.balance+'（上场 '+Math.round(d.hp*r.balance)+'），对全体内置角色的胜率约 '+Math.round(r.wr*100)+'%。','Done: HP ×'+r.balance+' ('+Math.round(d.hp*r.balance)+' in play), about '+Math.round(r.wr*100)+'% against all built-in heroes.')
             +(Math.abs(r.wr-0.5)>0.1?L('只调血量拉不平，建议让 AI 改一下伤害或冷却。','HP alone cannot even it out; ask the AI to change the damage or cooldowns.'):''); })}),
+        el('button',{text:L('找最合适的打法','Find the best playstyle'),disabled:busy,onclick:()=>run(async(d,p)=>{ SCRIPT.clearErr(); const now=headOf(SCRIPT.compile(code).head).ai, r=await findAI({code,balance:bal},p); if(SCRIPT.err()){ bad=SCRIPT.err(); return; } if(!r){ note=L('没跑成','Could not run'); return; } const best=r.ai||now, w=Math.round(r.wr*100)+'%';
+          if(best===now) note=L('现在的「'+aiName(now)+'」已经是最合适的，胜率约 '+w+'。','"'+aiName(now)+'" is already the best fit, about '+w+'.');
+          else if(putAi(best)) note=L('换成了「'+aiName(best)+'」，已经写进代码，胜率约 '+w+'（原来的「'+aiName(now)+'」约 '+Math.round(r.own*100)+'%）。打法变了，记得再跑一次自动平衡。','Switched to "'+aiName(best)+'" and wrote it into the code, about '+w+' ("'+aiName(now)+'" was about '+Math.round(r.own*100)+'%). Run auto-balance again after this.');
+          else note=L("最合适的是「"+aiName(best)+"」，请把代码 hero 里的 ai 改成 '"+best+"'。","The best fit is \""+aiName(best)+"\". Set ai to '"+best+"' inside hero in the code."); })}),
         bad && code ? el('button',{text:L('复制错误给 AI','Copy the error for the AI'),onclick:()=>copyText(L('你写的代码在游戏里报错了：','The code you wrote fails in the game: ')+bad+L('\n请改好，只回复完整的一个代码块。现在的代码：\n','\nFix it and answer with the full code in one block. Current code:\n')+'```js\n'+code+'\n```', ok=>told(ok,L('复制好了','Copied')))}) : null ]));
-      b.appendChild(out); b.appendChild(el('div',{className:'note',text:L('血量倍率 ×','HP multiplier ×')+bal}));
+      b.appendChild(out); { let a=''; try{ a=headOf(SCRIPT.compile(fixCode(code)).head).ai; }catch(e){} if(a) b.appendChild(el('div',{className:'note',text:L('打法（AI 操控时怎么走位）：','Playstyle (how the AI moves): ')+aiName(a)})); }
+      b.appendChild(el('div',{className:'note',text:L('血量倍率 ×','HP multiplier ×')+bal}));
       const store=()=>{ if(busy) return null; const d=check(); if(!d){ draw(); return null; } const s=upsert({code,balance:bal}, orig?orig.id:null); if(s && !orig) try{ localStorage.removeItem(DKEY); }catch(e){} return s; };
       b.appendChild(el('div',{className:'mrow',style:'margin-top:12px'},[ el('button',{className:'primary',text:L('保存','Save'),disabled:busy,onclick:()=>{ const s=store(); if(s){ msg=L('已保存「'+s.name+'」','Saved "'+s.name+'"'); list(); } }}),
         el('button',{text:L('保存并下载','Save and download'),disabled:busy,onclick:()=>{ const s=store(); if(s){ download(s); msg=L('已保存「'+s.name+'」','Saved "'+s.name+'"'); list(); } }}),
