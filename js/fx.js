@@ -28,8 +28,9 @@ const FX=(function(){
   /* ---------- 每个人自己的兵器：原点在兵器中点，尖端朝右，L 是全长 ---------- */
   const DK='rgba(16,20,28,.95)', q2=(c,p,col,w)=>{ c.strokeStyle=col; c.lineWidth=w; c.beginPath(); c.moveTo(p[0],p[1]); c.quadraticCurveTo(p[2],p[3],p[4],p[5]); c.stroke(); };
   const ARM={
-    // 林铭：银白软枪，枪杆会弹，枪头是宽叶形，缠着紫电
-    thunderSpear(c,L){ const h=L/2, b=sin(T()*9)*L*0.035; q2(c,[-h,0,0,b*2.4,h-15,0],DK,5); q2(c,[-h,0,0,b*2.4,h-15,0],'rgb(214,220,236)',3); disc(c,-h,0,2.8,'rgb(150,95,230)');
+    // 林铭：银白长枪，枪杆笔直，只有枪尖带一点高频的颤，枪头是宽叶形，缠着紫电
+    thunderSpear(c,L){ const h=L/2; line(c,-h,0,h-13,0,DK,5.4); line(c,-h,0,h-13,0,'rgb(206,213,230)',3.4); line(c,-h+2,-0.9,h-14,-0.9,'rgb(255,255,255)',1); poly(c,[[-h-6,0],[-h,-2.6],[-h+4,0],[-h,2.6]],'rgb(178,130,255)',DK,1); for(const u of [-0.5,-0.36,0.3]) line(c,h*u,0,h*u+4,0,'rgb(120,70,200)',4.2);
+      c.translate(h-14,0); c.rotate(sin(T()*38)*0.022); c.translate(14-h,0);
       for(let i=0;i<4;i++) q2(c,[h-16,0,h-21,4+i*1.5,h-25-i*2,5+i*2+sin(T()*8+i)*2],'rgb(190,60,210)',1.6);
       poly(c,[[h+7,0],[h-3,-6],[h-12,-4],[h-16,0],[h-12,4],[h-3,6]],'rgb(178,130,255)',DK,1.4); line(c,h-14,0,h+4,0,'rgb(255,240,190)',1.6);
       const k=Math.floor(T()*12); bolt(c,h-24,-7,h+8,-3,'205,160,255',.95,k,1.3); bolt(c,h-22,7,h+7,4,'205,160,255',.8,k+5,1.1); },
