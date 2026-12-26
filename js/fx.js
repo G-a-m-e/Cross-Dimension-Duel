@@ -210,7 +210,7 @@ const FX=(function(){
   // 赵千夜：原初之翼，介于实体和灵魂之间的枪魂。平时淡得快看不见，忽隐忽现；出手的那一下才整个显出来。
   // 黑羽中间有枪膛一样的光往外跑，翼腕是一圈准星；后面拖着两层错开的残影，边缘化成黑羽飘散
   const soulWing=(c,f,o)=>{ const t=T(), S=f.r*3.3, on=f.sk.beam?1:0; o.wv=(o.wv||0)+(on-(o.wv||0))*(on?0.35:0.05);
-    const n=0.5+0.5*sin(t*1.7+sin(t*0.9)*2), blink=hs(Math.floor(t*9),3)<0.12?0.45:1, vis=min(1,(0.34+0.36*n)*blink+o.wv*0.75), hot=o.wv>0.3, flap=0.13*sin(t*2.6)-0.22*o.wv, rim=hot?'255,96,120':'196,120,255', pic=wingOf(hot), z=S/WS, wx=WW[0]*S, wy=WW[1]*S, q=S*0.085, m=c.globalAlpha;
+    const n=0.5+0.5*sin(t*1.7+sin(t*0.9)*2), blink=hs(Math.floor(t*9),3)<0.12?0.62:1, vis=min(1,((lit()?0.56:0.74)+(lit()?0.3:0.24)*n)*blink+o.wv*0.6), hot=o.wv>0.3, flap=0.13*sin(t*2.6)-0.22*o.wv, rim=hot?'255,96,120':'196,120,255', pic=wingOf(hot), z=S/WS, wx=WW[0]*S, wy=WW[1]*S, q=S*0.085, m=c.globalAlpha;
     for(const k of [-1,1]) at(c,f.x+k*f.r*0.45,f.y-f.r*0.3,0,()=>{ c.scale(k,1); c.rotate(flap);
       for(const [al,g,dx,r] of [[0.2,1.16,S*0.06*sin(t*2.1),-0.05],[0.3,1.08,-S*0.05*sin(t*1.6),0.04],[1,1,0,0]]){ c.save(); c.translate(dx,0); c.rotate(r); c.scale(z*g,z*g*(1+0.04*sin(t*3+g*9))); c.globalAlpha=m*vis*al; c.drawImage(pic,-WS*0.1,-WS*1.1); c.restore(); }
       for(let i=0;i<feathers.length;i+=2){ const [x,y,g,l]=feathers[i], u=(t*1.4+i*0.137)%1, L=l*S, a=L*(0.1+u*0.55), b=L*(0.22+u*0.55); line(c,x*S+cos(g)*a,y*S+sin(g)*a,x*S+cos(g)*b,y*S+sin(g)*b,rgba(hot?'255,190,190':'225,235,255',vis*(1-u)),1.6); }

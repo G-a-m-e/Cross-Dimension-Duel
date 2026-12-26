@@ -999,6 +999,7 @@ function update(dt){
     }
     else if(e){ let [dx,dy]=aiHeading(f,e,dt);     // 按各自AI求期望方向
       if(f.thinkT===undefined || f.thinkT<battleT) [dx,dy]=wallSlide(f,e,dx,dy);                 // 贴墙时别再往墙里顶，改为沿墙滑
+      if(curMap && curMap.zones && curMap.zones.length) [dx,dy]=useGround(f,e,dx,dy);        // 治疗泉、泥沼（自制地图才有）
       [dx,dy]=avoidDanger(f,e,dx,dy);               // 带电的墙、熔岩：绕着走
       // 转向速率必须随速度提高，否则转弯半径(=速度/转向率)大过场地，单位只会绕圈撞不到人
       const turn=Math.max(f.seek, sp/TURN_RADIUS);
@@ -1206,6 +1207,32 @@ function avoidDanger(f, e, dx, dy){
   }
   return [dx,dy];
 }
+/* 特殊地面怎么用（只影响 AI，只有带治疗泉或泥沼的自制地图才走这里）：
+   治疗泉：掉了血就去抢，缺得越多、离得越近越想去；泉水上正有敌人的技能（或者正往那儿飞）就不去，已经站在里面就先躲开。
+   泥沼：路线要穿过就从边上绕；对手自己站在里面时才进去。 */
+function threatAt(f, x, y){                          // 这个位置有没有敌人的技能盖着。有就返回该往哪躲（从技能中心往外的方向）
+  const out=(cx,cy,R)=>{ const dx=x-cx, dy=y-cy, d=Math.hypot(dx,dy); return d<R+f.r+6 ? (d>1 ? [dx/d,dy/d] : [f.strafe||1,0]) : null; }; let v;
+  for(const m of meteors) if(m.team!==f.team && m.warn>0 && (v=out(m.x,m.y,m.range))) return v;
+  for(const p of projectiles) if(p.team!==f.team){ const t=Math.max(0,Math.min(0.9,((x-p.x)*p.vx+(y-p.y)*p.vy)/((p.vx*p.vx+p.vy*p.vy)||1))), px=p.x+p.vx*t, py=p.y+p.vy*t; if(v=out(px,py,(p.aoeR||p.r)*0.8)) return v; }      // 火莲这种飞着的：看它接下来会经过哪
+  for(const u of fighters){ if(u.team===f.team || !u.alive()) continue; const k=u.sk, s=u.c.skill;
+    if(k.hole && (v=out(k.hole.x,k.hole.y,tier('range',s.range)))) return v;                                                     // 黑洞
+    if(k.zones) for(const z of k.zones) if(v=out(z.x,z.y,s.radius)) return v;                                       // 剑阵
+    if(k.clouds) for(const c of k.clouds) if(v=out(c.x,c.y,s.cloudR)) return v;                                     // 毒雾
+    if(k.mines) for(const m of k.mines) if(!m.dead && (v=out(m.x,m.y,s.trigger))) return v;                         // 源纹
+    if(k.wind){ const w=k.wind, c=Math.cos(w.a), n=Math.sin(w.a), a=(x-w.x)*c+(y-w.y)*n, b=(y-w.y)*c-(x-w.x)*n; if(a>-f.r && Math.abs(b)<(s.width||30)+f.r+6){ const q=b>=0?1:-1; return [-n*q,c*q]; } } }      // 一剑开天的那条线：往两侧躲
+  return null; }
+function useGround(f, e, dx, dy){
+  if(f.confT>0 || f.go!==undefined) return [dx,dy]; const len=Math.hypot(dx,dy)||1; dx/=len; dy/=len;
+  const miss=1-f.hp/f.maxHp, inIt=curMap.zones.some(z=>z.kind==='heal' && Math.hypot(f.x-z.x,f.y-z.y)<z.r+f.r);
+  if(inIt){ const v=threatAt(f,f.x,f.y); if(v) return [v[0]*2+dx*0.3, v[1]*2+dy*0.3]; }                              // 站在泉水里挨技能：先躲
+  if(miss>0.12 && !(e.c.skill.type==='chargeNuke' && f.aiOverride==='hunt')){ let best=null, bv=0;
+    for(const z of curMap.zones){ if(z.kind!=='heal') continue; const d=Math.hypot(z.x-f.x,z.y-f.y), v=miss*(0.6+z.v/12)/(1+Math.max(0,d-z.r)/170); if(v>bv && !threatAt(f,z.x,z.y)){ bv=v; best=z; } }
+    // 站在里面就近打：越靠中心拉力越小，够得着人就照常打；拖太久（30 秒）就不抢了，免得两边赖着不走
+    if(best){ const ox=best.x-f.x, oy=best.y-f.y, d=Math.hypot(ox,oy)||1, w=Math.min(0.92, bv*2.1)*Math.min(1,d/(best.r*0.7))*(battleT-(f.rew||0)<30?1:0); dx=dx*(1-w)+ox/d*w; dy=dy*(1-w)+oy/d*w; } }
+  if(!f.c.unstoppable) for(const z of curMap.zones){ if(z.kind!=='slow' || Math.hypot(e.x-z.x,e.y-z.y)<z.r) continue; const ox=f.x-z.x, oy=f.y-z.y, d=Math.hypot(ox,oy)||1; if(d<z.r) continue;      // 已经陷进去了就照直走出来
+    const m=Math.hypot(dx,dy)||1, hx=dx/m, hy=dy/m, t=-(ox*hx+oy*hy); if(t<=0 || t>220 || t>Math.hypot(e.x-f.x,e.y-f.y)+z.r) continue; const sd=ox*hy-oy*hx, pd=Math.abs(sd), R=z.r+10; if(pd>=R) continue;
+    const k=sd>=0?1:-1, w=(1-pd/R*0.5)*Math.min(1,R/Math.max(1,d-z.r*0.4)); dx=hx+hy*k*w*1.5; dy=hy-hx*k*w*1.5; }
+  return [dx,dy]; }
 // 把速度(vx,vy)朝目标方向(tx,ty)偏转，每帧最多转 rate*dt 弧度，保持速度大小
 function steer(vx,vy,tx,ty,speed,rate,dt){
   const cur=Math.atan2(vy,vx), des=Math.atan2(ty,tx);
