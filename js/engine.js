@@ -974,7 +974,7 @@ function update(dt){
       else { const m=Math.hypot(f.vx,f.vy)||1; f.vx=f.vx/m*sp; f.vy=f.vy/m*sp; }
     }
     else if(e){ let [dx,dy]=aiHeading(f,e,dt);     // 按各自AI求期望方向
-      [dx,dy]=wallSlide(f,e,dx,dy);                 // 贴墙时别再往墙里顶，改为沿墙滑
+      if(f.thinkT===undefined || f.thinkT<battleT) [dx,dy]=wallSlide(f,e,dx,dy);                 // 贴墙时别再往墙里顶，改为沿墙滑
       [dx,dy]=avoidDanger(f,e,dx,dy);               // 带电的墙、熔岩：绕着走
       // 转向速率必须随速度提高，否则转弯半径(=速度/转向率)大过场地，单位只会绕圈撞不到人
       const turn=Math.max(f.seek, sp/TURN_RADIUS);
@@ -1127,7 +1127,7 @@ function avoidDanger(f, e, dx, dy){
       const w=Math.min(1,(M-dist)/(M-f.r))*1.6; dx+=nx*w; dy+=ny*w; }
     if(Math.hypot(dx,dy)<0.2){ const ax=cx-f.x, ay=cy-f.y, ad=Math.hypot(ax,ay)||1; dx=ax/ad; dy=ay/ad; }
   }
-  if(curMap.hazards && curMap.hazards.length){
+  if(curMap.hazards && curMap.hazards.length && !(e.c.skill.type==='chargeNuke' && f.aiOverride==='hunt')){   // 追蓄力秒杀的：绕路就来不及了，直接踩过去
     const HZ=curMap.hazards;
     // 每片熔岩留多宽的余量：平时 20px；夹在别的熔岩或墙之间的窄缝里就按缝有多宽来收，不然两边互相推，谁也过不去
     const padOf=hz=>{ let room=Math.min(f.x,W-f.x,f.y,H-f.y)-f.r; for(const h of HZ) if(h!==hz) room=Math.min(room, Math.hypot(f.x-h.x,f.y-h.y)-h.r-f.r); return f.r+Math.max(0,Math.min(20,room)); };
@@ -1187,6 +1187,39 @@ function steer(vx,vy,tx,ty,speed,rate,dt){
   return [Math.cos(na)*speed, Math.sin(na)*speed];
 }
 // 不同原型不同 AI：可在角色表用 ai 覆盖，否则按技能类型默认
+// 往前推演：把 16 个方向各在脑子里走一秒多，挑结果最好的那个。每 0.1 秒想一次，不用随机数
+// hunt  堵人：料到对方会往哪逃（会被墙挡住、只能贴着滑），挑能把距离压到最近的方向，所以会抄近路、往死角里赶
+// evade 逃命：假设所有敌人都直扑过来，挑离最近的敌人最远、又不会跑进死角的方向
+// keep  保持距离 D：对方扑过来就提前让开，又不退到自己打不着的地方
+const AHEAD=7, STEP_T=0.18, CLAMP=[0,0], FAN=[-1.5,-0.75,0,0.75,1.5].map(a=>[Math.cos(a),Math.sin(a)]);
+function clampPos(x, y, r){                          // 场地形状 + 柱子：走到这里实际会停在哪
+  const s=arenaShape(), cx=W/2, cy=H/2;
+  if(s==='circle'){ const R=Math.min(W,H)/2-r, dx=x-cx, dy=y-cy, d=Math.sqrt(dx*dx+dy*dy); if(d>R){ x=cx+dx/d*R; y=cy+dy/d*R; } }
+  else if(s==='diamond'){ const a=W/2-r*1.3, b=H/2-r*1.3, q=Math.abs(x-cx)/a+Math.abs(y-cy)/b; if(q>1){ x=cx+(x-cx)/q; y=cy+(y-cy)/q; } }
+  else { x=Math.max(r,Math.min(W-r,x)); y=Math.max(r,Math.min(H-r,y)); }
+  const ob=curMap && curMap.obstacles; if(ob) for(const o of ob){
+    if(o.r!==undefined){ const dx=x-o.x, dy=y-o.y, d=Math.sqrt(dx*dx+dy*dy)||1, m=o.r+r; if(d<m){ x=o.x+dx/d*m; y=o.y+dy/d*m; } }
+    else { const hw=o.w/2+r, hh=o.h/2+r, dx=x-o.x, dy=y-o.y; if(Math.abs(dx)<hw && Math.abs(dy)<hh){ if(hw-Math.abs(dx)<hh-Math.abs(dy)) x=o.x+(dx<0?-hw:hw); else y=o.y+(dy<0?-hh:hh); } } }
+  CLAMP[0]=x; CLAMP[1]=y; }
+function foresee(f, e, mode, D){
+  if(f.thinkT>battleT && f.thinkT-battleT<0.2 && f.think) return f.think;
+  const rush=e.c.skill.type==='chargeNuke', sp=f.curSpeed()*STEP_T, hz=curMap && curMap.hazards, foes=mode==='evade' ? f.enemies() : [e], n=foes.length, X=new Array(n), Y=new Array(n); let best=-1e9, bx=1, by=0;
+  for(let k=0;k<16;k++){ const a=k*Math.PI/8, ux=Math.cos(a), uy=Math.sin(a); let x=f.x, y=f.y, score=0; for(let i=0;i<n;i++){ X[i]=foes[i].x; Y[i]=foes[i].y; }
+    for(let s=1;s<=AHEAD;s++){
+      clampPos(x+ux*sp, y+uy*sp, f.r); x=CLAMP[0]; y=CLAMP[1]; let near=1e9;
+      for(let i=0;i<n;i++){ const o=foes[i], q=(o.stunT>0 ? 0 : o.curSpeed()*STEP_T); let dx=x-X[i], dy=y-Y[i], d=Math.sqrt(dx*dx+dy*dy)||1;
+        if(mode==='hunt'){ let bq=-1e9, nx=X[i], ny=Y[i];                                                 // 他逃：正后方、斜后方、两侧，哪边离我远、又不贴死角就往哪边
+          for(let j=-2;j<=2;j++){ const co=FAN[j+2][0], si=FAN[j+2][1], ex=-(dx*co-dy*si)/d, ey=-(dx*si+dy*co)/d; clampPos(X[i]+ex*q, Y[i]+ey*q, o.r); const px=CLAMP[0], py=CLAMP[1], gx=x-px, gy=y-py, cx=px-W/2, cy=py-H/2, v=Math.sqrt(gx*gx+gy*gy)-0.3*Math.sqrt(cx*cx+cy*cy); if(v>bq){ bq=v; nx=px; ny=py; } }
+          X[i]=nx; Y[i]=ny; }
+        else { const m=Math.max(0,Math.min(q, d-f.r-o.r)); X[i]+=dx/d*m; Y[i]+=dy/d*m; }                       // 他追
+        dx=x-X[i]; dy=y-Y[i]; d=Math.sqrt(dx*dx+dy*dy)-f.r-o.r; if(d<near) near=d; }
+      if(near<0) near=0;
+      score += mode==='hunt' ? -near*(0.5+s*0.12) : mode==='evade' ? Math.min(near,260)*(s===AHEAD?2:1) - (near<6?70:0) : -Math.abs(near-D);
+      if(hz) for(const h of hz){ const dx=x-h.x, dy=y-h.y; if(dx*dx+dy*dy<(h.r+f.r)*(h.r+f.r)) score-=mode==='hunt' ? (rush?4:25) : 60; } }
+    if(mode!=='hunt'){ const dx=x-W/2, dy=y-H/2; score-=Math.sqrt(dx*dx+dy*dy)*(mode==='evade'?0.9:0.35); }         // 别把自己走进墙角
+    if(f.think) score+=(ux*f.think[0]+uy*f.think[1])*14;                                                         // 差不多好的时候别来回换方向
+    if(score>best){ best=score; bx=ux; by=uy; } }
+  f.think=[bx,by]; f.thinkT=battleT+0.1; return f.think; }
 function aiHeading(f, e, dt){
   if(f.confT>0){ if(f.confA===undefined || Math.random()<dt*2.5) f.confA=Math.random()*6.283; return [Math.cos(f.confA), Math.sin(f.confA)]; }
   if(f.sk.vm){ const g=HOOK.heading(f); if(g) return g; }
@@ -1196,7 +1229,9 @@ function aiHeading(f, e, dt){
   let ai = f.aiOverride || f.pick || f.c.ai || (f.c.def?f.c.def.ai:'') || 'chase';   // AI_PICK：js/aipick.js，每个角色实测胜率最高的走位
   // ---- 更讲究的走位，最后都落到 chase / kite / flee 三个基本动作上 ----
   // 对面是蓄力秒杀的（罗峰）：躲也活不了，不如全力压上去抢时间。身边有队友或召唤物挡刀的不用拼命
-  if(e.c.skill.type==='chargeNuke' && ai!=='chase' && !fighters.some(u=>u!==f && u.team===f.team && u.alive())) ai='chase';
+  if(e.c.skill.type==='chargeNuke' && ai!=='chase' && ai!=='hunt' && ai!=='evade' && !fighters.some(u=>u!==f && u.team===f.team && u.alive())) ai='chase';
+  if(ai==='hunt' || ai==='evade') return foresee(f, e, ai, 0);
+  if(ai==='keep') return foresee(f, e, 'keep', Math.max(6, tier('range', f.c.skill.range||'中')-f.r-10)*(1-0.8*Math.max(0,Math.min(1,(battleT-10)/14))));
   let kd=0, flank=0, pull=null;                     // kd：这次拉扯想保持的距离；flank：绕侧面的弧度；pull：想靠近的点
   const myCD=skillCD(f), hisCD=skillCD(e);
   const eReach = e.c.skill && e.c.skill.range ? tier('range', e.c.skill.range) : 60;

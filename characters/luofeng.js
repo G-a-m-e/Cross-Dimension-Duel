@@ -1,6 +1,6 @@
 // characters/luofeng.js
 registerSkill('chargeNuke', {
-  ai:'flee',
+  ai:'evade',
   init:(s)=>s.chargeTime,
   cd:(f,s)=>({t:f.sk.t,total:s.chargeTime}),
   badges:(s,L,T)=>[L('长蓄力','Long charge'), L('一刀秒杀','One-shot'),
