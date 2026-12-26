@@ -247,6 +247,7 @@ mechanics/*.js      ← 可插拔机制（如 mitosis 细胞分裂），用引�
 characters/*.js     ← 一个角色一个文件（数据 + 英文翻译 + 自己的技能实现）
 maps/*.js           ← 一张地图一个文件 × 8
 
+404.html            ← 网址打错时显示，3 秒后回主页
 cover.html          ← 工具：生成 itch.io 封面图（不是游戏的一部分）
 logo.html           ← 工具：生成 logo / 字标 / favicon
 ```

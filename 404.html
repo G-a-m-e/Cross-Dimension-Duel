@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>404 · 超时空对战 Cross-Dimension Duel</title>
+<script>
+  // 这个页面会出现在任何一层打错的网址上，相对路径不可靠，所以先算出主页在哪
+  // github.io 的项目页：网址第一段是仓库名；自己的域名：就是根目录
+  var HOME = location.protocol==='file:' ? 'index.html' : /\.github\.io$/i.test(location.hostname) ? '/'+location.pathname.split('/')[1]+'/' : '/';
+  var TO = HOME + location.search + location.hash;      // 网址后面带的分享内容一起带回去
+  function saved(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  var zh = (saved('ctdz_lang') || (navigator.language||'').toLowerCase()).indexOf('zh')===0, mode = saved('ctdz_theme') || 'dark', hr = new Date().getHours();
+  var light = mode==='light' || (mode==='system' && matchMedia('(prefers-color-scheme: light)').matches) || (mode==='time' && hr>=7 && hr<19);
+  if(light) document.documentElement.setAttribute('data-theme','light');
+  document.documentElement.lang = zh ? 'zh' : 'en';
+</script>
+<style>
+  :root{ --bg:#0d0f14; --txt:#e8ecf3; --dim:#9aa6b8; --line:#2a3242; --accent:#4ea1ff; --on:#04121f; --red:#ff5a6a }
+  :root[data-theme="light"]{ --bg:#f6f8fc; --txt:#141922; --dim:#5c6879; --line:#d3dae6; --accent:#1f6fd0; --on:#fff; --red:#d6394b }
+  *{ box-sizing:border-box } html,body{ margin:0; height:100% }
+  body{ background:var(--bg); color:var(--txt); font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center }
+  .num{ display:flex; align-items:center; justify-content:center; gap:14px; font-size:104px; font-weight:800; line-height:1 }
+  .ball{ width:88px; height:88px; border-radius:50%; background:#f4a261; border:9px solid var(--accent); animation:hop 1.1s ease-in-out infinite alternate }
+  @keyframes hop{ from{ transform:translateY(7px) } to{ transform:translateY(-9px) } }
+  @media (prefers-reduced-motion: reduce){ .ball{ animation:none } }
+  h1{ font-size:22px; margin:26px 0 8px } p{ color:var(--dim); font-size:15px; margin:0 0 24px }
+  a{ display:inline-block; background:var(--accent); color:var(--on); text-decoration:none; font-weight:700; font-size:16px; padding:12px 26px; border-radius:10px }
+</style>
+</head>
+<body>
+<main>
+  <div class="num" aria-label="404"><span>4</span><span class="ball"></span><span>4</span></div>
+  <h1 id="t">这个页面不存在</h1>
+  <p id="s">网址可能打错了，<span id="n">3</span> 秒后回到主页</p>
+  <a id="go" href="/Cross-Dimension-Duel/">回到主页</a>
+</main>
+<script>
+  var $=function(i){ return document.getElementById(i); }, n=3;
+  if(!zh){ $('t').textContent='Page not found'; $('s').innerHTML='The address may be mistyped. Back to the game in <span id="n">3</span>s'; $('go').textContent='Go to the game'; }
+  $('go').href=TO;
+  setInterval(function(){ if(--n>0) $('n').textContent=n; else if(n===0) location.replace(TO); }, 1000);      // replace：按返回键不会又回到这个错误页
+</script>
+</body>
+</html>
