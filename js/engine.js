@@ -495,8 +495,8 @@ class Fighter{
     this.baseContact = this.contact;              // 成长型用
     this.revived = false;                         // 复活是否已用
     this.contactCD = c.contactCD || CONTACT_CD;   // 可按单位自定义撞击冷却
-    this.critChance = c.critChance ?? CRIT_CHANCE;
-    this.critMult   = c.critMult   ?? CRIT_MULT;
+    this.critChance = c.critChance!=null ? c.critChance : CRIT_CHANCE;
+    this.critMult   = c.critMult!=null ? c.critMult : CRIT_MULT;
     this.dmgMult = 1;
     this.mv = c.speedMul ? null : (_moveStyles[c.id] || (_moveStyles[c.id]=moveStyle(c.id)));   // 炮台这类定身单位不加个性
     this.speed = tier('speed', c.speed) * (c.speedMul||1) * (this.mv? this.mv.speed : 1);   // 可按单位加速（近战提速）

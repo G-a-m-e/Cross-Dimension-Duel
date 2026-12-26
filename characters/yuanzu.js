@@ -16,7 +16,7 @@ registerSkill('originWill', {
     for(const e of f.enemies()){
       const dx=e.x-f.x, dy=e.y-f.y, d=Math.hypot(dx,dy)||1;
       if(d<s.field && !e.c.unstoppable){ const p=s.push*(1-d/s.field)*dt; e.x+=dx/d*p; e.y+=dy/d*p; }
-      if(edgeGap(e)<s.band) hurt(e, s.burn*f.dmgMult*dt);
+      if(edgeGap(e)<s.band) hurt(e, s.burn*f.dmgMult*(f.tb||1)*dt);          // tb：多人局的平衡倍率，人多时几个原祖一起烧会叠起来
     }
   },
   tick(f, dt, s){ basicAttack(f, dt, s); },
