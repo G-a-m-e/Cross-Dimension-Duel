@@ -328,7 +328,7 @@
       </div>
     </div>
     <details class="panel">
-      <summary data-zh="胜率数据" data-en="Win-rate data"></summary>
+      <summary><span data-zh="胜率数据" data-en="Win-rate data"></span><span id="version" style="float:right;font-size:11px;font-variant-numeric:tabular-nums"></span></summary>
       <div class="row" style="flex-wrap:wrap;gap:8px">
         <button id="copystats" data-zh="复制JSON" data-en="Copy JSON"></button>
         <button id="exportstats" data-zh="导出为文件" data-en="Export file"></button>
@@ -379,31 +379,18 @@
   </div>
 </div>
 
-<!-- 引擎核心（这两个文件名固定，永不变，所以保持静态标签） -->
-<script src="js/emblems.js"></script>
-<script src="js/balance.js"></script>
-<script src="js/matchup.js"></script>
-<script src="js/teambalance.js"></script>
-<script src="js/aipick.js"></script>
-<script src="js/tags.js"></script>
-<script src="js/bonds.js"></script>
-<script src="js/winrates.js"></script>
-<script src="js/bgm.js"></script>
-<script src="js/sfx.js"></script>
-<script src="js/dmath.js"></script>
-<script src="js/online.js"></script>
-<script src="js/pinyin.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/touch.js"></script>
-<script src="js/script.js"></script>
-<script src="js/custom.js"></script>
-<script src="js/rooms.js"></script>
-<script src="js/settings.js"></script>
-<script src="js/share.js"></script>
+<!-- 引擎核心 -->
+<script>
+// 版本号：V大版本.日期+字母，同一天再发就换下一个字母。主界面「胜率数据」那行右边显示的就是它。
+// 每个文件都带着版本号加载，浏览器不会拿旧缓存来凑，所以显示哪个版本，跑的就是哪个版本。
+const VERSION='V2.1.1226A';
+function tag(src){ document.write('<scr'+'ipt src="'+src+'?v='+VERSION+'"><\/scr'+'ipt>'); }
+document.getElementById('version').textContent=VERSION;
+['js/emblems.js', 'js/balance.js', 'js/matchup.js', 'js/teambalance.js', 'js/aipick.js', 'js/tags.js', 'js/bonds.js', 'js/winrates.js', 'js/bgm.js', 'js/sfx.js', 'js/dmath.js', 'js/online.js', 'js/pinyin.js', 'js/engine.js', 'js/fx.js', 'js/touch.js', 'js/script.js', 'js/custom.js', 'js/rooms.js', 'js/settings.js', 'js/share.js'].forEach(tag);
+</script>
 
 <!-- 内容清单：加角色/地图/机制只改 manifest.js，本文件永久不用动 -->
-<script src="manifest.js"></script>
+<script>tag('manifest.js');</script>
 
 <!-- 统一加载器 ==========================================================
      把 manifest.js 里列出的机制/地图/角色，按顺序写成经典 <script> 标签。
@@ -414,7 +401,6 @@
      ==================================================================== -->
 <script>
 (function(){
-  function tag(src){ document.write('<scr'+'ipt src="'+src+'"><\/scr'+'ipt>'); }
   var G = window.GAME || {};
   (G.mechanics  || []).forEach(function(n){ tag('mechanics/'+n+'.js'); });
   (G.maps       || []).forEach(function(n){ tag('maps/'+n+'.js'); });

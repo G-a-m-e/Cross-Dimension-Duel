@@ -1938,7 +1938,7 @@ function statKey(){
   let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
 const WINRATES_TEAM={};        // 2v2 到 10v10 的表：js/winrates/NvN.js 加载后自己填进来
 function loadTeamRates(ts){ if(ts<2 || WINRATES_TEAM[ts] || typeof WINRATES==='undefined') return Promise.resolve();
-  return new Promise(ok=>{ const s=document.createElement('script'); s.src='js/winrates/'+ts+'v'+ts+'.js'; s.onload=s.onerror=()=>ok(); document.head.appendChild(s); }); }      // 加载不到就现场打
+  return new Promise(ok=>{ const s=document.createElement('script'); s.src='js/winrates/'+ts+'v'+ts+'.js'+(typeof VERSION==='undefined' ? '' : '?v='+VERSION); s.onload=s.onerror=()=>ok(); document.head.appendChild(s); }); }      // 加载不到就现场打
 let _bakedKey=null;
 function bakedMatrix(ts){
   const D = !ts || ts===1 ? (typeof WINRATES==='undefined' ? null : WINRATES) : WINRATES_TEAM[ts];
