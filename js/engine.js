@@ -2177,12 +2177,21 @@ function recMime(){
   for(const m of c){ try{ if(MediaRecorder.isTypeSupported(m)) return m; }catch(e){} }
   return '';
 }
+/* 成片的画面：竖长的地图出标准 9:16，场地放在中间，左右各留 6%。
+   视频号、抖音在长屏手机上会把竖视频放大到铺满，左右各裁掉一条；留了边，裁掉的就只有空白。方的地图平台不裁，照旧铺满。 */
+const tallMap=()=>W/VH()<0.8;
+function filmSize(s, l){ if(tallMap()) return [s,l]; const k=Math.min(s/Math.min(W,VH()), l/Math.max(W,VH())); return [Math.floor(W*k/2)*2, Math.floor(VH()*k/2)*2]; }      // 宽高取偶数（H.264 的硬要求）
+function filmFrame(g, c){
+  const tall=c.height>c.width*1.7 && tallMap(), k=tall ? Math.min(c.width*0.88/W, c.height*0.97/VH()) : 0, w=tall ? W*k : c.width, h=tall ? VH()*k : c.height, x=(c.width-w)/2, y=(c.height-h)*0.42;
+  g.save(); g.setTransform(1,0,0,1,0,0); if(tall){ g.beginPath(); g.rect(x,y,w,h); g.clip(); }
+  g.setTransform(w/W,0,0,h/VH(),x,y);
+  try{ ctx=g; draw(); } finally { ctx=screenCtx; g.restore(); }
+  if(tall){ g.setTransform(1,0,0,1,0,0); const px=Math.ceil(x)+2, py=Math.ceil(y)+2, X=Math.ceil(x), Y=Math.ceil(y), R=Math.floor(x+w), B=Math.floor(y+h);      // 四边补上场地角落那一点的颜色：开场变暗、KO 黑边时跟着一起变，看不出接缝
+    for(const [a,b,e,f] of [[0,0,c.width,Y],[0,B,c.width,c.height-B],[0,Y,X,B-Y],[R,Y,c.width-R,B-Y]]) g.drawImage(c,px,py,1,1,a,b,e,f); }
+}
 function recStart(){
   if(rec || !REC_OK) return;
-  // 输出尺寸：短边放大到 1080，长边不超过 1920；宽高取偶数（H.264 的硬要求）
-  const k=Math.min(1080/Math.min(W,VH()), 1920/Math.max(W,VH()));
-  const c=document.createElement('canvas');
-  c.width=Math.floor(W*k/2)*2; c.height=Math.floor(VH()*k/2)*2;
+  const c=document.createElement('canvas'); [c.width,c.height]=filmSize(1080,1920);
   const opt={ videoBitsPerSecond:8e6 }, mime=recMime();
   if(mime) opt.mimeType=mime;
   let mr;
@@ -2208,11 +2217,7 @@ function recStart(){
 // 主循环每出一帧就调一次：把同一帧按录像分辨率再画一遍
 function recFrame(){
   if(!rec) return;
-  try{
-    rec.ctx.setTransform(rec.cv.width/W,0,0,rec.cv.height/VH(),0,0);
-    ctx=rec.ctx;                          // 同 saveShot：暂时把全局 ctx 指向录像画布
-    draw();
-  } finally { ctx=screenCtx; }
+  filmFrame(rec.ctx, rec.cv);
 }
 // 游戏暂停 / 标签页切到后台时录像也停表，否则视频里会多出一段定格
 function recSync(){
@@ -2254,8 +2259,7 @@ let turboQ=(()=>{ try{ const v=localStorage.getItem(TURBOQ_KEY); return TURBO_Q[
 
 async function turboStart(){
   if(turbo || !TURBO_OK) return false;
-  const Q=TURBO_Q[turboQ], k=Math.min(Q.s/Math.min(W,VH()), Q.l/Math.max(W,VH()));
-  const w=Math.floor(W*k/2)*2, h=Math.floor(VH()*k/2)*2;
+  const Q=TURBO_Q[turboQ], [w,h]=filmSize(Q.s,Q.l);
   let cfg=null;
   for(const codec of ['avc1.64002a','avc1.640032','avc1.640033','avc1.4d002a','avc1.4d0033','avc1.42002a','avc1.420033']){
     const c={ codec:codec, width:w, height:h, bitrate:Q.br, framerate:Q.fps, avc:{format:'avc'} };
@@ -2286,10 +2290,7 @@ async function turboStart(){
 // 把当前这一帧画到录像画布并送进编码器
 function turboFrame(){
   const T=turbo; if(!T || T.err) return;
-  try{
-    T.ctx.setTransform(T.cv.width/W,0,0,T.cv.height/VH(),0,0);
-    ctx=T.ctx; draw();
-  } finally { ctx=screenCtx; }
+  filmFrame(T.ctx, T.cv);
   turboPush(T);
   if(T.frames%6===0){                                  // 屏幕上每 6 帧刷新一次，让你看得到进度
     draw();
