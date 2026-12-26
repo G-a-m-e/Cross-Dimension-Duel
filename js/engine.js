@@ -464,7 +464,7 @@ let recMode=false, floaters=[], introT=0, introInfo=null, lastWinSide=null;
 // 分开是因为锦标赛要开 recMode，但玩家仍然需要看得见倍速按钮。
 let hudHidden=false;
 // 每场之间的"某某获胜"卡
-let outroT=0, outroInfo=null, outroNext=null;
+let outroT=0, outroInfo=null, outroNext=null, outroKeep=null;       // outroKeep：单场录像的结算卡一直留到视频结束，不再收回去
 // 双人按键：P1=左队首(WASD+J)，P2=右队首(方向键+ / )
 const P_KEYS={ 1:{up:'w',down:'s',left:'a',right:'d',cast:'j'},
                2:{up:'arrowup',down:'arrowdown',left:'arrowleft',right:'arrowright',cast:'/'} };
@@ -667,7 +667,7 @@ function startBattle(){
   if(!ffa && pvpMode){ const p=fighters.find(f=>f.team==='R'); if(p){ p.player=true; p.pnum=2; players[2]=p; } }
   // 录制模式：清飘字、放开场标题卡、隐藏HUD按钮
   floaters=[]; introT=0; introInfo=null;
-  outroT=0; outroInfo=null; outroNext=null;
+  outroT=0; outroInfo=null; outroNext=null; outroKeep=null;
   if(recMode || rec || turbo){              // 录制模式，或正在录像：放开场卡（带双方技能说明）
     setIntro(ffa ? L('大乱斗','FREE FOR ALL') : L('谁更强？','WHO WINS?'), curMap? mName(curMap):'');
   }
@@ -1578,6 +1578,8 @@ function draw(){
       FX.vine(ctx, f.x, f.y, f.sk.tether.x, f.sk.tether.y, 0.9, 1);
     }
   }
+  // 结算卡：只压暗场地，站着的人画在上面，保持原来的亮度
+  { const a=outroAlpha(); if(a>0){ ctx.save(); ctx.globalAlpha=a*0.62; ctx.fillStyle=P.bg; fillAll(); ctx.restore(); } }
   if(HOOK.ghosts) HOOK.ghosts(ctx, 0);                                 // 代码角色借来的技能，画在球体下层
   // 角色
   for(const f of fighters){
@@ -1668,23 +1670,22 @@ function draw(){
   FX.over(ctx);                                                        // 出手、命中、火星
   if(ko){ ctx.restore(); if(outroT<=0) drawKo(); }
   if(recMode || introT>0) drawRecOverlay();
-  if(outroT>0 && outroInfo) drawOutro();
+  if(outroT>0 && outroInfo || outroKeep) drawOutro();
   ctx.restore();
 }
 
 /* ---------- 录制模式的叠加层：飘字 + 开场标题卡 ---------- */
 /* 每场之间的"某某获胜"卡：画在画布上，所以录屏和 P 键截图都带得上 */
+// 结算卡的浓淡：进场 / 退场各淡一下，避免硬切
+function outroAlpha(){ const o=outroInfo||outroKeep; if(!o || (outroT<=0 && !outroKeep)) return 0;
+  return Math.min(1, ((o.dur||1.15)-outroT)/0.18) * (outroKeep ? 1 : Math.min(1, outroT/0.25)); }
 function drawOutro(){
-  const o=outroInfo, P=pal();
-  const inT=0.18, outT=0.25;                    // 进场/退场各淡一下，避免硬切
-  const age=(o.dur||1.15)-outroT;
-  const a = Math.min(1, age/inT) * Math.min(1, outroT/outT);
+  const o=outroInfo||outroKeep, P=pal(), a=outroAlpha();
 
   ctx.save();
-  ctx.globalAlpha = a*0.62;
-  ctx.fillStyle = P.bg; fillAll();
-
   const cy=H/2;
+  ctx.globalAlpha = a*0.8;                      // 只垫住文字那一条，免得字和球叠在一起
+  ctx.fillStyle = P.bg; ctx.fillRect(0, cy-46, W, 89);
   const col = (o.draw || o.rematch || (o.single && !o.side)) ? '#c9d1e0'
             : ((ROSTER.find(h=>h.id===o.w)||{}).color || (o.side==='L'?'#5b8cff':'#ff5d6c'));
 
@@ -1779,7 +1780,7 @@ function drawRecOverlay(){
    ===================================================================== */
 // 在画布上放一张结算卡（画在画布上所以录得进视频），放完调 next
 function showOutro(info, dur, next){
-  ko=null; outroInfo=Object.assign({dur:dur}, info); outroT=dur; outroNext=next;
+  ko=null; outroInfo=Object.assign({dur:dur}, info); outroT=dur; outroNext=next; outroKeep=tour ? null : outroInfo;
   if(!turbo){ lastT=performance.now(); cancelAnimationFrame(animId); animId=requestAnimationFrame(loop); }
 }
 function showResult(winner){
@@ -1840,7 +1841,7 @@ function backToSelect(){
   ONLINE.quit();                           // 联机对局中途退出：告诉对方，并把随机数换回平常的
   recStop(0); turboStop(0);                // 中途退出：已录的部分照样存盘
   running=false; cancelAnimationFrame(animId); keyState={}; players={1:null,2:null};
-  tour=null; ffa=null; introT=0; tailLeft=0; outroT=0; outroInfo=null; outroNext=null;
+  tour=null; ffa=null; introT=0; tailLeft=0; outroT=0; outroInfo=null; outroNext=null; outroKeep=null;
   floaters=[]; hideBracket(); hudHidden=false; $('#hud').style.display='flex';
   $('#battle').style.display='none'; $('#result').style.display='none';
   $('#select').style.display='flex';
