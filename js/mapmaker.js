@@ -120,7 +120,7 @@ ${EX}
     if(msg) b.append(el('div',{className:'note',style:'color:var(--gold)',text:msg}));
     if(!defs.length) b.append(el('div',{className:'note',style:'margin-top:10px',text:L('还没有自制地图。','No custom maps yet.')}));
     for(const d of defs){ const m=build(d); b.append(el('div',{className:'item'},[ thumb(m,64), el('div',{style:'flex:1;min-width:0'},[el('div',{className:'nm',text:m.name}), el('div',{className:'sub',text:d.desc||(d.w+' × '+d.h)})]),
-      el('button',{text:L('用这张','Use'),onclick:()=>{ applyMap(put(d)); renderMaps(); close(); }}), el('button',{text:L('编辑','Edit'),onclick:()=>draw(d)}), el('button',{text:L('下载','Download'),onclick:()=>download(d)}), window.SHARE ? el('button',{text:L('分享链接','Share link'),onclick:()=>SHARE.map(d)}) : null,
+      el('button',{text:L('用这张','Use'),onclick:()=>{ randMap=false; applyMap(put(d)); renderMaps(); close(); }}), el('button',{text:L('编辑','Edit'),onclick:()=>draw(d)}), el('button',{text:L('下载','Download'),onclick:()=>download(d)}), window.SHARE ? el('button',{text:L('分享链接','Share link'),onclick:()=>SHARE.map(d)}) : null,
       el('button',{text:L('删除','Delete'),onclick:()=>{ if(confirm(L('删除「'+m.name+'」？','Delete "'+m.name+'"?'))){ remove(d.id); msg=''; list(); } }}) ])); }
     b.append(el('div',{className:'sec'},[el('div',{className:'mrow'},[el('span',{className:'note',text:L('拿现成的改：','Start from: ')}), ...MAPS.filter(m=>!m.custom).map(m=>el('button',{text:mName(m),onclick:()=>draw({...clean({...m, name:'', desc:''}), id:null})}))])])); }
 
@@ -168,7 +168,7 @@ ${EX}
     const store=()=>{ const c=good(); return c ? keep(c,oldId) : null; };
     b.append(el('h2',{text:orig && orig.id ? L('编辑地图','Edit map') : L('画地图','Draw a map')}), tools, cv, side, el('div',{className:'sec'},[conf]), out, el('div',{className:'mrow',style:'margin-top:10px'},[
       el('button',{className:'primary',text:L('保存','Save'),onclick:()=>{ if(busy) return; const m=store(); if(m){ msg=L('已保存「'+m.name+'」','Saved "'+m.name+'"'); list(); } }}),
-      el('button',{text:L('保存并打一场看看','Save and watch a match'),onclick:()=>{ if(busy) return; const m=store(); if(!m) return; close(); applyMap(m); renderMaps(); watch(); }}),
+      el('button',{text:L('保存并打一场看看','Save and watch a match'),onclick:()=>{ if(busy) return; const m=store(); if(!m) return; close(); randMap=false; applyMap(m); renderMaps(); watch(); }}),
       el('button',{text:L('试跑','Test it'),onclick:async()=>{ if(busy) return; const c=clean(d), e=check(c); if(e){ note=e; all(); return; } busy=true; note=L('正在对打…','Running matches…'); all(); try{ note=said(await trial(c,s=>{ out.textContent=L('正在对打… ','Running matches… ')+s; })); }catch(x){ note=''; } busy=false; if(cv.isConnected) all(); }}),
       el('button',{text:L('看代码','As code'),onclick:()=>{ if(!busy) code(orig,toCode(clean(d))); }}), el('button',{text:L('取消','Cancel'),onclick:()=>{ if(!busy){ msg=''; list(); } }}) ]));
     fit(); all(); }
@@ -188,7 +188,7 @@ ${EX}
       const out=el('div',{className:'note',id:'mapnote',text:bad||note||L('粘贴之后点「检查」，会画出来给你看。','Paste the code, then press "Check" to see it drawn.')}); if(bad) out.style.color='var(--red,#ff6b7a)'; b.append(out);
       const store=()=>{ const d=read(); if(!d){ show(); return null; } if(!d.name){ bad=L('代码里没有写名字（name）','The code has no name'); show(); return null; } try{ if(!text) localStorage.removeItem(DRAFT); }catch(e){} return keep(d,oldId); };
       b.append(el('div',{className:'mrow',style:'margin-top:10px'},[ el('button',{className:'primary',text:L('检查','Check'),disabled:busy,onclick:async()=>{ note=''; const d=read(); if(!d){ show(); return; } busy=true; note=L('正在对打…','Running matches…'); show(); try{ note=said(await trial(d,x=>{ const e=g('mapnote'); if(e) e.textContent=L('正在对打… ','Running matches… ')+x; })); }catch(e){ note=''; } busy=false; show(); }}),
-        el('button',{className:'primary',text:L('保存','Save'),disabled:busy,onclick:()=>{ const m=store(); if(m){ msg=L('已保存「'+m.name+'」','Saved "'+m.name+'"'); list(); } }}), el('button',{text:L('保存并打一场看看','Save and watch a match'),disabled:busy,onclick:()=>{ const m=store(); if(m){ close(); applyMap(m); renderMaps(); watch(); } }}),
+        el('button',{className:'primary',text:L('保存','Save'),disabled:busy,onclick:()=>{ const m=store(); if(m){ msg=L('已保存「'+m.name+'」','Saved "'+m.name+'"'); list(); } }}), el('button',{text:L('保存并打一场看看','Save and watch a match'),disabled:busy,onclick:()=>{ const m=store(); if(m){ close(); randMap=false; applyMap(m); renderMaps(); watch(); } }}),
         el('button',{text:L('放到画板上改','Edit by drawing'),disabled:busy,onclick:()=>{ const d=read(); if(d) draw(orig,d); else show(); }}), bad && s.trim() ? el('button',{text:L('复制错误给 AI','Copy the error for the AI'),onclick:()=>copyText(L('你写的地图代码有问题：','The map code has a problem: ')+bad+L('\n请改好，只回复完整的一个代码块。现在的代码：\n','\nFix it and answer with the full code in one block. Current code:\n')+'```js\n'+s+'\n```', ok=>{ told.textContent=ok?L('复制好了','Copied'):''; })}) : null,
         el('button',{text:L('取消','Cancel'),disabled:busy,onclick:()=>{ msg=''; list(); }}) ])); b.scrollTop=top; };
     show(); }

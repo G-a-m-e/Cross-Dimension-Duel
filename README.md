@@ -78,7 +78,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 - **Share links**: "Share this match" on the result screen copies a link that replays the same match (same teams, map and seed). Custom heroes travel inside the link, so no server is involved; each custom hero also has its own share link. Matches with a player in control only share the line-up.
 - **Bonds**: heroes who fought side by side in the novels (same book, or crossovers by the same author) get +4% HP and damage with one partner on the team, +7% with two or more. The list is in `js/bonds.js`.
 - **Fits the window**: when the window is too short or narrow, the arena scales down proportionally so the whole field and the buttons stay on screen.
-- **8 maps** with distinct shapes: rectangles, a circle, a diamond, cross-shaped corridors, plus hazard zones and an electrified boundary.
+- **10 maps** with distinct shapes: rectangles, circles, a diamond, cross-shaped corridors, plus lava, healing springs, mires, haste pads and an electrified boundary. **Random** picks a new one for every match, tournaments included, and never repeats until all ten have come up.
 
 ---
 
@@ -270,7 +270,7 @@ js/share.js         ← 分享链接：重放同一局、带上自制角色
 js/bonds.js         ← 羁绊表：谁和谁同队有加成
 mechanics/*.js      ← 可插拔机制（如 mitosis 细胞分裂），用引擎钩子实现，不改引擎
 characters/*.js     ← 一个角色一个文件（数据 + 英文翻译 + 自己的技能实现）
-maps/*.js           ← 一张地图一个文件 × 8
+maps/*.js           ← 一张地图一个文件 × 10
 
 404.html            ← 网址打错时显示，3 秒后回主页
 cover.html          ← 工具：生成 itch.io 封面图（不是游戏的一部分）
@@ -322,6 +322,8 @@ registerMap({ id:'x', name:'名字', nameEn:'Name', w:400, h:600,
 | 圆形斗技场 Round Pit | 540 圆形 | 无墙角可卡，中央一根巨柱 |
 | 菱形擂台 Diamond Ring | 560 菱形 | 四个尖角是死亡陷阱，中央有灼烧区 |
 | 十字回廊 Cross Halls | 520 十字 | 四角封死成十字通道 + 中心四根小方柱 |
+| 灵泉沼 Spring Marsh | 560×540 方形 | 正中治疗泉 + 上下泥沼 + 四根石柱 |
+| 风火台 Windfire Ring | 580 圆形 | 中央熔岩 + 四片加速带 + 上下两小口治疗泉 |
 
 ## 🛠️ Tech / 技术
 

@@ -20,6 +20,7 @@ window.GAME = {
   maps: [
     'arena', 'pillars', 'corridor', 'lava',
     'edge', 'round', 'diamond', 'cross',
+    'spring', 'windfire',
   ],
 
   // 角色（characters/*.js）—— 顺序就是选人界面的默认顺序（界面会再按拼音排）

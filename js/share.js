@@ -59,13 +59,13 @@
       const d=defs[0]; return show([H(L('有人分享了自制角色「'+d.name+'」','Someone shared the custom hero "'+d.name+'"')), P((CUSTOM.info(d).desc||'')), el('div',{className:'row'},[
         B(L('存到我的自制角色','Save to my heroes'),()=>{ defs.forEach(x=>CUSTOM.upsert(x)); close(); CUSTOM.open(); },'primary'), B(L('不用','No thanks'),close)])]); }
     if(isMap){ if(!mapDef) return broken(); const nmz=mapDef.name||L('未命名','Unnamed'); return show([H(L('有人分享了地图「'+nmz+'」','Someone shared the map "'+nmz+'"')), P(mapDef.desc||''), el('div',{className:'row'},[
-      B(L('存到我的自制地图','Save to my maps'),()=>{ const m=MAPMAKER.keep(mapDef); applyMap(m); renderMaps(); close(); },'primary'), B(L('只用这一次','Use it once'),()=>{ applyMap(MAPMAKER.adopt(mapDef)); renderMaps(); close(); }), B(L('不用','No thanks'),close)])]); }
+      B(L('存到我的自制地图','Save to my maps'),()=>{ const m=MAPMAKER.keep(mapDef); randMap=false; applyMap(m); renderMaps(); close(); },'primary'), B(L('只用这一次','Use it once'),()=>{ applyMap(MAPMAKER.adopt(mapDef)); renderMaps(); close(); }), B(L('不用','No thanks'),close)])]); }
     const o={}; parts.slice(1).forEach(p=>{ const i=p.indexOf('='); if(i<0) o[p]=true; else o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1)); });
     const idOf=x=>{ const m=/^~(\d+)$/.exec(x); return m ? (defs[m[1]-1]||{}).id : x; };
     CUSTOM.adopt(defs);
     const A=t.slice(0,v).map(idOf), Z=t.slice(v+1).map(idOf), all=A.concat(Z);
     if(!all.length || A.length>MAX_TEAM || Z.length>MAX_TEAM || all.some(id=>!ROSTER.some(c=>c.id===id))) return broken();
-    const m=o.map==='~' ? mapDef && MAPMAKER.adopt(mapDef) : MAPS.find(x=>x.id===o.map); if(o.map==='~' && !m) return broken(); if(m){ applyMap(m); renderMaps(); }
+    const m=o.map==='~' ? mapDef && MAPMAKER.adopt(mapDef) : MAPS.find(x=>x.id===o.map); if(o.map==='~' && !m) return broken(); if(m){ randMap=false; applyMap(m); renderMaps(); }
     teams.L=A; teams.R=Z; ffaOn=!!o.ffa; g('ffamode').checked=ffaOn; renderTeam('L'); renderTeam('R'); renderList('L'); renderList('R'); refreshStart();
     const seed=o.s ? parseInt(o.s,36)>>>0 : null, old=seed!==null && o.k && o.k!==ver(all, Math.round(all.length/2));
     if(!Z.length && !ffaOn) return broken();
