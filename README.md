@@ -39,7 +39,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 
 ## ✨ Features / 功能
 
-- **80+ heroes, each with a distinct mechanic, in three sets**: contact ram, sword volley, AoE lotus, melee sweep, self-heal, bind/DoT-spread, charge one-shot, self-shield + falling-peak stun, revolver + divination dodge, life-drain, chain lightning, execute, self-nova + scaling growth, summons, blink-strike + revive, whole-field rewind, skill-sealing silence, a 13-arrow limited quiver, a black-hole pull, random pills, HP-cost strikes, a telegraphed full-arena slash, and **mitosis** (a community-contributed pluggable mechanic). Set 2 adds cages, turrets, ground arrays, mines, decoys, leashes, delayed damage, stat theft, luck, hit-count shields and more. Each set has its own checkbox on the select screen, and switched-off sets are left out of the hero list, tournaments and the test lab.
+- **100+ heroes, each with a distinct mechanic, in four sets**: contact ram, sword volley, AoE lotus, melee sweep, self-heal, bind/DoT-spread, charge one-shot, self-shield + falling-peak stun, revolver + divination dodge, life-drain, chain lightning, execute, self-nova + scaling growth, summons, blink-strike + revive, whole-field rewind, skill-sealing silence, a 13-arrow limited quiver, a black-hole pull, random pills, HP-cost strikes, a telegraphed full-arena slash, and **mitosis** (a community-contributed pluggable mechanic). Set 2 adds cages, turrets, ground arrays, mines, decoys, leashes, delayed damage, stat theft, luck, hit-count shields and more. Each set has its own checkbox on the select screen, and switched-off sets are left out of the hero list, tournaments and the test lab.
 - **Tournament mode (🏆)**: a 32-hero single-elimination bracket that runs itself: 5 rounds, 31 matches, no byes. With more than 32 heroes enabled, each tournament draws 32 of them at random. Default seeding uses the counter-matchup matrix to make every pairing as close to 50/50 as possible. Round 1 never contains a Last Stand pairing, whichever seeding is used. A drawn match is replayed once; if the replay is drawn too, whoever had more HP on the frame before both fell advances (random only if that is equal as well). When it ends, a **full bracket** is drawn on the result screen (losers struck through, byes marked, champion highlighted) and can be exported as a 2× PNG. Tick **Auto-record video** on the select screen and any match (a single 1v1, an NvN team fight or a whole tournament run) is captured straight from the canvas into a video file (short side 1080 px; MP4 where the browser can encode it, otherwise WebM) that downloads when the match or tournament ends. No screen recorder needed. **Turbo record** renders frame by frame as fast as the encoder allows (not in real time) and still produces a normal-speed MP4 (1080p or 720p, 30 or 60 fps; encoding is the bottleneck, so fewer pixels and frames finish sooner); it is skipped automatically when a human is playing (control mode / local PvP). Every recorded match opens with a card that names both sides and gives each hero's skill in one line, and ends with a winner card (a champion card for tournaments), so the video explains itself.
 - **Skill cooldown UI**: a ring around your controlled hero fills as the skill charges; green + "READY" when castable, with a seconds countdown.
 - **Team builder & NvN mix**: build each side from any mix of heroes (repeats and different heroes allowed), 1v1 up to large team fights.
@@ -182,6 +182,28 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 郑吒 Zheng Zha | 无限恐怖 Terror Infinity | *Set 3.* Gene lock: every 20% of HP lost unlocks a stage (four in all) of damage, speed and dodge that never locks again |
 | 秦云 Qin Yun | 飞剑问道 Seeking the Flying Sword Path | *Set 3.* Misty Rain Sword: his body is a sword, a stab hurts by the closing speed of both sides, and his speed and healing keep growing |
 | 易辰 Yi Chen | 终末的绅士 The Gentleman of the End | *Set 3.* The undying killer: every hit carves a mark, and at 4 marks he beheads anyone under 30% HP or lands a 1.5x blow; he gets back up once |
+| 路明非 Lu Mingfei | 龙族 Dragon Raja | *Set 3.* A quarter of his life: near death he strikes one of four deals with Lu Mingze, regaining HP and fighting faster and harder for a while; three of them cost max HP |
+| 希尔伯特·让·昂热 Hilbert Ron Anjou | 龙族 Dragon Raja | *Set 3.* Time Zero: a field where enemies move and recover skills at 30% speed while his razor flies |
+| 诺顿 Norton | 龙族 Dragon Raja | *Set 3.* Candle Dragon: a field of fire around him that keeps spreading; at 40% HP he fuses with his dragon servant |
+| 上杉越 Uesugi Koshi | 龙族 Dragon Raja | *Set 3.* Black Sun: drags enemies in and swallows every projectile; fights with two blades |
+| 混沌城主 Lord of Chaos City | 吞噬星空 Swallowed Star | *Set 3.* Thousand Treasure River: a river that wounds whoever touches it and stops projectiles, plus the Palm Universe twice a fight at any range |
+| 巨斧创始者 Founder of Giant Axe | 吞噬星空 Swallowed Star | *Set 3.* Divine axe: a telegraphed cleave over a wide arc that leaves a damaging rift in space |
+| 坐山客 Mountain Sitter | 吞噬星空 Swallowed Star | *Set 3.* Forging: the Star Tower, the Seated Peak and the Blood Cloud Palace in turn, each round stronger than the last |
+| 罗狄 Luo Di | 活人深处 Deep Within the Living | *Set 3.* Opened spine: pain feeds his hell spine until it opens as a living chainsaw, and he cannot die while it is open |
+| 张洞 Zhang Dong | 人间如狱 Hell on Earth | *Set 3.* Erase: a wave of the hand wipes out summons, projectiles, shields and blocks, and silences |
+| 叶真 Ye Zhen | 人间如狱 Hell on Earth | *Set 3.* Death proxy: someone else dies in his place three times, and his enemies pay for it, more each time |
+| 不朽大帝 Undying Emperor | 大主宰 The Great Ruler | *Set 3.* Undying runes: stored up and spent in one hit; the Undying Lotus makes him nearly untouchable, then seals those around him |
+| 独孤败天 Dugu Baitian | 不死不灭 Undying and Indestructible | *Set 3.* Eight Chaos Strikes: a combo where each blow is heavier; every full combo is one of nine turns of permanent power |
+| 路西恩·伊文斯 Lucien Evans | 奥术神座 Throne of Magical Arcana | *Set 3.* Arcana: cold ray, fireball, cold ray, then Eternal Blaze, a sun lit anywhere on the field |
+| 徐凤年 Xu Fengnian | 雪中悍刀行 Sword Snow Stride | *Set 4.* Twelve flying swords: feeds them his own blood to wake them, and sends all of them out at once |
+| 刘震撼 Liu Zhenhan | 兽血沸腾 Boiling Beast Blood | *Set 4.* War songs: four songs in turn (damage, speed, defence, healing) for himself and nearby allies |
+| 罗征 Luo Zheng | 百炼成神 Apotheosis | *Set 4.* Supreme Artifact Refining: every beating raises him a grade, tougher and harder-hitting, with a burst of furnace fire |
+| 夜轻寒 Ye Qinghan | 兽破苍穹 Beast Shatters the Heavens | *Set 4.* Beast fusion: fights beside his war beast and merges with it for 4s |
+| 王宝乐 Wang Baole | 三寸人间 A World Worth Protecting | *Set 4.* Star-sealing art: every fourth hit calls down five stars; his armor explodes when it breaks |
+| 苏宇 Su Yu | 万族之劫 Calamity of Ten Thousand Races | *Set 4.* Book of Time: turns to a random race and uses its talent, six in all |
+| 李皓 Li Hao | 星门 Star Gate | *Set 4.* Nine Forges: each cut adds one more wave of force, up to nine, then the Lifeless Sword |
+| 庆尘 Qing Chen | 夜的命名术 Naming of the Night | *Set 4.* Puppet strings: takes control of an enemy and makes it beat its allies, or itself |
+| 陈琦 Chen Qi | 我有一枚命运魔骰 I Have a Die of Fate | *Set 4.* Die of Fate: three rolls of a d20 a fight, for strength, for healing and for survival |
 
 Adding a hero = one new file in `characters/` + **one line in `manifest.js`** (never touch `index.html`). See **Project structure** below.
 加角色 = `characters/` 里加一个文件 + **在 `manifest.js` 里加一行**（不用动 index.html），详见下方「项目结构」。
@@ -204,7 +226,7 @@ Per-unit fine-tuning fields: `speedMul`, `hpMul`, `contactCD`, `critChance` / `c
 
 ## 🗺️ Roadmap / 路线图
 
-**Done:** 80+ heroes / 80+ mechanics in three sets · 8+ maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) plus a map maker (draw it or write it as code) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · per-map 1v1 and team balance · online rooms with bots and teams (up to 10v10, 3v3v3, 2v2v2v2) and barred heroes · codex with counters · one sound per skill · EN/中 i18n · strength test lab.
+**Done:** 100+ heroes / 100+ mechanics in four sets · 8+ maps (rect / circle / diamond / cross, obstacles, hazards, electrified bounds) plus a map maker (draw it or write it as code) · modular architecture · mixed NvN · archetype AI · crits & randomness · control mode & local PvP · skill-cooldown UI · per-map 1v1 and team balance · online rooms with bots and teams (up to 10v10, 3v3v3, 2v2v2v2) and barred heroes · codex with counters · one sound per skill · EN/中 i18n · strength test lab.
 
 **Next:**
 1. More skill effects and sound polish.

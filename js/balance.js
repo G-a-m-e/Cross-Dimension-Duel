@@ -15,5 +15,9 @@ const BALANCE_HP={
   fanghan:1.333, luli:1.368, lvshu:1.26, zhaoqianye:1.458, jiangnan:1.361, hanli:1.113,
   jining:1.122, huaishi:1.131, tangsan:1.104, lihuowang:1.151, muchen:1.17, gaowen:1.083,
   yien:1.093, zhouyuan:1.054, mofan:1.055, duwei:1.055, leilin:1.018, zhangruochen:1.054,
-  qinmu:1.036, linlei:1.055, ningque:1.073, chenpingan:1.092, fangyuan:0.94, zhengzha:1.153, qinyun:1.55
+  qinmu:1.036, linlei:1.055, ningque:1.073, chenpingan:1.092, fangyuan:0.94, zhengzha:1.153, qinyun:1.55,
+  lumingfei:0.833, angre:1.176, nuodun:1.157, shangshanyue:1.2, hundun:0.834, jufu:1.273,
+  zuoshan:1.089, luodi:1.063, zhangdong:1.35, yezhen:0.817, buxiu:1.25, dugu:1.223,
+  luxien:1.3, xufengnian:1.279, liuzhenhan:1.275, luozheng:0.787, yeqinghan:1.259, wangbaole:1.213,
+  suyu:1.211, lihao:1.249, qingchen:1.247, chenqi:1.203
 };

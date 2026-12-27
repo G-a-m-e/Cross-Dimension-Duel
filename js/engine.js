@@ -933,6 +933,8 @@ function damage(f, amt, cdTable, cdKey, cd, atk){
   if(luckOrBlock(f)) return false;
   const v=rollDmg(amt, atk); hitBy=atk||null; hurt(f, v); hitBy=null; doReflect(f, v, atk); if(HOOK.ram && atk && atk.sk.vm) HOOK.ram(atk, f); return true;
 }
+// 直接调 hurt 的伤害（领域、飞行物、陨石）不经过 rollDmg 里的攻击者加成，用这个把决一死战和多人局平衡乘进去
+function outMul(f){ return f.dmgMult*(f.ud||1)*(f.tb||1); }
 // 单体命中：可被闪避（近战/飞剑/子弹用）。AoE 直接调 hurt，不可闪避
 function hitSingle(f, base, atk){
   if(f.dodgeT>0) return false;
@@ -1440,7 +1442,7 @@ function okCast(f){ return !f.player || f.castQueued; }
 function skillCD(f){ const s=f.c.skill, d=f.c.def; return d&&d.cd? d.cd(f,s) : null; }
 // 把一份角色设定的伤害整体乘 k：按档位取的伤害在 tier 里乘；直接写成数字的伤害在这里乘。强制平衡和代码角色借技能都用它
 function scaleSkill(h, k){ h.atkMul=k; if(h.windRam) h.windRam*=k; const ty=h.skill.type;
-  for(const q in h.skill) if(typeof h.skill[q]==='number' && (['dps','burn','bite','poison','dot','bulletDmg','dmg0'].includes(q) || (ty==='deepBlue' && q==='dmgUp') || (['abyssSun','thirdEye'].includes(ty) && ['base','ramp','maxDps'].includes(q)))) h.skill[q]*=k;
+  for(const q in h.skill) if(typeof h.skill[q]==='number' && (['dps','burn','bite','poison','dot','bulletDmg','dmg0'].includes(q) || (ty==='deepBlue' && q==='dmgUp') || (['feedSwords','nineForge'].includes(ty) && q==='each') || (ty==='deathProxy' && q==='cost') || (['abyssSun','thirdEye'].includes(ty) && ['base','ramp','maxDps'].includes(q)))) h.skill[q]*=k;
   return h; }
 function tickSkill(f, dt){ const s=f.c.skill, d=f.c.def; if(d&&d.tick){ dmgK=f.c.atkMul||1; d.tick(f,dt,s); dmgK=1; } }
 
