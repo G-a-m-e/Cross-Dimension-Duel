@@ -163,7 +163,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 雷林·法雷尔 Leylin Farlier | 巫界术士 Warlock of the Magus World | *Set 2.* Chip analysis: scans the nearest enemy; once analysed it takes more damage from him and deals less |
 | 杨戬 Yang Jian | 人间如狱 Hell on Earth | *Set 2.* Ghost realm: pulls himself and one enemy into a sealed duel that outsiders cannot target |
 | 许青 Xu Qing | 光阴之外 Outside of Time | *Set 2.* Poison: stacks never fade, and a poisoned target heals at half rate |
-| 易辰 Yi Chen | 终末的绅士 The Gentleman of the End | *Set 3.* Chains of pain: HP he loses becomes Pain that powers his axe and chain; the chain pins a target, and at full Pain it bleeds 20% of its max HP |
+| 易辰（威廉） Yi Chen (William) | 终末的绅士 The Gentleman of the End | *Set 3.* Chains of pain: HP he loses becomes Pain that powers his axe and chain; the chain pins a target, and at full Pain it bleeds 20% of its max HP |
 | 威廉·贝伦斯 William Behrens | 终末的绅士 The Gentleman of the End | *Set 3.* William Cells and the Flip: lost HP grows back as new cells; every 8s he flips for 1.6s and hits taken heal him |
 | 麦克尔·麦尔斯 Michael Myers | 终末的绅士 The Gentleman of the End | *Set 3.* Moonlight killer: slow, immune to all control, stalks one marked prey, and gets back up once |
 | 原祖 Yuan Zu | 吞噬星空 Swallowed Star | *Set 3.* Will of the origin: a repelling field around him, and arena edges (any shape) that burn enemies |
@@ -181,6 +181,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 牧尘 Mu Chen | 大主宰 The Great Ruler | *Set 3.* Immortal golden body: periodically becomes a bigger, harder-hitting, tougher giant |
 | 郑吒 Zheng Zha | 无限恐怖 Terror Infinity | *Set 3.* Gene lock: every 20% of HP lost unlocks a stage (four in all) of damage, speed and dodge that never locks again |
 | 秦云 Qin Yun | 飞剑问道 Seeking the Flying Sword Path | *Set 3.* Misty Rain Sword: his body is a sword, a stab hurts by the closing speed of both sides, and his speed and healing keep growing |
+| 易辰 Yi Chen | 终末的绅士 The Gentleman of the End | *Set 3.* The undying killer: every hit carves a mark, and at 4 marks he beheads anyone under 30% HP or lands a 1.5x blow; he gets back up once |
 
 Adding a hero = one new file in `characters/` + **one line in `manifest.js`** (never touch `index.html`). See **Project structure** below.
 加角色 = `characters/` 里加一个文件 + **在 `manifest.js` 里加一行**（不用动 index.html），详见下方「项目结构」。

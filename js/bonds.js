@@ -15,7 +15,7 @@ const BONDS=(function(){
     ['唐门','Tang Sect',['tangsan','huoyuhao']],
     ['天道圣院','Heavenly Dao Academy',['linfeng','qinwentian']],
     ['宅猪三部曲','The Zhaizhu Trilogy',['jiangnan','zhongyue','qinmu']],
-    ['终末的绅士','Gentlemen of the End',['william','yichen','myers']],
+    ['终末的绅士','Gentlemen of the End',['william','yichen','yichen2','myers']],
     ['天地双极','Heaven and Mountain',['tianyan','panyue']],
     ['哈利原创','Harry\'s Originals',['drcell','mrwind']] ];
   // 这一队里 id 有哪些羁绊伙伴

@@ -299,6 +299,7 @@ const CUSTOM=(function(){
     'shackles.gain':['每断一道伤害增加（比例）','Damage per broken shackle (ratio)'], 'shackles.haste':['每断一道速度增加（比例）','Speed per broken shackle (ratio)'],
     'enshrine.gain':['每次封神伤害增加（比例）','Damage per stack (ratio)'], 'devourHeaven.gain':['敌人掉血转成增伤的倍率','Enemy HP loss turned into damage bonus (multiplier)'],
     'devourHeaven.heal':['敌人掉血时自己回血（倍率）','Self-heal from enemy HP loss (multiplier)'], 'painChain.power':['痛苦满时增伤（比例）','Damage bonus at full Pain (ratio)'],
+    'beheading.need':['几道印记斩首','Marks needed to behead'], 'beheading.keep':['印记保留（秒）','Mark lasts (s)'], 'beheading.heavy':['斩不掉时的重击倍率','Heavy blow multiplier'],
     'painChain.gain':['掉血转成痛苦的倍率','HP loss turned into Pain (multiplier)'], 'painChain.len':['锁链长度','Chain length'], 'groupChat.heal':['吃药回血（血量比例）','Medicine heal (share of max HP)'],
     'groupChat.len':['飞剑长度','Sword slash length'], 'regen.heal':['回血强度','Heal strength'], 'nineDragons.gap':['放龙间隔（秒）','Gap between dragons (s)'], 'nineDragons.speed':['龙的速度','Dragon speed'],
     'thirteenArrows.speed':['箭速','Arrow speed'], 'thirteenArrows.count':['箭数','Arrows'], 'thirteenArrows.ramp':['每飞这么远伤害倍率加 1','Distance flown per +1 damage multiplier'],

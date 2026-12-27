@@ -219,6 +219,7 @@ const EMBLEMS = {
   chip(c,r){ c.strokeRect(-r*.5,-r*.5,r,r); c.fillRect(-r*.18,-r*.18,r*.36,r*.36); for(const t of [-r*.25,r*.25]){ c.beginPath(); c.moveTo(t,-r*.5); c.lineTo(t,-r*.85); c.moveTo(t,r*.5); c.lineTo(t,r*.85); c.moveTo(-r*.5,t); c.lineTo(-r*.85,t); c.moveTo(r*.5,t); c.lineTo(r*.85,t); c.stroke(); } },
   ghosteye(c,r){ c.beginPath(); c.moveTo(0,-r*.9); c.quadraticCurveTo(r*.75,0,0,r*.9); c.quadraticCurveTo(-r*.75,0,0,-r*.9); c.stroke(); c.beginPath(); c.ellipse(0,0,r*.14,r*.42,0,0,6.283); c.fill(); },
   // ---- 第三弹 ----
+  guillotine(c,r){ c.beginPath(); for(const k of [-1,1]){ c.moveTo(k*r*.62,-r*.85); c.lineTo(k*r*.62,r*.8); } c.moveTo(-r*.8,-r*.85); c.lineTo(r*.8,-r*.85); c.moveTo(-r*.62,r*.5); c.lineTo(r*.62,r*.5); c.stroke(); c.beginPath(); c.moveTo(-r*.5,-r*.55); c.lineTo(r*.5,-r*.55); c.lineTo(r*.5,-r*.18); c.lineTo(-r*.5,r*.16); c.closePath(); c.fill(); },
   tophat(c,r){ c.fillRect(-r*.42,-r*.75,r*.84,r*.95); c.beginPath(); c.moveTo(-r*.85,r*.25); c.lineTo(r*.85,r*.25); c.stroke(); c.beginPath(); c.arc(0,r*.6,r*.14,0,6.283); c.fill(); },
   cells(c,r){ for(const [x,y,q] of [[-.35,-.25,.42],[.4,-.1,.34],[-.05,.45,.36]]){ c.beginPath(); c.arc(x*r,y*r,q*r,0,6.283); c.stroke(); c.beginPath(); c.arc(x*r,y*r,q*r*.3,0,6.283); c.fill(); } },
   knife(c,r){ c.beginPath(); c.moveTo(-r*.15,-r*.9); c.lineTo(r*.3,r*.2); c.lineTo(-r*.15,r*.2); c.closePath(); c.fill(); c.fillRect(-r*.35,r*.2,r*.75,r*.14); c.fillRect(-r*.12,r*.34,r*.3,r*.5); },

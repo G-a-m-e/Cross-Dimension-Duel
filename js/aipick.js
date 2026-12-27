@@ -10,3 +10,11 @@ const AI_PICK={
   duwei:'stall', linfeng:'stall', lusheng:'bait', yangjian:'kite', william:'center', yuanzu:'stall',
   wushi:'stall', huoyuhao:'stall', mengchuan:'stall'
 };
+// 单挑（1v1）专用：83 个角色把 11 种走位各打一遍全对阵（8 张地图），前两名再各打 2600 多局复测，比原来高 3 个点以上的才换。
+// 多人局站位不一样，不用这张，还按上面那张走。
+const AI_SOLO={
+  fanghan:'stall', fangping:'guard', guchensha:'stall', hanxiao:'dive', jiangnan:'stall', linming:'stall',
+  luangu:'stall', lusheng:'guard', lvshu:'dive', menghao:'bait', muchen:'stall', qinwentian:'stall',
+  qinyun:'dive', renxiaosu:'hitrun', shihao:'stall', songshuhang:'stall', weihe:'stall', xuqian:'stall',
+  yefan:'stall', yichen:'guard', yuan:'stall', zhaoqianye:'stall', zhengzha:'kite'
+};

@@ -20,15 +20,16 @@
 
   // 这一局用到的角色数值和打法的指纹：以后改了其中一个，旧链接打开时会提醒
   function ver(ids, n){ return hash(ONLINE.core()+[...new Set(ids)].sort().map(id=>{ const c=ROSTER.find(x=>x.id===id); if(!c) return id; const d=c.def||{}, f=Object.keys(d).filter(k=>typeof d[k]==='function' && !/^draw/.test(k)).map(k=>String(d[k])).join('');
-    return c.custom ? id : JSON.stringify([c.hpRaw,c.size,c.speed,c.contact,c.skill,BALANCE_HP[id],AI_PICK[id],teamMult(id,n)])+f; }).join('|')); }
+    return c.custom ? id : JSON.stringify([c.hpRaw,c.size,c.speed,c.contact,c.skill,BALANCE_HP[id],(n<2&&AI_SOLO[id])||AI_PICK[id],teamMult(id,n)])+f; }).join('|')); }
 
   // ---------- 生成 ----------
   function mark(){ last={ L:teams.L.slice(), R:teams.R.slice(), ffa:ffaOn, map:curMap?curMap.id:null, mapDef:curMap&&curMap.def||null, seed:ONLINE.sim==='solo'?ONLINE.seed:null };
+    if(!ffaOn && last.L.length===1 && last.R.length===1 && (isOwn(last.L[0])||isOwn(last.R[0]))){ const a=udMult(last.L[0],last.R[0]), b=udMult(last.R[0],last.L[0]); last.ud=a?'L'+Math.round(a*100):b?'R'+Math.round(b*100):null; }
     const all=last.L.concat(last.R); last.ver=ver(all, Math.round(all.length/2)); if(want && want.seed!==last.seed) want=null; }
   async function matchUrl(m){
     const defs=CUSTOM.defsFor(m.L.concat(m.R)), nameOf=id=>{ const i=defs.findIndex(d=>d.id===id); return i<0 ? id : '~'+(i+1); };
     let q='?'+m.L.map(nameOf).concat('v',m.R.map(nameOf)).join('_')+(m.ffa?'&ffa':'')+(m.map?'&map='+(m.mapDef?'~':encodeURIComponent(m.map)):'');
-    if(m.seed!==null) q+='&s='+m.seed.toString(36)+'&k='+m.ver+(m.end!=null?'&e='+m.end.toString(36):'');
+    if(m.seed!==null) q+='&s='+m.seed.toString(36)+'&k='+m.ver+(m.ud?'&u='+m.ud:'')+(m.end!=null?'&e='+m.end.toString(36):'');
     return base()+q+(m.mapDef ? '#h='+await pack({h:defs,m:m.mapDef}) : defs.length ? '#h='+await pack(defs) : ''); }
   const panel=()=>g('sharepanel'), box=()=>g('sharebox'), close=()=>{ panel().style.display='none'; };
   function show(kids){ const b=box(); b.innerHTML=''; kids.forEach(k=>k&&b.appendChild(k)); panel().style.display='flex'; }
@@ -70,7 +71,7 @@
     if(!Z.length && !ffaOn) return broken();
     show([H(L('有人分享了一局','Someone shared a match')), P(ffaOn ? L('大乱斗：','Free for all: ')+all.map(nm).join('、') : teamLabel('L')+'  VS  '+teamLabel('R')), m&&P(L('地图：','Map: ')+mName(m)),
       old&&P(L('游戏在分享之后更新过这几个角色，过程和结果可能和当时不一样。','These heroes have changed since it was shared, so the match may play out differently.')), names&&P(L('里面有自制角色：','Includes custom heroes: ')+names),
-      el('div',{className:'row'},[ B(seed!==null ? L('看这一局','Watch it') : L('开打','Fight'),()=>{ close(); if(controlMode||pvpMode){ controlMode=pvpMode=false; } if(seed!==null) want={seed, end:o.e && !old ? parseInt(o.e,36) : null}; startMatch(seed===null?undefined:seed); },'primary'),
+      el('div',{className:'row'},[ B(seed!==null ? L('看这一局','Watch it') : L('开打','Fight'),()=>{ close(); if(controlMode||pvpMode){ controlMode=pvpMode=false; } if(seed!==null) want={seed, end:o.e && !old ? parseInt(o.e,36) : null}; { const u=/^([LR])(\d{3})$/.exec(o.u||''); UDL.fix = u ? [u[1]==='L'?A[0]:Z[0], Math.min(400,+u[2])/100] : null; } startMatch(seed===null?undefined:seed); },'primary'),
         names&&B(L('存下自制角色','Save the custom heroes'),e=>{ defs.forEach(d=>CUSTOM.upsert(d)); e.target.textContent=L('已存','Saved'); e.target.disabled=true; }), B(L('只看阵容','Just the line-up'),close) ])]); }
   // 重放完核对：和分享的人那边算出来的是不是同一个结果
   function check(){ const r=want && want.end!=null && ONLINE.lastHash!=null ? want.end===ONLINE.lastHash : null; want=null; return r; }

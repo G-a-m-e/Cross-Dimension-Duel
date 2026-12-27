@@ -308,8 +308,8 @@ function renderTest(res, secs){
     `<td><div class="bar" style="width:${Math.round(r.wr*100)}%"></div></td></tr>`; });
   h+='</table>';
   $('#testresults').innerHTML=h;
-  const how = res.live && res.baked ? L('每对 '+res.baked+' 局，自制角色每对 '+res.REP+' 局',res.baked+' matches per pair, '+res.REP+' for custom heroes') : L('每对 '+(res.baked||res.REP)+' 局',(res.baked||res.REP)+' matches per pair');
-  $('#testprog').textContent=L('完成 · '+res.ts+'v'+res.ts+' · '+mName(curMap)+' · '+how+' · 用时 '+secs+' 秒','Done · '+res.ts+'v'+res.ts+' · '+mName(curMap)+' · '+how+' · '+secs+'s');
+  const how = res.live && res.baked ? L('每对 '+res.baked+' 局（自制 '+res.REP+' 局）',res.baked+' per pair (custom '+res.REP+')') : L('每对 '+(res.baked||res.REP)+' 局',(res.baked||res.REP)+' per pair');
+  $('#testprog').textContent=L('完成 · '+res.ts+'v'+res.ts+' · '+(res.live && res.baked ? '' : mName(curMap)+' · ')+how+' · 用时 '+secs+' 秒','Done · '+res.ts+'v'+res.ts+' · '+(res.live && res.baked ? '' : mName(curMap)+' · ')+how+' · '+secs+'s');
   $('#testexport').style.display='flex';
 }
 function testJSON(res){
@@ -712,7 +712,20 @@ function startBattle(){
 // 逆风补偿（js/matchup.js）：只在 1v1 时生效，弱的一方血量和伤害都乘一个倍率。
 // 表里只有实测胜率不到 20% 的对阵，倍率是把弱的一方补到刚过 20% 的最小值。
 // 同一对角色在不同地图上强弱差很多，所以每张地图各有一张表（MATCHUP.maps[地图id]）；没有的地图（自己加的）不补偿
-function udMult(a,b){ const t=curMap && MATCHUP.maps[balId()]; if(!t || a===b) return 0;
+// 自制角色不在表里：单挑开打前现场试打（liveUnder），完克局给弱的一方找一个倍率，补到两成左右胜率。联机不用（两边现场算的会不一样），强度测试也不算
+const UDL={ m:new Map(), hl:0, tr:null, fix:undefined };       // fix：从分享链接重放时用链接里带的倍率，不现场算
+const udKey=(a,b)=>{ const f=id=>{ const c=ROSTER.find(x=>x.id===id); if(c && !c._ud) Object.defineProperty(c,'_ud',{value:++UDL.n||(UDL.n=1)}); return id+'#'+(c?c._ud:0)+'#'+(BALANCE_HP[id]||1)+'#'+(AI_PICK[id]||''); }; return (curMap?curMap.id:'')+'|'+f(a)+'|'+f(b); };
+const isOwn=id=>{ const c=ROSTER.find(x=>x.id===id); return !!(c && c.custom); };
+function liveUnder(a,b){
+  if(ONLINE.sim || a===b || !(isOwn(a)||isOwn(b))) return; const key=udKey(a,b); if(UDL.m.has(key)) return; UDL.m.set(key,null);
+  const t0=performance.now(), late=()=>performance.now()-t0>1200, share=(k,W,n)=>{ let x=0,g=0; UDL.tr=k?[W,k]:null; for(let i=0;i<n && (g<6||!late());i++){ g++; const w=i%2?runHeadlessMatch(b,a,1):runHeadlessMatch(a,b,1); x+= w===a?1:w===b?0:0.5; } UDL.tr=null; return x/g; };      // a 的胜率，平局算半场
+  try{ const s=share(0,null,20); if(Math.min(s,1-s)>0.125) return; const W=s<0.5?a:b, win=(k,n)=>{ const x=share(k,W,n); return W===a?x:1-x; };
+    let lo=1, hi=1.2; while(hi<4 && !late() && win(hi,24)<0.22){ lo=hi; hi=Math.min(4,1+(hi-1)*1.8); }
+    for(let i=0;i<4 && hi-lo>0.04 && !late();i++){ const m=(lo+hi)/2; win(m,48)<0.2 ? lo=m : hi=m; }
+    UDL.m.set(key,[W,Math.round(hi*100)/100]); }
+  catch(e){} finally { UDL.tr=null; } }
+function udMult(a,b){ if(a!==b && (isOwn(a)||isOwn(b))){ if(UDL.tr) return UDL.tr[0]===a ? UDL.tr[1] : 0; if(ONLINE.sim===true || UDL.hl) return 0; const v=UDL.fix!==undefined ? UDL.fix : UDL.m.get(udKey(a,b))||UDL.m.get(udKey(b,a)); return v && v[0]===a ? v[1] : 0; }
+  const t=curMap && MATCHUP.maps[balId()]; if(!t || a===b) return 0;
   const i=MATCHUP.pos[a], j=MATCHUP.pos[b]; if(i===undefined || j===undefined) return 0;
   const n=MATCHUP.ids.length, lo=Math.min(i,j), hi=Math.max(i,j), k=2*(lo*n-lo*(lo+1)/2+hi-lo-1), v=(t.charCodeAt(k)-40)*80+t.charCodeAt(k+1)-40;
   return v>0 && (v%2===1)===(i<j) ? 1+(v>>1)/100 : 0; }                // 奇数：排在前面的那个逆风；偶数：后面的那个。一对里只会有一方逆风
@@ -733,7 +746,7 @@ function applyBonds(){
 function applyMatchup(){
   applyTeamBalance(); applyBonds();
   if(fighters.length!==2 || fighters[0].team===fighters[1].team) return;
-  for(const f of fighters){ const m=teamMult(f.c.id, 1); if(m!==1){ f.maxHp*=m; f.hp=f.maxHp; } }
+  for(const f of fighters){ const p=AI_SOLO[f.c.id]; if(p) f.pick=p; const m=teamMult(f.c.id, 1); if(m!==1){ f.maxHp*=m; f.hp=f.maxHp; } }
   for(const [a,b] of [[fighters[0],fighters[1]],[fighters[1],fighters[0]]]){
     const m=udMult(a.c.id,b.c.id); if(!m) continue;
     a.ud=m; a.maxHp*=m; a.hp=a.maxHp; a.contact*=m; a.baseContact*=m;
@@ -746,7 +759,7 @@ function runHeadlessMatch(idL, idR, ts){
   for(let i=0;i<ts;i++){ const yy=H*(i+1)/(ts+1);
     fighters.push(new Fighter(cL,'L',W*0.22,yy));
     fighters.push(new Fighter(cR,'R',W*0.78,yy)); }
-  applyMatchup();
+  UDL.hl=1; applyMatchup(); UDL.hl=0;
   projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; worldHist=[]; _histN=0; if(HOOK.reset) HOOK.reset(); battleT=0; tailT=0; tailLeft=0; headless=true;
   const maxSteps=Math.ceil(MATCH_MAX*60)+5;
   let winner='draw';
@@ -1985,7 +1998,7 @@ const QUICK_REPS = 10;
 let matrixMap='';        // 现在这份矩阵是哪张地图的
 // 数值指纹：平衡表、克制表、打法表、角色参数有任何一处变了，它就变，旧的胜率表自动作废
 function statKey(){
-  const own=o=>Object.keys(o).filter(k=>!k.includes('u_')).sort().map(k=>k+o[k]).join(), s=own(BALANCE_HP)+own(MATCHUP.maps)+own(AI_PICK)+own(SOLOBAL)
+  const own=o=>Object.keys(o).filter(k=>!k.includes('u_')).sort().map(k=>k+o[k]).join(), s=own(BALANCE_HP)+own(MATCHUP.maps)+own(AI_PICK)+own(AI_SOLO)+own(SOLOBAL)
     +ROSTER.filter(c=>!c.custom).map(c=>JSON.stringify([c.id,c.size,c.hp,c.hpRaw,c.hpMul,c.speed,c.speedMul,c.contact,c.contactRaw,c.contactCD,c.skill,c.revive,c.ai])).sort().join();
   let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
 const WINRATES_TEAM={};        // 2v2 到 10v10 的表：js/winrates/NvN.js 加载后自己填进来
@@ -2040,7 +2053,7 @@ function makePairs(list, mode, first){
   // 第一轮任何签表都不排决一死战；势均力敌签表后面几轮也尽量不排。
   // 上面是一对一对挑的，挑到最后可能只剩完克局，所以排完再拿它和别的对阵换人，换到没有为止
   if(first || mode==='close'){
-    const bad=(a,b)=>!!(udMult(a,b)||udMult(b,a));
+    const bad=(a,b)=>!!(udMult(a,b)||udMult(b,a)||((isOwn(a)||isOwn(b)) && matchupWR && typeof (matchupWR[a]||{})[b]==='number' && Math.abs(matchupWR[a][b]-0.5)>0.45));
     const gap=(a,b)=>{ const w=mode==='close' && matchupWR && (matchupWR[a]||{})[b]; return typeof w==='number' ? Math.abs(w-0.5) : 0; };
     for(let g=0; g<200; g++){
       const i=pairs.findIndex(p=>bad(p[0],p[1])); if(i<0) break;
@@ -2097,7 +2110,7 @@ function tourNextMatch(){
     if(r.bye) tour.byes[tour.round]=r.bye;
     if(!tour.pairs.length){ tourFinish(tour.next[0]); return; }
   }
-  const [a,b]=tour.pairs[tour.idx++];
+  const [a,b]=tour.pairs[tour.idx++]; UDL.fix=undefined; liveUnder(a,b);
   tour.cur=[a,b]; tour.matchN++; tour.rematched=false;
   // 先把要显示的数据取出来：startBattle 之后 tour 可能已被 tourFinish 置空
   const roundNo=tour.round, matchNo=tour.matchN;
@@ -2163,6 +2176,7 @@ function recBegin(kind, go){
 // 开一场普通对局（开始对战 / 再战）
 function startMatch(seed){
   // 自动对战都用带种子的随机数：同样的阵容、地图、种子打出来是同一局，分享链接靠它（js/share.js）。有人操控的局做不到
+  if(typeof seed!=='number'){ UDL.fix=undefined; if(!ffaOn && teams.L.length===1 && teams.R.length===1) liveUnder(teams.L[0],teams.R[0]); }
   if(!ONLINE.sim){ if(!controlMode && !pvpMode) ONLINE.solo(typeof seed==='number' ? seed : undefined); if(window.SHARE) SHARE.mark(); }
   recBegin('match', isTurbo=>{ startBattle(); if(isTurbo) turboLoop(); });
 }

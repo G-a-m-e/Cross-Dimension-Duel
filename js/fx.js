@@ -28,6 +28,8 @@ const FX=(function(){
   /* ---------- 每个人自己的兵器：原点在兵器中点，尖端朝右，L 是全长 ---------- */
   const DK='rgba(16,20,28,.95)', q2=(c,p,col,w)=>{ c.strokeStyle=col; c.lineWidth=w; c.beginPath(); c.moveTo(p[0],p[1]); c.quadraticCurveTo(p[2],p[3],p[4],p[5]); c.stroke(); };
   const ARM={
+    // 易辰：黑刀，刀身直而窄，只有刀口一线冷光，刀柄缠着铁链
+    deadBlade(c,L){ const h=L/2, w=max(2,L*0.06); poly(c,[[h,-w*0.4],[h*0.8,w*1.1],[-h*0.42,w*1.1],[-h*0.42,-w]],'rgb(15,17,26)','rgb(120,136,166)',1.2); line(c,-h*0.4,w*0.95,h*0.8,w*0.95,'rgb(222,234,250)',1.5); line(c,-h*0.45,-w*1.9,-h*0.45,w*1.9,'rgb(84,96,122)',2.6); line(c,-h*0.45,0,-h,0,'rgb(24,26,36)',4); chain(c,-h*0.5,0,-h-6,7+sin(T()*4)*2,'170,182,204',.95,2); },
     // 林铭：银白长枪，枪杆笔直，只有枪尖带一点高频的颤，枪头是宽叶形，缠着紫电
     thunderSpear(c,L){ const h=L/2; line(c,-h,0,h-13,0,DK,5.4); line(c,-h,0,h-13,0,'rgb(206,213,230)',3.4); line(c,-h+2,-0.9,h-14,-0.9,'rgb(255,255,255)',1); poly(c,[[-h-6,0],[-h,-2.6],[-h+4,0],[-h,2.6]],'rgb(178,130,255)',DK,1); for(const u of [-0.5,-0.36,0.3]) line(c,h*u,0,h*u+4,0,'rgb(120,70,200)',4.2);
       c.translate(h-14,0); c.rotate(sin(T()*38)*0.022); c.translate(14-h,0);
@@ -136,7 +138,7 @@ const FX=(function(){
   const WPN={ thunderSpear:1, snowSpear:1, taiping:1, ringSaber:1, axe:1 };
   const DUR={ thunderSpear:0.34, snowSpear:0.34, taiping:0.44, ringSaber:0.44, axe:0.44, muzzle:0.12, nuke:0.55, rift:0.42, rune:0.42, drain:0.4, chain:0.3, sky:0.45, dash:0.35, bigslash:0.38 };
   const ease=p=>1-(1-p)*(1-p);
-  const LIVE={ ghostEye:1, timeFlow:1, clash:1, brokenChain:1, innerForce:1, addPoint:1, beadShot:1, bellToll:1, goldPalm:1, lotusSeal:1, demonBlade:1, mirrorRay:1, originStar:1, trigram:1, candleLit:1, blackSun:1, phoenixDive:1, dragonClaw:1, jarDevour:1, moonBlade:1, cellSwarm:1, starFall:1, chipLock:1 };        // 这些特效跟着两个人走，时长都是半秒左右
+  const LIVE={ ghostEye:1, timeFlow:1, deadCut:1, guillotine:1, clash:1, brokenChain:1, innerForce:1, addPoint:1, beadShot:1, bellToll:1, goldPalm:1, lotusSeal:1, demonBlade:1, mirrorRay:1, originStar:1, trigram:1, candleLit:1, blackSun:1, phoenixDive:1, dragonClaw:1, jarDevour:1, moonBlade:1, cellSwarm:1, starFall:1, chipLock:1 };        // 这些特效跟着两个人走，时长都是半秒左右
   const follow=s=>{ if(s.e){ s.x0=s.f.x; s.y0=s.f.y; s.x1=s.e.x; s.y1=s.e.y; s.a=Math.atan2(s.y1-s.y0,s.x1-s.x0); } };        // 特效跟着两个人走
   const STRIKE={
     muzzle(c,s,p,al){ for(let i=-1;i<=1;i++) flame(c,s.x0,s.y0,s.a+i*0.55,(i?9:16)*(1-p),3.5*(1-p),'255,190,90',al); },
@@ -155,6 +157,15 @@ const FX=(function(){
       c.save(); lid(); c.clip(); disc(c,x,y,14,rgba('150,10,18',1)); disc(c,x,y,11.5,rgba('232,34,38',1)); for(let i=0;i<12;i++){ const h=i*TAU/12; line(c,x+cos(h)*5,y+sin(h)*5,x+cos(h)*11,y+sin(h)*11,rgba('110,4,12',.8),1.1); }
       const w=p<0.3?5.5:1.9+0.5*sin(p*40); c.fillStyle='rgb(10,1,3)'; c.beginPath(); c.ellipse(x,y,w,12,0,0,TAU); c.fill(); disc(c,x-4.5,y-4.5,1.9,'rgba(255,220,215,.9)'); c.restore();
       lid(); c.strokeStyle=rgba('236,40,44',min(1,op*2)); c.lineWidth=2.2; c.stroke(); },
+    // 易辰：黑刀。横着一道极细的刀口掠过脖子，刀口上往下淌黑水
+    deadCut(c,s,p,al){ follow(s); const q=ease(min(1,p/0.22)), f=p<0.45?1:1-(p-0.45)/0.55, k=s.flip?-1:1, g=k*0.16, L=44, x0=s.x1-k*L, y=s.y1-5; if(p<0.3) for(let i=0;i<3;i++) line(c,s.x0,s.y0+(i-1)*5,s.x0+(s.x1-s.x0)*q,s.y0+(s.y1-s.y0)*q+(i-1)*5,rgba('24,28,40',0.5*(1-p/0.3)),3);
+      at(c,s.x1,y,g,()=>{ const e=-k*L+k*2*L*q; poly(c,[[-k*L,0],[(-k*L+e)/2,-5.5*f],[e,0],[(-k*L+e)/2,4*f]],rgba('10,12,20',f),rgba('206,222,244',f),1.7); line(c,-k*L,-0.6,e,-0.6,rgba('240,247,255',f*0.9),1); });
+      if(p>0.2) for(let i=0;i<7;i++){ const u=(i+0.5)/7*2-1, v=(p-0.2)/0.8, d=(8+hs(s.sd,i)*26)*ease(v); line(c,s.x1+u*30,y+u*30*g,s.x1+u*30,y+u*30*g+d,rgba(lit()?'16,20,32':'58,70,98',f),2.4); disc(c,s.x1+u*30,y+u*30*g+d,2.5,rgba(lit()?'16,20,32':'58,70,98',f)); } },
+    // 易辰·斩首：断头台在敌人身上立起来，黑色的铡刀落下
+    guillotine(c,s,p,al){ follow(s); const up=ease(min(1,p/0.2)), dn=p<0.3?0:min(1,Math.pow((p-0.3)/0.16,2)), f=p<0.7?1:1-(p-0.7)/0.3, x=s.x1, y=s.y1, W2=27, top=y-62*up, bot=y+27, st=lit()?'52,60,80':'150,166,194';
+      disc(c,x,y,38*up,rgba('6,8,16',0.4*f)); for(const k of [-1,1]){ line(c,x+k*W2,bot,x+k*W2,top,rgba('12,14,22',f),7); line(c,x+k*W2,bot,x+k*W2,top,rgba(st,f),2); } line(c,x-W2-6,top,x+W2+6,top,rgba('12,14,22',f),7); line(c,x-W2-6,top,x+W2+6,top,rgba(st,f),2);
+      const by=top+30*up+(y+2-top-30)*dn; poly(c,[[x-W2+4,by-24],[x+W2-4,by-24],[x+W2-4,by-9],[x-W2+4,by+3]],rgba('16,18,28',f),rgba('206,222,244',f),1.8); line(c,x-W2+5,by+2,x+W2-5,by-9.5,rgba('244,250,255',f),2.2);
+      if(dn>=1){ const v=(p-0.46)/0.54, w=ease(min(1,v*2.4)); line(c,x-60*w,y,x+60*w,y,rgba('240,247,255',1-v),3*(1-v)+0.6); for(let i=0;i<10;i++){ const g=PI*(1.08+0.84*i/9), d=10+ease(v)*(24+hs(s.sd,i)*20); disc(c,x+cos(g)*d*1.3,y+sin(g)*d*0.7+v*v*26,3.6*(1-v)+0.6,rgba(lit()?'16,20,32':'70,84,116',1-v)); } } },
     // 李越：时空乱流。几股拧在一起的时间流卷着钟面上的数字冲过去，在敌人身上搅成倒着转的漩涡，碎片先炸开，再倒流回原处
     timeFlow(c,s,p,al){ follow(s); const D=Math.hypot(s.x1-s.x0,s.y1-s.y0)||1, q=ease(min(1,p/0.3)), tail=max(0,(p-0.35)/0.4), nx=-sin(s.a), ny=cos(s.a), NUM=['XII','III','VI','IX','I','V'];
       const pt=(u,k)=>{ const j=(sin(u*D*0.055-p*22+k*2.1)*9+sin(u*D*0.021+p*9+k*4+s.sd)*6)*sin(min(1,u*1.15)*PI)+k*1.5; return [s.x0+(s.x1-s.x0)*u+nx*j,s.y0+(s.y1-s.y0)*u+ny*j]; };
@@ -265,7 +276,7 @@ const FX=(function(){
   const HIT={ skyChain:'chain', shackles:'brokenChain', spiritFire:'flame', execute:'deathline', qixue:'punch', chronoCicada:'moonBlade', enshrine:'paper', prison:'tentacle', mecha:'cannon', devourHeaven:'jarDevour', abyssSun:'blackSun', spiritShock:'ripple',
     chipScan:'chipLock', paperman:'dart', painPower:'claw', spearThrust:'thunderSpear', crystalArmor:'ice', rewind:'timeFlow', defiant:'phoenixDive', berserk:'dragonClaw', chargeNuke:'nuke', deepBlue:'addPoint', grudge:'fruit', seal:'rune', gale:'ripple', goldenBody:'goldPalm',
     slasher:'knife', astralGuard:'star', meteorTear:'starFall', palace:'slash', groupChat:'ringSaber', mark:'candleLit', hiddenForce:'innerForce', deduce:'trigram', blink:'dash', breakBead:'beadShot', williamCells:'cellSwarm', wushiBell:'bellToll', heartDomain:'snowSpear',
-    fortune:'taiping', lingeringPoison:'ghost', ghostRealm:'ghostEye', painChain:'axe', prophet:'beam', originWill:'originStar', spacetime:'rift', soulDevour:'stick', counter:'mirrorRay', drain:'drain', geneLock:'clash' };
+    fortune:'taiping', lingeringPoison:'ghost', ghostRealm:'ghostEye', painChain:'axe', prophet:'beam', originWill:'originStar', spacetime:'rift', soulDevour:'stick', counter:'mirrorRay', drain:'drain', geneLock:'clash', beheading:'deadCut' };
   const HCOL={ chargeNuke:'190,120,255' };
 
   /* ---------- 身上的装束。back 画在球后面，front 画在球前面。t 时间，a 朝向，r 半径，o 这个角色的记录 ---------- */
@@ -408,6 +419,8 @@ const FX=(function(){
     soulDevour(c,f){ if(f.sk.got>0.08) upflame(c,f,5,12+40*f.sk.got,'175,35,70',.55); },
     counter(c,f){ orbit(f,6,f.r+11,f.counterT>0?3:0.8,(x,y,g)=>at(c,x,y,g,()=>{ poly(c,[[-2.5,-8],[3,-5],[3,5],[-2.5,8]],rgba('190,255,232',f.counterT>0?.95:.55),'rgba(70,180,140,.95)',1.2); })); },
     drain(c,f){ soulWing(c,f,rec(f)); },
+    beheading(c,f){ const r=f.r, col=lit()?'22,26,40':'44,54,80', rim=lit()?'22,26,40':'108,126,162'; c.fillStyle=rgba(col,.6); c.beginPath(); c.ellipse(f.x,f.y+r*0.95,r*1.55,r*0.5,0,0,TAU); c.fill(); for(let i=0;i<2;i++){ const u=(T()*0.5+i*0.5)%1; c.strokeStyle=rgba(rim,.8*(1-u)); c.lineWidth=1.4; c.beginPath(); c.ellipse(f.x,f.y+r*0.95,r*(0.8+u*1.1),r*(0.26+u*0.36),0,0,TAU); c.stroke(); }
+      for(let i=0;i<6;i++){ const k=i<3?-1:1, n=i%3, x=f.x+k*r*(0.75+n*0.28), h=r*(1.5-n*0.35)*(0.85+0.15*sin(T()*2.2+i*1.7)), y0=f.y+r*0.95, tx=x+k*(2+2*sin(T()*1.8+i)), ty=y0-h; line(c,x,y0,tx,ty,rgba(rim,.9),4.6); line(c,x,y0,tx,ty,rgba(col,1),2.8); for(let j=-1;j<=1;j++) line(c,tx,ty,tx+j*2.6-k*1.5,ty-5,rgba(rim,.9),1.5); } },      // 脚下是死海，死者的手从水里伸出来
     geneLock(c,f){ const n=f.sk.stage||0; if(n>=4){ wing(c,f,'150,40,30',.85,f.r*2.5,0.16*sin(T()*7)); horns(c,f,'240,214,170',.95,f.r*0.75); } if(n) for(const k of [-1,1]) for(let i=0;i<2+n;i++){ const u=(i+0.5)/(2+n), x=f.x+k*u*f.r*1.05; flame(c,x,f.y-Math.sqrt(max(0,1-u*u))*f.r*0.75,-PI/2+k*u*0.5,(9+n*6)*(0.75+0.35*sin(T()*10+i*1.9+k)),f.r*0.28,k<0?'255,60,44':'255,208,84',.35+n*0.13); } },
     thirdEye(c,f){ const h=f.sk.on?min(1,(f.sk.heat||0)/4.5):0; for(let i=0;i<10;i++){ const g=i*TAU/10+T()*0.4; line(c,f.x+cos(g)*(f.r+4),f.y+sin(g)*(f.r+4),f.x+cos(g)*(f.r+9+h*9),f.y+sin(g)*(f.r+9+h*9),rgba('255,225,130',.5+0.45*h),2); } },
     turretShot(c,f){ for(let i=0;i<4;i++){ const g=PI/4+i*PI/2; line(c,f.x+cos(g)*f.r*0.6,f.y+sin(g)*f.r*0.6,f.x+cos(g)*(f.r+7),f.y+sin(g)*(f.r+7),'rgba(130,110,70,.95)',5); } }
@@ -418,6 +431,7 @@ const FX=(function(){
     groupChat(c,f,s,a){ ready(c,f,a,'ringSaber'); },
     fortune(c,f,s,a){ ready(c,f,a,'taiping'); },
     spearThrust(c,f,s,a){ hand(f,a,f.r*2.8,(x,y,d,L)=>arm(c,'thunderSpear',x,y,d,L)); },
+    beheading(c,f,s,a){ hand(f,a,f.r*2.2,(x,y,d,L)=>arm(c,'deadBlade',x,y,d,L)); },
     heartDomain(c,f,s,a){ hand(f,a,f.r*2.7,(x,y,d,L)=>arm(c,'snowSpear',x,y,d,L)); },
     soulDevour(c,f,s,a){ hand(f,a,f.r*2,(x,y,d,L)=>at(c,x,y,d,()=>{ line(c,-L*0.4,0,L*0.45,0,'rgba(20,14,18,.95)',6); line(c,-L*0.4,0,L*0.45,0,'rgba(105,72,82,1)',3.5); disc(c,L*0.5,0,5.5,'rgba(215,60,95,1)'); disc(c,L*0.5-1,-1,2,'rgba(255,205,215,1)'); })); },
     runeMines(c,f,s,a){ const ms=f.sk.mines||[], m=ms[ms.length-1];
@@ -471,6 +485,7 @@ const FX=(function(){
     if(k.ray && k.ray!==o.ray) strike(ty==='groupChat'?'bigslash':'beam',f.x,f.y,k.ray.x,k.ray.y,ty==='groupChat'?'255,150,80':'255,235,170',{snd:ty==='groupChat'?'':ty}), o.sung=T(); o.ray=k.ray;
     if(ty==='revolver'){ if(o.kt!==undefined && k.t>o.kt+0.1){ const g=o.a+0.45, q=f.r/21, x=f.x+cos(g)*(f.r+5)+cos(o.a)*20*q, y=f.y+sin(g)*(f.r+5)+sin(o.a)*20*q; strike('muzzle',x,y,x+cos(o.a)*9,y+sin(o.a)*9,'255,190,90',{snd:ty}); o.sung=T(); } o.kt=k.t; }
     if(ty==='snipe'){ if(k.shot && k.shot!==o.shot){ strike('tracer',f.x,f.y,k.shot.x,k.shot.y,'255,235,200',{snd:ty}); o.sung=T(); } o.shot=k.shot; }
+    if(ty==='beheading'){ if(k.cut && k.cut!==o.cut) strike('guillotine',f.x,f.y,k.cut.who.x,k.cut.who.y,'200,214,232',{f,e:k.cut.who,snd:'execute',dur:0.62}); o.cut=k.cut; }
     if(ty==='prophet'){ if(k.ctr && k.ctr!==o.ctr) strike('knife',f.x,f.y,k.ctr.x,k.ctr.y,'150,235,255',{snd:'slasher'}); o.ctr=k.ctr; }
     if(ty==='skySplit'){ if(k.flash && k.flash!==o.flash){ strike('sky',k.flash.x,k.flash.y,k.flash.x+cos(Math.atan2(k.flash.ey-k.flash.y,k.flash.ex-k.flash.x))*1100,k.flash.y+sin(Math.atan2(k.flash.ey-k.flash.y,k.flash.ex-k.flash.x))*1100,'255,228,150',{w:s.width,snd:ty}); o.sung=T(); } o.flash=k.flash; }
     if(ty==='mecha'){ if(o.had && !k.had) burst(f.x,f.y,16,190,'150,160,180',4,0.7,4); o.had=k.had; }
