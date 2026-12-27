@@ -3,9 +3,10 @@ registerSkill('goldenBody', {
   ai:'chase', beamColor:'255,215,110', init:(s)=>s.cd*0.5, state:(s)=>({form:0, wait:s.formCD*0.4, r0:0}),
   cd:(f,s)=>({t:f.sk.form>0?0:f.sk.wait, total:s.formCD}),
   badges:(s,L,T)=>[L('金身'+s.formT+'秒','Golden body '+s.formT+'s'), L('变大变硬','Bigger and tougher')],
+  tickAlways(f, dt, s){ f.takeMul=f.sk.form>0?s.take:1; },          // 收身以后减伤跟着撤掉
   tick(f, dt, s){
     const k=f.sk; if(!k.r0) k.r0=f.r;
-    if(k.form>0){ k.form-=dt; f.takeMul=s.take; if(k.form<=0){ k.wait=s.formCD; } }
+    if(k.form>0){ k.form-=dt; if(k.form<=0){ k.wait=s.formCD; } }
     else { k.wait-=dt; if(k.wait<=0 && f.enemies().length && okCast(f)){ if(f.player) f.castQueued=false; k.form=s.formT; } }
     const g=k.form>0 ? Math.min(1,(s.formT-k.form)/0.3, k.form/0.3) : 0;      // 变身和收身各用0.3秒过渡
     f.r=k.r0*(1+s.grow*g);
