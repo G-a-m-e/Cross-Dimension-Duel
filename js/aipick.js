@@ -8,10 +8,10 @@ const AI_PICK={
   menghao:'cautious', ningque:'stall', lindong:'stall', lihuowang:'kite', chenpingan:'stall', gaowen:'cautious',
   chenchangsheng:'center', zhangruochen:'stall', mofan:'stall', tengqingshan:'guard', zhangxiaofan:'guard', zhouyuan:'stall',
   duwei:'stall', linfeng:'stall', lusheng:'bait', yangjian:'kite', william:'center', yuanzu:'stall',
-  wushi:'stall', huoyuhao:'stall', mengchuan:'stall'
+  wushi:'stall', huoyuhao:'stall', mengchuan:'stall', luangu:'stall', hanxiao:'dive', shihao:'stall', yuan:'stall'
 };
 // 单挑（1v1）专用：83 个角色把 11 种走位各打一遍全对阵（8 张地图），前两名再各打 2600 多局复测，比原来高 3 个点以上的才换。
-// 多人局站位不一样，不用这张，还按上面那张走。
+// 多人局不用这张：放进 3v3 和 6v6 混战里测过，平均没有变化，有的反而更差。两种规模都更强的四个（乱古、韩萧、石昊、元）写进了上面那张。
 const AI_SOLO={
   fanghan:'stall', fangping:'guard', guchensha:'stall', hanxiao:'dive', jiangnan:'stall', linming:'stall',
   luangu:'stall', lusheng:'guard', lvshu:'dive', menghao:'bait', muchen:'stall', qinwentian:'stall',
