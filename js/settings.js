@@ -4,9 +4,11 @@
   const pick=(id,fn)=>g(id).querySelectorAll('button').forEach(b=>{ b.onclick=()=>{ fn(b.dataset.v); sync(); }; });
   function sync(){
     const mark=(id,v)=>g(id).querySelectorAll('button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===v); b.setAttribute('aria-pressed', b.dataset.v===v); });
-    mark('setlang', LANG); mark('settheme', themeMode); g('themehint').style.display = themeMode==='time' ? '' : 'none';
+    mark('setlang', langMode); mark('settheme', themeMode); g('themehint').style.display = themeMode==='time' ? '' : 'none';
     g('setmusic').checked=BGM.isOn(); g('setsfx').checked=SFX.isOn(); g('setko').checked=koCam; g('setnum').checked=showNums; g('settip').checked=CODEX.show.tip; g('setsay').checked=CODEX.show.note; }
-  pick('setlang', v=>{ LANG=v; save(LANG_KEY,v); applyLang(); if(window.PLAYER) PLAYER.relang(); });
+  const relang=()=>{ LANG=langMode==='system' ? sysLang() : langMode; applyLang(); if(window.PLAYER) PLAYER.relang(); };
+  pick('setlang', v=>{ langMode=v; if(v==='system'){ try{ localStorage.removeItem(LANG_KEY); }catch(e){} } else save(LANG_KEY,v); relang(); });
+  addEventListener('languagechange', ()=>{ if(langMode==='system' && sysLang()!==LANG) relang(); });
   pick('settheme', v=>{ themeMode=v; save(THEME_KEY,v); applyTheme(); });
   g('setmusic').onchange=()=>{ if(g('setmusic').checked!==BGM.isOn()) BGM.toggle(); };
   g('setsfx').onchange=()=>SFX.set(g('setsfx').checked);

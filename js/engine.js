@@ -116,9 +116,10 @@ function applyTheme(){
   if(R.classList) requestAnimationFrame(()=>requestAnimationFrame(()=>R.classList.remove('themeswap')));
 }
 const LANG_KEY='ctdz_lang';
-// 语言：手动切过就用存下来的；没切过就跟系统语言走（系统是中文 → 中文，其它 → 英文）
-function sysLang(){ const l=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase(); return l.startsWith('zh')?'zh':'en'; }
-let LANG=(()=>{ try{return localStorage.getItem(LANG_KEY)||sysLang();}catch(e){return sysLang();} })();
+// 语言：手动选过就用存下来的；没选过、或者选了「跟随系统」，就跟系统语言走：按系统的语言顺序找第一个中文或英文，都没有就用英文
+function sysLang(){ const l=[...(navigator.languages||[]), navigator.language||''].map(x=>x.toLowerCase()).find(x=>/^(zh|en)/.test(x)); return l && l.startsWith('zh') ? 'zh' : 'en'; }
+let langMode=(()=>{ try{ const v=localStorage.getItem(LANG_KEY); return v==='zh'||v==='en' ? v : 'system'; }catch(e){ return 'system'; } })();       // zh / en / system；LANG 永远是真正在用的那一个
+let LANG=langMode==='system' ? sysLang() : langMode;
 function L(zh,en){ return LANG==='en'? en : zh; }
 const TIER_EN={小:'S',中:'M',大:'L',低:'Lo',高:'Hi',快:'Fast',慢:'Slow'};
 function tierL(v){ return LANG==='en'? (TIER_EN[v]||v) : v; }

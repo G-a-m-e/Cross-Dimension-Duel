@@ -11,7 +11,7 @@
   var HOME = location.protocol==='file:' ? 'index.html' : /\.github\.io$/i.test(location.hostname) ? '/'+location.pathname.split('/')[1]+'/' : '/';
   var TO = HOME + location.search + location.hash;      // 网址后面带的分享内容一起带回去
   function saved(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
-  var zh = (saved('ctdz_lang') || (navigator.language||'').toLowerCase()).indexOf('zh')===0, mode = saved('ctdz_theme') || 'dark', hr = new Date().getHours();
+  var zh = (saved('ctdz_lang') || (navigator.languages||[navigator.language||'']).filter(function(x){ return /^(zh|en)/i.test(x); })[0] || 'en').toLowerCase().indexOf('zh')===0, mode = saved('ctdz_theme') || 'dark', hr = new Date().getHours();
   var light = mode==='light' || (mode==='system' && matchMedia('(prefers-color-scheme: light)').matches) || (mode==='time' && hr>=7 && hr<19);
   if(light) document.documentElement.setAttribute('data-theme','light');
   document.documentElement.lang = zh ? 'zh' : 'en';

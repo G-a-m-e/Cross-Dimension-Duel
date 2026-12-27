@@ -245,7 +245,7 @@
   <!-- ============ 设置（右上角齿轮，js/settings.js） ============ -->
   <div id="setpanel"><div class="box">
     <h2 class="sethead"><span data-zh="设置" data-en="Settings"></span><button id="setclose" data-zh="完成" data-en="Done"></button></h2>
-      <div class="field"><span class="lab" data-zh="语言" data-en="Language"></span><div class="body"><div class="seg" id="setlang"><button data-v="zh" data-zh="中文" data-en="中文"></button><button data-v="en" data-zh="English" data-en="English"></button></div></div></div>
+      <div class="field"><span class="lab" data-zh="语言" data-en="Language"></span><div class="body"><div class="seg" id="setlang"><button data-v="system" data-zh="跟随系统" data-en="System"></button><button data-v="zh" data-zh="中文" data-en="中文"></button><button data-v="en" data-zh="English" data-en="English"></button></div></div></div>
       <div class="field"><span class="lab" data-zh="主题" data-en="Theme"></span><div class="body"><div class="seg" id="settheme"><button data-v="light" data-zh="亮色" data-en="Light"></button><button data-v="dark" data-zh="暗色" data-en="Dark"></button><button data-v="system" data-zh="跟随系统" data-en="System"></button><button data-v="time" data-zh="跟随时间" data-en="By time"></button></div><span class="s" id="themehint" data-zh="跟随时间：早 7 点到晚 7 点用亮色" data-en="By time: light from 7 am to 7 pm"></span></div></div>
       <div class="field"><span class="lab" data-zh="声音" data-en="Sound"></span><div class="body">
           <label class="opt"><input type="checkbox" id="setmusic"><span><span class="t" data-zh="背景音乐" data-en="Music"></span><span class="s" data-zh="开着时也会录进视频" data-en="Also recorded into videos when on"></span></span></label>
@@ -421,7 +421,7 @@
 <script>
 // 版本号：V年.月.日+字母，同一天再发就换下一个字母，每天从 A 开始。主界面「胜率数据」那行右边显示的就是它。
 // 每个文件都带着版本号加载，浏览器不会拿旧缓存来凑，所以显示哪个版本，跑的就是哪个版本。
-const VERSION='V2026.12.27A';
+const VERSION='V2026.12.27B';
 function tag(src){ document.write('<scr'+'ipt src="'+src+'?v='+VERSION+'"><\/scr'+'ipt>'); }
 document.getElementById('version').textContent=VERSION;
 ['js/emblems.js', 'js/balance.js', 'js/matchup.js', 'js/teambalance.js', 'js/solobalance.js', 'js/aipick.js', 'js/tags.js', 'js/bonds.js', 'js/winrates.js', 'js/bgm.js', 'js/sfx.js', 'js/dmath.js', 'js/online.js', 'js/pinyin.js', 'js/engine.js', 'js/fx.js', 'js/touch.js', 'js/script.js', 'js/custom.js', 'js/mapmaker.js', 'js/direct.js', 'js/rooms.js', 'js/bans.js', 'js/codex.js', 'js/settings.js', 'js/share.js'].forEach(tag);
