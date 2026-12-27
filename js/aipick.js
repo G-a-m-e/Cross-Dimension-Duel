@@ -18,7 +18,7 @@ const AI_SOLO={
   qinyun:'dive', renxiaosu:'hitrun', shihao:'stall', songshuhang:'stall', weihe:'stall', xuqian:'stall',
   yefan:'stall', yichen:'guard', yuan:'stall', zhaoqianye:'stall', zhengzha:'kite',
   lumingfei:'guard', shangshanyue:'kite', nuodun:'hitrun',
-  jufu:'stall', luodi:'kite', yezhen:'stall', dugu:'kite', buxiu:'stall', xufengnian:'stall',
+  jufu:'stall', luodi:'kite', yezhen:'stall', dugu:'kite', buxiu:'stall', xufengnian:'guard',
   liuzhenhan:'stall', luozheng:'guard', wangbaole:'stall', yeqinghan:'center', suyu:'guard', lihao:'kite',
   chenqi:'dive'
 };

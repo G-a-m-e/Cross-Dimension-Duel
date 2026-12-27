@@ -14,10 +14,14 @@ registerSkill('blackSunPull', {
     const tg=basicAttack(f, dt, s); if(tg) k.second={e:tg,t:0.2};                              // 二刀：第一刀打中，另一只手跟上
   },
   drawOver(f, ctx, s){
-    const k=f.sk; if(k.sun<=0) return; const a=Math.min(1,k.sun/0.3,(s.dur-k.sun)/0.2), t=battleT, y=f.y-f.r-24;
+    const k=f.sk; if(k.sun<=0) return; const a=Math.min(1,k.sun/0.3,(s.dur-k.sun)/0.2), t=battleT, y=f.y-f.r-26;
     ctx.beginPath(); ctx.arc(f.x,f.y,s.radius,0,6.283); ctx.fillStyle=`rgba(50,20,90,${0.2*a})`; ctx.fill();
     for(let i=0;i<5;i++){ ctx.beginPath(); for(let j=0;j<=12;j++){ const g=t*3.2+i*1.2566+j*0.16, q=s.radius*(1-j/12)*0.96+12; ctx[j?'lineTo':'moveTo'](f.x+Math.cos(g)*q,f.y+Math.sin(g)*q); } ctx.strokeStyle=`rgba(185,130,255,${0.5*a})`; ctx.lineWidth=2; ctx.stroke(); }
-    ctx.beginPath(); ctx.arc(f.x,y,15*a,0,6.283); ctx.fillStyle='rgb(8,4,14)'; ctx.fill(); ctx.strokeStyle=`rgba(225,190,255,${a})`; ctx.lineWidth=3; ctx.stroke();
+    ctx.save(); ctx.translate(f.x,y-6); ctx.scale(a,a);                                      // 黑日本体：两圈三角光芒一长一短反着转，中间全黑，边上一圈亮
+    const g0=ctx.createRadialGradient(0,0,12,0,0,40); g0.addColorStop(0,'rgba(170,90,255,.6)'); g0.addColorStop(1,'rgba(170,90,255,0)'); ctx.beginPath(); ctx.arc(0,0,40,0,6.283); ctx.fillStyle=g0; ctx.fill();
+    for(const [n,r0,r1,w,sp,c] of [[10,15,25,0.2,-0.9,'rgb(150,84,235)'],[10,15,31,0.17,0.6,'rgb(12,5,22)']]){ for(let i=0;i<n;i++){ const g=i*6.283/n+t*sp, q=r1+2.5*Math.sin(t*7+i*2.4); ctx.beginPath(); ctx.moveTo(Math.cos(g-w)*r0,Math.sin(g-w)*r0); ctx.lineTo(Math.cos(g)*q,Math.sin(g)*q); ctx.lineTo(Math.cos(g+w)*r0,Math.sin(g+w)*r0); ctx.closePath(); ctx.fillStyle=c; ctx.fill(); ctx.strokeStyle='rgba(214,170,255,.9)'; ctx.lineWidth=1; ctx.stroke(); } }
+    ctx.beginPath(); ctx.arc(0,0,15,0,6.283); ctx.fillStyle='rgb(6,2,12)'; ctx.fill(); ctx.strokeStyle='rgb(232,204,255)'; ctx.lineWidth=2.4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,11,t*2,t*2+1.7); ctx.strokeStyle='rgba(170,100,255,.8)'; ctx.lineWidth=1.6; ctx.stroke(); ctx.restore();
   }
 });
 registerHero({ id:'shangshanyue', pack:3, color:'#a884d8', emblem:'eclipse', name:'上杉越', src:'龙族',

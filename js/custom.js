@@ -318,7 +318,7 @@ const CUSTOM=(function(){
     'ninthTurn.final':['第八式倍率','Eighth form multiplier'], 'ninthTurn.hold':['多久没命中就断招（秒）','Combo drops after (s)'], 'ninthTurn.gain':['每一转增伤（比例）','Damage per turn (ratio)'],
     'ninthTurn.heal':['每一转回血（比例）','Heal per turn (ratio)'], 'eternalBlaze.chill':['减速持续（秒）','Slow duration (s)'], 'eternalBlaze.ballR':['火球爆炸半径','Fireball radius'],
     'eternalBlaze.blaze':['永恒炽阳倍率','Eternal Blaze multiplier'], 'eternalBlaze.blazeR':['永恒炽阳半径','Eternal Blaze radius'], 'eternalBlaze.warn':['点燃前等待（秒）','Delay before ignition (s)'],
-    'feedSwords.start':['开局醒着几把','Swords awake at start'], 'feedSwords.max':['最多几把','Max swords'], 'feedSwords.feedCD':['多久喂醒一把（秒）','Time per sword (s)'],
+    'feedSwords.cut':['用刀间隔（秒）','Saber interval (s)'], 'feedSwords.start':['开局醒着几把','Swords awake at start'], 'feedSwords.max':['最多几把','Max swords'], 'feedSwords.feedCD':['多久喂醒一把（秒）','Time per sword (s)'],
     'feedSwords.blood':['每次喂血（血量比例）','Blood per sword (share of max HP)'], 'feedSwords.each':['每把剑伤害','Damage per sword'], 'feedSwords.near':['近身加成距离','Close-range distance'],
     'feedSwords.keen':['近身伤害倍率','Close-range multiplier'], 'warSong.each':['每首多久（秒）','Length of each song (s)'], 'warSong.power':['第一首增伤（比例）','Song 1 damage (ratio)'],
     'warSong.haste':['第二首加速（比例）','Song 2 speed (ratio)'], 'warSong.guard':['第三首减伤（比例）','Song 3 damage cut (ratio)'], 'warSong.heal':['第四首每秒回血（比例）','Song 4 heal per second (ratio)'],

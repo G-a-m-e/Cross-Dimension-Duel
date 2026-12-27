@@ -195,7 +195,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 不朽大帝 Undying Emperor | 大主宰 The Great Ruler | *Set 3.* Undying runes: stored up and spent in one hit; the Undying Lotus makes him nearly untouchable, then seals those around him |
 | 独孤败天 Dugu Baitian | 不死不灭 Undying and Indestructible | *Set 3.* Eight Chaos Strikes: a combo where each blow is heavier; every full combo is one of nine turns of permanent power |
 | 路西恩·伊文斯 Lucien Evans | 奥术神座 Throne of Magical Arcana | *Set 3.* Arcana: cold ray, fireball, cold ray, then Eternal Blaze, a sun lit anywhere on the field |
-| 徐凤年 Xu Fengnian | 雪中悍刀行 Sword Snow Stride | *Set 4.* Twelve flying swords: feeds them his own blood to wake them, and sends all of them out at once |
+| 徐凤年 Xu Fengnian | 雪中悍刀行 Sword Snow Stride | *Set 4.* Saber and flying swords: cuts with a saber up close, feeds twelve flying swords his own blood to wake them, and sends all of them out at once |
 | 刘震撼 Liu Zhenhan | 兽血沸腾 Boiling Beast Blood | *Set 4.* War songs: four songs in turn (damage, speed, defence, healing) for himself and nearby allies |
 | 罗征 Luo Zheng | 百炼成神 Apotheosis | *Set 4.* Supreme Artifact Refining: every beating raises him a grade, tougher and harder-hitting, with a burst of furnace fire |
 | 夜轻寒 Ye Qinghan | 兽破苍穹 Beast Shatters the Heavens | *Set 4.* Beast fusion: fights beside his war beast and merges with it for 4s |
