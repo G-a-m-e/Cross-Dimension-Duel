@@ -134,7 +134,7 @@ const FX=(function(){
 
   /* ---------- 出手特效：k 是样式，p 从 0 走到 1 ---------- */
   const WPN={ thunderSpear:1, snowSpear:1, taiping:1, ringSaber:1, axe:1 };
-  const DUR={ thunderSpear:0.34, snowSpear:0.34, taiping:0.44, ringSaber:0.44, axe:0.44, muzzle:0.12, nuke:0.55, rift:0.42, rune:0.42, drain:0.4, chain:0.3, sky:0.45, dash:0.35, bigslash:0.38 };
+  const DUR={ thunderSpear:0.34, snowSpear:0.34, taiping:0.44, ringSaber:0.44, axe:0.44, muzzle:0.12, nuke:0.55, rift:0.42, rune:0.42, drain:0.4, chain:0.3, sky:0.45, dash:0.35, bigslash:0.38, ghostEye:0.5 };
   const ease=p=>1-(1-p)*(1-p);
   const STRIKE={
     muzzle(c,s,p,al){ for(let i=-1;i<=1;i++) flame(c,s.x0,s.y0,s.a+i*0.55,(i?9:16)*(1-p),3.5*(1-p),'255,190,90',al); },
@@ -144,6 +144,15 @@ const FX=(function(){
     deathline(c,s,p,al){ const q=ease(min(1,p*2)), a=s.a+0.9; line(c,s.x0,s.y0,s.x1,s.y1,rgba(s.col,al*0.35),1.5); for(let i=0;i<3;i++){ const g=a+(i-1)*0.5, L=(34-i*5)*q; line(c,s.x1-cos(g)*L,s.y1-sin(g)*L,s.x1+cos(g)*L,s.y1+sin(g)*L,rgba(s.col,al),2.6-i*0.6); } },
     claw(c,s,p,al){ const q=ease(min(1,p*1.6)); for(let i=-1;i<=1;i++){ const nx=-sin(s.a)*i*9, ny=cos(s.a)*i*9, x=s.x1+nx, y=s.y1+ny, L=25-Math.abs(i)*5, ex=x-cos(s.a+0.6)*L+cos(s.a+0.6)*L*2*q, ey=y-sin(s.a+0.6)*L+sin(s.a+0.6)*L*2*q;
       c.lineCap='round'; line(c,x-cos(s.a+0.6)*L,y-sin(s.a+0.6)*L,ex,ey,rgba(s.col,al*0.8),6*(1-p)+1); line(c,x-cos(s.a+0.6)*L,y-sin(s.a+0.6)*L,ex,ey,rgba('255,255,255',al*0.8),1.6); c.lineCap='butt'; } },
+    // 杨戬：鬼眼。额头那只射出血光，敌人身上睁开一只大鬼眼，竖瞳猛地一缩，血纹从眼眶裂开，再合上
+    ghostEye(c,s,p,al){ if(s.e){ s.x0=s.f.x; s.y0=s.f.y; s.x1=s.e.x; s.y1=s.e.y; s.a=Math.atan2(s.y1-s.y0,s.x1-s.x0); } const op=p<0.22?ease(p/0.22):p<0.72?1:max(0,1-(p-0.72)/0.28), g=1-min(1,p/0.4), nx=-sin(s.a), ny=cos(s.a), R=27, H=17*op, x=s.x1, y=s.y1, ey=s.y0-13;
+      if(g>0){ poly(c,[[s.x0,ey],[x+nx*13,y+ny*13],[x-nx*13,y-ny*13]],rgba('200,16,26',g*0.34)); line(c,s.x0,ey,x,y,rgba('255,70,60',g*0.9),2.2); }
+      if(p>0.3){ const q=ease(min(1,(p-0.3)/0.3)), f=1-max(0,(p-0.6)/0.4); for(let i=0;i<9;i++){ const h=i*TAU/9+(hs(s.sd,i)-0.5)*0.5, L=(15+hs(s.sd,i+20)*17)*q, r0=1/Math.hypot(cos(h)/R,sin(h)/17), m=h+(hs(s.sd,i+40)-0.5)*0.9; const ax=x+cos(h)*r0, ay=y+sin(h)*r0, bx=ax+cos(h)*L*0.5, by=ay+sin(h)*L*0.5; line(c,ax,ay,bx,by,rgba('190,14,24',f),2.6); line(c,bx,by,bx+cos(m)*L*0.5,by+sin(m)*L*0.5,rgba('190,14,24',f*0.85),1.5); } }
+      const lid=()=>{ c.beginPath(); c.moveTo(x-R,y); c.quadraticCurveTo(x,y-H*2,x+R,y); c.quadraticCurveTo(x,y+H*2,x-R,y); c.closePath(); };
+      disc(c,x,y,R+8,rgba('90,0,8',op*0.22)); lid(); c.fillStyle=rgba('22,2,5',0.94*min(1,op*2)); c.fill();
+      c.save(); lid(); c.clip(); disc(c,x,y,14,rgba('150,10,18',1)); disc(c,x,y,11.5,rgba('232,34,38',1)); for(let i=0;i<12;i++){ const h=i*TAU/12; line(c,x+cos(h)*5,y+sin(h)*5,x+cos(h)*11,y+sin(h)*11,rgba('110,4,12',.8),1.1); }
+      const w=p<0.3?5.5:1.9+0.5*sin(p*40); c.fillStyle='rgb(10,1,3)'; c.beginPath(); c.ellipse(x,y,w,12,0,0,TAU); c.fill(); disc(c,x-4.5,y-4.5,1.9,'rgba(255,220,215,.9)'); c.restore();
+      lid(); c.strokeStyle=rgba('236,40,44',min(1,op*2)); c.lineWidth=2.2; c.stroke(); },
     punch(c,s,p,al){ const q=ease(p); for(let i=0;i<4;i++){ const u=0.35+i*0.17; disc(c,s.x0+(s.x1-s.x0)*u,s.y0+(s.y1-s.y0)*u,3+i*2,rgba(s.col,al*0.28)); } ring(c,s.x1,s.y1,8+q*24,rgba(s.col,al),5*(1-p)+1); star(c,s.x1,s.y1,24*(1-p*0.4),s.col,al*0.9,s.sd,6); star(c,s.x1,s.y1,12*(1-p),'255,255,255',al,s.sd,6); },
     thrust(c,s,p,al,k,z){ const f=s.f, u=p<0.35?ease(p/0.35):1-ease((p-0.35)/0.65), L=f.r*z, g=s.a+0.95, d=s.a+0.28, hx=f.x+cos(g)*(f.r+1)+cos(d)*L*0.32, hy=f.y+sin(g)*(f.r+1)+sin(d)*L*0.32, tx=s.x1-cos(s.a)*(L/2-10), ty=s.y1-sin(s.a)*(L/2-10), x=hx+(tx-hx)*u, y=hy+(ty-hy)*u, nx=-sin(s.a), ny=cos(s.a);
       if(p<0.6) poly(c,[[f.x+nx*3,f.y+ny*3],[x+cos(s.a)*L/2,y+sin(s.a)*L/2],[f.x-nx*3,f.y-ny*3]],rgba(s.col,al*0.45)); arm(c,k,x,y,d+(s.a-d)*u,L); if(p>0.25) at(c,s.x1,s.y1,s.a,()=>{ c.strokeStyle=rgba(s.col,al); c.lineWidth=2.5; c.beginPath(); c.ellipse(0,0,6+p*10,14+p*18,0,0,TAU); c.stroke(); }); },
@@ -191,7 +200,7 @@ const FX=(function(){
   const HIT={ skyChain:'chain', shackles:'punch', spiritFire:'flame', execute:'deathline', qixue:'punch', chronoCicada:'slash', enshrine:'paper', prison:'tentacle', mecha:'cannon', devourHeaven:'drain', abyssSun:'flame', spiritShock:'ripple',
     chipScan:'beam', paperman:'dart', painPower:'claw', spearThrust:'thunderSpear', crystalArmor:'ice', rewind:'rift', defiant:'flame', berserk:'claw', chargeNuke:'nuke', deepBlue:'punch', grudge:'fruit', seal:'rune', gale:'ripple', goldenBody:'punch',
     slasher:'knife', astralGuard:'star', meteorTear:'star', palace:'slash', groupChat:'ringSaber', mark:'flame', hiddenForce:'punch', deduce:'ripple', blink:'dash', breakBead:'punch', williamCells:'tentacle', wushiBell:'punch', heartDomain:'snowSpear',
-    fortune:'taiping', lingeringPoison:'ghost', ghostRealm:'claw', painChain:'axe', prophet:'beam', originWill:'ripple', spacetime:'rift', soulDevour:'stick', counter:'ripple', drain:'drain', geneLock:'claw' };
+    fortune:'taiping', lingeringPoison:'ghost', ghostRealm:'ghostEye', painChain:'axe', prophet:'beam', originWill:'ripple', spacetime:'rift', soulDevour:'stick', counter:'ripple', drain:'drain', geneLock:'claw' };
   const HCOL={ chargeNuke:'190,120,255' };
 
   /* ---------- 身上的装束。back 画在球后面，front 画在球前面。t 时间，a 朝向，r 半径，o 这个角色的记录 ---------- */
@@ -392,7 +401,7 @@ const FX=(function(){
       else if(ty==='demonBuddha'){ kind=k.demon?'claw':'punch'; col=k.demon?'220,50,70':'255,220,130'; }
       else if(ty==='fortune' && k.slash>0) kind='bigslash';
       else if(ty==='mecha' && !k.had) kind='punch';
-      ex={snd: ty==='elements' ? ['fire','','shadow'][b.el||0] : ty==='demonBuddha' ? (k.demon?'demon':'buddha') : ty}; o.sung=T(); if(ty==='blink') strike(kind,b.x,b.y,f.x,f.y,col,ex); else strike(kind,f.x,f.y,b.x,b.y,col,WPN[kind]?Object.assign({f,sg:side(f,Math.atan2(b.y-f.y,b.x-f.x))},ex):ex); }
+      ex={snd: ty==='elements' ? ['fire','','shadow'][b.el||0] : ty==='demonBuddha' ? (k.demon?'demon':'buddha') : ty}; o.sung=T(); if(ty==='blink') strike(kind,b.x,b.y,f.x,f.y,col,ex); else strike(kind,f.x,f.y,b.x,b.y,col,WPN[kind]?Object.assign({f,sg:side(f,Math.atan2(b.y-f.y,b.x-f.x))},ex):kind==='ghostEye'?Object.assign({f,e:fighters.find(q=>q.team!==f.team && Math.hypot(q.x-b.x,q.y-b.y)<q.r+8)},ex):ex); }
     o.beam=k.beam;
     if(k.ray && k.ray!==o.ray) strike(ty==='groupChat'?'bigslash':'beam',f.x,f.y,k.ray.x,k.ray.y,ty==='groupChat'?'255,150,80':'255,235,170',{snd:ty==='groupChat'?'':ty}), o.sung=T(); o.ray=k.ray;
     if(ty==='revolver'){ if(o.kt!==undefined && k.t>o.kt+0.1){ const g=o.a+0.45, q=f.r/21, x=f.x+cos(g)*(f.r+5)+cos(o.a)*20*q, y=f.y+sin(g)*(f.r+5)+sin(o.a)*20*q; strike('muzzle',x,y,x+cos(o.a)*9,y+sin(o.a)*9,'255,190,90',{snd:ty}); o.sung=T(); } o.kt=k.t; }
