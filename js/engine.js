@@ -655,7 +655,7 @@ function drawIntroCards(p){
     ctx.fillStyle=`rgba(${b.col},${p})`; ctx.fillText(label, W/2, y);
     y+=6;
     if(b.ud){ y+=lineH; ctx.font='bold '+descF+'px sans-serif'; ctx.fillStyle=`rgba(255,200,90,${p})`;
-      ctx.fillText(L('逆风 Buff：决一死战，血量和伤害 ×','Underdog buff: Last Stand, HP and damage ×')+b.ud, W/2, y); }
+      ctx.fillText(L('逆风 Buff：决一死战，血量和伤害 ×','Underdog buff: Last Stand, HP and damage ×')+b.ud.toFixed(2), W/2, y); }
     ctx.font=descF+'px sans-serif'; ctx.fillStyle=`rgba(225,230,240,${p*0.92})`;
     for(const ln of b.lines){ y+=lineH; ctx.fillText(ln, W/2, y); }
     y+=gap;
@@ -1737,7 +1737,7 @@ function draw(){
     for(let k=1;k<segs;k++){ const gx=bx+bw*(k*SEG/f.maxHp);
       ctx.beginPath(); ctx.moveTo(gx,by); ctx.lineTo(gx,by+bh); ctx.stroke(); }
     ctx.strokeStyle='rgba(255,255,255,.45)'; ctx.strokeRect(bx,by,bw,bh); // 边框
-    if(f.ud){ ctx.font='bold 10px sans-serif'; ctx.textAlign='left'; ctx.fillStyle='rgba(255,200,90,.95)'; ctx.fillText(L('决一死战 ×','Last Stand ×')+f.ud, bx+bw+4, by+6); ctx.textAlign='center'; }
+    if(f.ud){ ctx.font='bold 10px sans-serif'; ctx.textAlign='left'; ctx.fillStyle='rgba(255,200,90,.95)'; ctx.fillText(L('决一死战 ×','Last Stand ×')+f.ud.toFixed(2), bx+bw+4, by+6); ctx.textAlign='center'; }
     // 护盾条（金色，画在血条上方）
     if(f.maxShield>0){
       const sy=by-4;
