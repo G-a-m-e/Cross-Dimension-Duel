@@ -1,7 +1,7 @@
 // maps/windfire.js —— 风火台：圆形场地，中央熔岩，四条加速带围着它，上下两小口治疗泉
 registerMap({
   id:'windfire', name:'风火台', nameEn:'Windfire Ring',
-  w:580, h:580, bal:'round', shape:'circle',
+  w:580, h:580, shape:'circle',
   obstacles:[],
   hazards:[{x:290, y:290, r:66, dps:11}],
   zones:[

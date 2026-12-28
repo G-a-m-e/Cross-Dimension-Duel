@@ -1,7 +1,7 @@
 // maps/spring.js —— 灵泉沼：正中一口治疗泉，上下两片泥沼，四根石柱
 registerMap({
   id:'spring', name:'灵泉沼', nameEn:'Spring Marsh',
-  w:560, h:540, bal:'pillars', shape:'rect',
+  w:560, h:540, shape:'rect',
   obstacles:[
     {x:185, y:180, r:24}, {x:375, y:180, r:24},
     {x:185, y:360, r:24}, {x:375, y:360, r:24},
