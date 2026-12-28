@@ -388,12 +388,15 @@ const screenCtx = ctx;                // 屏幕上那块画布的 context，截�
 let W = cv.width, H = cv.height;
 /* ---------- 地图 ---------- */
 // 画布比场地高一截：上下各留一条边，人贴着顶上时血条、贴着底下时名字才不会被切掉。场地坐标不变，只是画的时候往下挪 PT
-const PT=30, PB=22, VH=()=>H+PT+PB, fillAll=()=>ctx.fillRect(0,-PT,W,VH());
+const PT=30, PB=22, VH=()=>H+PT+PB;
+// 左右两边的实心墙（m.side，窄廊用）：只加宽画面，场地坐标和打法都不变。wide(画法)：铺满整个画面的字和压暗，按加宽以后的宽度画
+let inWide=0; const SD=()=>inWide || !curMap ? 0 : curMap.side||0, VW=()=>W+2*SD(), fillAll=()=>ctx.fillRect(-SD(),-PT,VW(),VH());
+function wide(fn){ const s=SD(); if(!s) return fn(); ctx.save(); ctx.translate(-s,0); W+=2*s; inWide=1; try{ fn(); } finally { W-=2*s; inWide=0; ctx.restore(); } }
 let curMap = null;
 // 平衡表按地图存。自制地图没有自己的表，借最像的那张内置地图的（m.bal）
 const balId=()=>curMap ? curMap.bal||curMap.id : '';
 function applyMap(m){
-  curMap = m; W = m.w; H = m.h; cv.width = m.w; cv.height = VH();
+  curMap = m; W = m.w; H = m.h; cv.width = VW(); cv.height = VH();
 }
 // 随机地图：像发牌一样，内置的每张都出过一次才会重复。普通对战和锦标赛都用
 let randMap=false, mapBag=[];
@@ -1651,6 +1654,9 @@ function skillArt(f, st, full){
     }
 }
 // 画一张地图：底纹、边界、熔岩、特殊地面、障碍。对战和地图编辑器（js/mapmaker.js）都用它
+function paintSides(ctx, s){ const P=pal(); for(const x of [-s,W]){ ctx.save(); ctx.beginPath(); ctx.rect(x,0,s,H); ctx.fillStyle=P.obs; ctx.fill(); ctx.clip(); ctx.strokeStyle=P.obsEdge; ctx.globalAlpha=0.55; ctx.lineWidth=1.5; ctx.beginPath();      // 砖墙：横缝一层一层，竖缝隔层错开
+    for(let y=30,r=0;y<=H+30;y+=30,r++){ ctx.moveTo(x,y); ctx.lineTo(x+s,y); for(let u=(r%2?28:0);u<s;u+=56) if(u>0){ ctx.moveTo(x+u,y-30); ctx.lineTo(x+u,y); } } ctx.stroke(); ctx.restore();
+    const e=x<0?0:W; ctx.beginPath(); ctx.moveTo(e,0); ctx.lineTo(e,H); ctx.strokeStyle=P.obsEdge; ctx.lineWidth=3; ctx.stroke(); } }
 function paintMap(ctx, m){
   const P=pal(), W=m.w, H=m.h, shp=m.shape||'rect', cx=W/2, cy=H/2;
   ctx.save();                                                // 非矩形时只在场地里画底纹
@@ -1684,10 +1690,10 @@ function paintMap(ctx, m){
 function draw(){
   const P=pal(); FX.sync();                 // 特效都在 js/fx.js：只画，不影响胜负
 
-  ctx.save(); ctx.translate(0,PT);
+  ctx.save(); ctx.translate(SD(),PT);
   ctx.fillStyle=P.bg; fillAll();
-  if(ko){ const z=koZoom(); ctx.save(); ctx.translate(Math.max(W-W*z,Math.min(0,W/2-ko.x*z)), Math.max(H-H*z,Math.min(0,H/2-ko.y*z))); ctx.scale(z,z); }      // 镜头推近，边上不会露白
-  paintMap(ctx, curMap||{w:W,h:H});
+  if(ko){ const z=koZoom(); ctx.save(); const s=SD(); ctx.translate(Math.max((W+s)*(1-z),Math.min(s*(z-1),W/2-ko.x*z)), Math.max(H-H*z,Math.min(0,H/2-ko.y*z))); ctx.scale(z,z); }      // 镜头推近，边上不会露白
+  paintMap(ctx, curMap||{w:W,h:H}); if(SD()) paintSides(ctx, SD());
   for(const ex of explosions) FX.explosion(ctx, ex);
   for(const m of meteors) FX.meteor(ctx, m);                         // 陨石（预警 → 冲击）
   for(const p of projectiles) FX.lotus(ctx, p.x, p.y, p.r*1.5, battleT*4, 1);
@@ -1790,9 +1796,9 @@ function draw(){
   if(HOOK.ghosts) HOOK.ghosts(ctx, 1);
   if(HOOK.paint) HOOK.paint(ctx);
   FX.over(ctx);                                                        // 出手、命中、火星
-  if(ko){ ctx.restore(); if(outroT<=0) drawKo(); }
+  if(ko){ ctx.restore(); if(outroT<=0) wide(drawKo); }
   if(recMode || introT>0) drawRecOverlay();
-  if(outroT>0 && outroInfo || outroKeep) drawOutro();
+  if(outroT>0 && outroInfo || outroKeep) wide(drawOutro);
   ctx.restore();
 }
 
@@ -1877,8 +1883,10 @@ function drawRecOverlay(){
     ctx.fillStyle=`rgba(255,225,120,${a})`;
     ctx.fillText('-'+Math.round(fl.v), fl.x, fl.y);
   }
-  // 开场标题卡：左方 VS 右方
-  if(introT>0 && introInfo){
+  if(introT>0 && introInfo) wide(drawIntro);
+}
+// 开场标题卡：左方 VS 右方
+function drawIntro(){
     const p=Math.min(1, introT/0.4);                    // 最后0.4秒淡出
     ctx.fillStyle=`rgba(6,8,12,${(introInfo.cards?0.9:0.82)*p})`; fillAll();
     if(introInfo.cards){ drawIntroCards(p); return; }
@@ -1894,7 +1902,6 @@ function drawRecOverlay(){
     ctx.fillText(introInfo.R, W/2, H*0.60);
     if(introInfo.sub){ ctx.fillStyle=`rgba(180,190,205,${p})`; ctx.font='13px sans-serif';
       ctx.fillText(introInfo.sub, W/2, H*0.70); }
-  }
 }
 
 /* =====================================================================
@@ -2224,13 +2231,13 @@ function recMime(){
 }
 /* 成片的画面：竖长的地图出标准 9:16，场地放在中间，左右各留 6%。
    视频号、抖音在长屏手机上会把竖视频放大到铺满，左右各裁掉一条；留了边，裁掉的就只有空白。方的地图平台不裁，照旧铺满。 */
-const tallMap=()=>W/VH()<0.8;
+const tallMap=()=>VW()/VH()<0.8;
 // 随机地图的锦标赛：每场场地大小不一样，成片固定 4:5，场地放中间
-function filmSize(s, l){ if(tour && randMap) return [s,Math.round(s*1.25/2)*2]; if(tallMap()) return [s,l]; const k=Math.min(s/Math.min(W,VH()), l/Math.max(W,VH())); return [Math.floor(W*k/2)*2, Math.floor(VH()*k/2)*2]; }      // 宽高取偶数（H.264 的硬要求）
+function filmSize(s, l){ if(tour && randMap) return [s,Math.round(s*1.25/2)*2]; if(tallMap()) return [s,l]; const w=VW(), k=Math.min(s/Math.min(w,VH()), l/Math.max(w,VH())); return [Math.floor(w*k/2)*2, Math.floor(VH()*k/2)*2]; }      // 宽高取偶数（H.264 的硬要求）
 function filmFrame(g, c){
-  const tall=c.height>c.width*1.7 && tallMap(), fit=!tall && Math.abs(c.width/c.height-W/VH())>0.02, box=tall||fit, k=tall ? Math.min(c.width*0.88/W, c.height*0.97/VH()) : Math.min(c.width/W, c.height/VH()), w=box ? W*k : c.width, h=box ? VH()*k : c.height, x=(c.width-w)/2, y=(c.height-h)*(tall?0.42:0.5);
+  const tall=c.height>c.width*1.7 && tallMap(), fit=!tall && Math.abs(c.width/c.height-VW()/VH())>0.02, box=tall||fit, k=tall ? Math.min(c.width*0.88/VW(), c.height*0.97/VH()) : Math.min(c.width/VW(), c.height/VH()), w=box ? VW()*k : c.width, h=box ? VH()*k : c.height, x=(c.width-w)/2, y=(c.height-h)*(tall?0.42:0.5);
   g.save(); g.setTransform(1,0,0,1,0,0); if(box){ g.beginPath(); g.rect(x,y,w,h); g.clip(); }
-  g.setTransform(w/W,0,0,h/VH(),x,y);
+  g.setTransform(w/VW(),0,0,h/VH(),x,y);
   try{ ctx=g; draw(); } finally { ctx=screenCtx; g.restore(); }
   if(box){ g.setTransform(1,0,0,1,0,0); const px=Math.ceil(x)+2, py=Math.ceil(y)+2, X=Math.ceil(x), Y=Math.ceil(y), R=Math.floor(x+w), B=Math.floor(y+h);      // 四边补上场地角落那一点的颜色：开场变暗、KO 黑边时跟着一起变，看不出接缝
     for(const [a,b,e,f] of [[0,0,c.width,Y],[0,B,c.width,c.height-B],[0,Y,X,B-Y],[R,Y,c.width-R,B-Y]]) g.drawImage(c,px,py,1,1,a,b,e,f); }
