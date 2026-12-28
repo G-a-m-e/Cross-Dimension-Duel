@@ -267,6 +267,7 @@ js/bgm.js           ← 背景音乐：Web Audio 现场合成，零音频文件
 js/sfx.js           ← 打击音效：Web Audio 现场合成，每个技能一种；极速录制时离线合成进视频
 js/settings.js      ← 右上角的设置面板
 js/share.js         ← 分享链接：重放同一局、带上自制角色
+js/cover.js         ← 封面：第一次进来时显示，背景是真的在打的一局；设置里可以改成每次都显示
 js/bonds.js         ← 羁绊表：谁和谁同队有加成
 mechanics/*.js      ← 可插拔机制（如 mitosis 细胞分裂），用引擎钩子实现，不改引擎
 characters/*.js     ← 一个角色一个文件（数据 + 英文翻译 + 自己的技能实现）

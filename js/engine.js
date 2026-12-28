@@ -2743,6 +2743,7 @@ function boot(){
   renderTeam('L'); renderTeam('R'); renderList('L'); renderList('R'); refreshStart();
   applyLang();   // 按保存的语言初始化界面
   if(window.SHARE) SHARE.open();             // 从分享链接进来的
+  if(window.COVER) COVER.start();            // 第一次进来的封面
 }
 
 // ---- 联机对战的确定性：开局和每一步模拟都用带种子的随机数、固定 1/60 秒的步长 ----
