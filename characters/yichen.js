@@ -1,6 +1,6 @@
 // characters/yichen.js  易辰（威廉）《终末的绅士》：和威廉还共用一个身体的时候。癫痫症候群·痛苦之链：挨的打攒成"痛苦"，痛苦让他下手更重；针状铁链拴人，攒满就是一次大放血
 registerSkill('painChain', {
-  ai:'chase', beamColor:'200,205,215', init:(s)=>s.cd*0.5, state:()=>({pain:0, last:0, quiet:0, ct:0, chain:null, whip:0, bleed:0}),
+  ai:'chase', beamColor:'200,205,215', init:(s)=>s.cd*0.5, state:(s)=>({pain:s.pain0||0, last:0, quiet:0, ct:0, chain:null, whip:0, bleed:0}),
   cd:(f,s)=>({t:f.sk.ct, total:s.chainCD}),
   badges:(s,L,T)=>[L('挨打攒痛苦','Pain from hits'), L('铁链拴人','Chains'), L('满痛苦大放血','Bloodletting at full')],
   tick(f, dt, s){
@@ -39,7 +39,7 @@ registerSkill('painChain', {
 });
 registerHero({ id:'yichen', pack:3, color:'#c9d98a', emblem:'tophat', name:'易辰（威廉）', src:'终末的绅士',
   size:'中', hp:'中', speed:'中', contact:'中',
-  skill:{type:'painChain', dmg:'中', range:'小', cd:1.05, gain:1.5, power:0.7, whipAfter:2.5, whipCost:0.04, whipGain:16, chainCD:4.2, chainDmg:'中', len:210, hold:0.9, bleed:0.2},
-  desc:'痛苦之链：他掉的血会攒成“痛苦”（身上那一圈），痛苦越多，手斧和铁链越重，最多重七成。每4.2秒甩出针状铁链抽中最近的敌人，把对方拴在原地0.9秒。痛苦攒满时这一链变成大放血：额外打掉对方两成最大血量，痛苦清零。一阵子没挨打，他会抽自己一鞭，拿血换痛苦。',
+  skill:{type:'painChain', dmg:'中', range:'小', cd:1.4, pain0:50, gain:2.2, power:0.5, whipAfter:2.5, whipCost:0.04, whipGain:16, chainCD:3.6, chainDmg:'中', len:210, hold:0.9, bleed:0.13},
+  desc:'痛苦之链：他掉的血会攒成“痛苦”（身上那一圈），痛苦越多，手斧和铁链越重，最多重五成。开局就带着一半的痛苦。每3.6秒甩出针状铁链抽中最近的敌人，把对方拴在原地0.9秒。痛苦攒满时这一链变成大放血：额外打掉对方一成三的最大血量，痛苦清零。一阵子没挨打，他会抽自己一鞭，拿血换痛苦。',
   i18n:{name:'Yi Chen (William)', src:'The Gentleman of the End',
-    desc:'Chains of pain: the HP he loses builds up Pain (the ring around him), and Pain makes his axe and chain hit harder, up to 70%. Every 4.2s a needle chain lashes the nearest enemy and pins it in place for 0.9s. At full Pain that lash becomes a bloodletting: 20% of the target\'s max HP on top, and Pain resets. If nobody hits him for a while, he whips himself, trading HP for Pain.'} });
+    desc:'Chains of pain: the HP he loses builds up Pain (the ring around him), and Pain makes his axe and chain hit harder, up to 50%; he starts at half. Every 3.6s a needle chain lashes the nearest enemy and pins it in place for 0.9s. At full Pain that lash becomes a bloodletting: 13% of the target\'s max HP on top, and Pain resets. If nobody hits him for a while, he whips himself, trading HP for Pain.'} });

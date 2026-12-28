@@ -18,7 +18,7 @@ registerSkill('feedSwords', {
 });
 registerHero({ id:'xufengnian', pack:4, color:'#b5cdea', emblem:'twelve', name:'徐凤年', src:'雪中悍刀行',
   size:'中', hp:'中', speed:'中', contact:'低', kiteDist:120,
-  skill:{type:'feedSwords', dmg:'中', range:'中', cut:1.15, cd:2.6, start:4, max:12, feedCD:1.5, blood:0.012, each:5, near:120, keen:1.2, reach:230, speed:430},
-  desc:'刀和飞剑：近身用刀砍。身边还养着十二把飞剑，开局有4把飞剑醒着，每1.5秒流一点自己的血喂醒一把，最多12把，血不到三成就不再喂。每2.6秒，醒着的飞剑一起飞出去追最近的敌人。敌人离得近时每把剑再多两成伤害。',
+  skill:{type:'feedSwords', dmg:'中', range:'中', cut:1.15, cd:2.6, start:6, max:12, feedCD:1, blood:0.012, each:3.5, near:120, keen:1.2, reach:230, speed:430},
+  desc:'刀和飞剑：近身用刀砍。身边还养着十二把飞剑，开局有6把飞剑醒着，每1秒流一点自己的血喂醒一把，最多12把，血不到三成就不再喂。每2.6秒，醒着的飞剑一起飞出去追最近的敌人。敌人离得近时每把剑再多两成伤害。',
   i18n:{name:'Xu Fengnian', src:'Sword Snow Stride',
-    desc:'Saber and flying swords: up close he cuts with a saber. He also keeps twelve flying swords; four are awake at the start, and every 1.5s he spends a little of his own blood to wake another, up to twelve, stopping below 30% HP. Every 2.6s all the waking swords fly at the nearest enemy together, dealing 20% more when it is close.'} });
+    desc:'Saber and flying swords: up close he cuts with a saber. He also keeps twelve flying swords; six are awake at the start, and every second he spends a little of his own blood to wake another, up to twelve, stopping below 30% HP. Every 2.6s all the waking swords fly at the nearest enemy together, dealing 20% more when it is close.'} });

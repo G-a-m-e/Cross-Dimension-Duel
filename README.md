@@ -163,7 +163,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 雷林·法雷尔 Leylin Farlier | 巫界术士 Warlock of the Magus World | *Set 2.* Chip analysis: scans the nearest enemy; once analysed it takes more damage from him and deals less |
 | 杨戬 Yang Jian | 人间如狱 Hell on Earth | *Set 2.* Ghost realm: pulls himself and one enemy into a sealed duel that outsiders cannot target |
 | 许青 Xu Qing | 光阴之外 Outside of Time | *Set 2.* Poison: stacks never fade, and a poisoned target heals at half rate |
-| 易辰（威廉） Yi Chen (William) | 终末的绅士 The Gentleman of the End | *Set 3.* Chains of pain: HP he loses becomes Pain that powers his axe and chain; the chain pins a target, and at full Pain it bleeds 20% of its max HP |
+| 易辰（威廉） Yi Chen (William) | 终末的绅士 The Gentleman of the End | *Set 3.* Chains of pain: HP he loses becomes Pain that powers his axe and chain; the chain pins a target, and at full Pain it bleeds 13% of its max HP |
 | 威廉·贝伦斯 William Behrens | 终末的绅士 The Gentleman of the End | *Set 3.* William Cells and the Flip: lost HP grows back as new cells; every 8s he flips for 1.6s and hits taken heal him |
 | 麦克尔·麦尔斯 Michael Myers | 终末的绅士 The Gentleman of the End | *Set 3.* Moonlight killer: slow, immune to all control, stalks one marked prey, and gets back up once |
 | 原祖 Yuan Zu | 吞噬星空 Swallowed Star | *Set 3.* Will of the origin: a repelling field around him, and arena edges (any shape) that burn enemies |
@@ -181,7 +181,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 牧尘 Mu Chen | 大主宰 The Great Ruler | *Set 3.* Immortal golden body: periodically becomes a bigger, harder-hitting, tougher giant |
 | 郑吒 Zheng Zha | 无限恐怖 Terror Infinity | *Set 3.* Gene lock: every 20% of HP lost unlocks a stage (four in all) of damage, speed and dodge that never locks again |
 | 秦云 Qin Yun | 飞剑问道 Seeking the Flying Sword Path | *Set 3.* Misty Rain Sword: his body is a sword, a stab hurts by the closing speed of both sides, and his speed and healing keep growing |
-| 易辰 Yi Chen | 终末的绅士 The Gentleman of the End | *Set 3.* The undying killer: every hit carves a mark, and at 4 marks he beheads anyone under 30% HP or lands a 1.5x blow; he gets back up once |
+| 易辰 Yi Chen | 终末的绅士 The Gentleman of the End | *Set 3.* The undying killer: every hit carves a mark, and at 3 marks he beheads anyone under 30% HP or lands a 1.5x blow; he gets back up once |
 | 路明非 Lu Mingfei | 龙族 Dragon Raja | *Set 3.* A quarter of his life: near death he strikes one of four deals with Lu Mingze, regaining HP and fighting faster and harder for a while; three of them cost max HP |
 | 希尔伯特·让·昂热 Hilbert Ron Anjou | 龙族 Dragon Raja | *Set 3.* Time Zero: a field where enemies move and recover skills at 30% speed while his razor flies |
 | 诺顿 Norton | 龙族 Dragon Raja | *Set 3.* Candle Dragon: a field of fire around him that keeps spreading; at 40% HP he fuses with his dragon servant |
@@ -199,9 +199,9 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 刘震撼 Liu Zhenhan | 兽血沸腾 Boiling Beast Blood | *Set 4.* War songs: four songs in turn (damage, speed, defence, healing) for himself and nearby allies |
 | 罗征 Luo Zheng | 百炼成神 Apotheosis | *Set 4.* Supreme Artifact Refining: every beating raises him a grade, tougher and harder-hitting, with a burst of furnace fire |
 | 夜轻寒 Ye Qinghan | 兽破苍穹 Beast Shatters the Heavens | *Set 4.* Beast fusion: fights beside his war beast and merges with it for 4s |
-| 王宝乐 Wang Baole | 三寸人间 A World Worth Protecting | *Set 4.* Star-sealing art: every fourth hit turns the sealed stars into a flaming bull that charges through enemies; his armor explodes when it breaks |
+| 王宝乐 Wang Baole | 三寸人间 A World Worth Protecting | *Set 4.* Star-sealing art: every three sealed stars turn into a flaming bull that charges through enemies; his armor explodes when it breaks |
 | 苏宇 Su Yu | 万族之劫 Calamity of Ten Thousand Races | *Set 4.* Book of Time: turns to a random race and uses its talent, six in all |
-| 李皓 Li Hao | 星门 Star Gate | *Set 4.* Nine Forges: each cut adds one more wave of force, up to nine, then the Sword of Time freezes whoever it hits |
+| 李皓 Li Hao | 星门 Star Gate | *Set 4.* Nine Forges: each cut adds two more waves of force, up to nine, then the Sword of Time freezes whoever it hits |
 | 庆尘 Qing Chen | 夜的命名术 Naming of the Night | *Set 4.* Puppet strings: takes control of an enemy and makes it beat its allies, or itself |
 | 陈琦 Chen Qi | 我有一枚命运魔骰 I Have a Die of Fate | *Set 4.* Die of Fate: three rolls of a d20 a fight, for strength, for healing and for survival |
 
@@ -277,7 +277,7 @@ cover.html          ← 工具：生成 itch.io 封面图（不是游戏的一�
 logo.html           ← 工具：生成 logo / 字标 / favicon
 ```
 > 加载靠 `manifest.js` + index.html 里一个 `document.write` 加载器，不用打包器。
-> 顺序：emblems → engine → manifest → 机制 → 地图 → 角色 → `boot()`。
+> 顺序：manifest → emblems → engine → 机制 → 地图 → 角色 → `boot()`。
 > 之所以用 `document.write` 而非动态注入：它在解析期插入的就是静态标签，
 > 和手写 `<script>` 逐字等价，双击（file://）打开零兼容风险。
 

@@ -422,25 +422,24 @@
 <script>
 // 版本号：V年.月.日+字母，同一天再发就换下一个字母，每天从 A 开始。主界面「胜率数据」那行右边显示的就是它。
 // 每个文件都带着版本号加载，浏览器不会拿旧缓存来凑，所以显示哪个版本，跑的就是哪个版本。
-const VERSION='V2026.12.28B';
+const VERSION='V2026.12.28C';
 function tag(src){ document.write('<scr'+'ipt src="'+src+'?v='+VERSION+'"><\/scr'+'ipt>'); }
 document.getElementById('version').textContent=VERSION;
-['js/emblems.js', 'js/balance.js', 'js/matchup.js', 'js/teambalance.js', 'js/solobalance.js', 'js/aipick.js', 'js/tags.js', 'js/bonds.js', 'js/winrates.js', 'js/teamrates.js', 'js/bgm.js', 'js/sfx.js', 'js/dmath.js', 'js/online.js', 'js/pinyin.js', 'js/engine.js', 'js/fx.js', 'js/touch.js', 'js/script.js', 'js/custom.js', 'js/mapmaker.js', 'js/direct.js', 'js/rooms.js', 'js/bans.js', 'js/codex.js', 'js/settings.js', 'js/share.js'].forEach(tag);
+tag('manifest.js');                    // 内容清单放最前面：一拿到它，后面的文件就能一口气全部排上队，不用等引擎先下完
 </script>
-
-<!-- 内容清单：加角色/地图/机制只改 manifest.js，本文件永久不用动 -->
-<script>tag('manifest.js');</script>
 
 <!-- 统一加载器 ==========================================================
      把 manifest.js 里列出的机制/地图/角色，按顺序写成经典 <script> 标签。
      用 document.write 是刻意选择：它在页面解析期插入的就是静态 <script> 标签，
      和以前一行行手写的标签逐字等价，所以 file://（双击打开）下零兼容性风险。
      （动态 createElement 注入在部分浏览器 file:// 下会失败=白屏，故不用。）
-     加载顺序：emblems→engine→机制→地图→角色→boot()。
+     加载顺序：manifest→emblems→engine→机制→地图→角色→boot()。加角色/地图/机制只改 manifest.js，本文件不用动。
      ==================================================================== -->
 <script>
 (function(){
   var G = window.GAME || {};
+  // 引擎核心
+  ['js/emblems.js', 'js/balance.js', 'js/matchup.js', 'js/teambalance.js', 'js/solobalance.js', 'js/aipick.js', 'js/tags.js', 'js/bonds.js', 'js/winrates.js', 'js/teamrates.js', 'js/bgm.js', 'js/sfx.js', 'js/dmath.js', 'js/online.js', 'js/pinyin.js', 'js/engine.js', 'js/fx.js', 'js/touch.js', 'js/script.js', 'js/custom.js', 'js/mapmaker.js', 'js/direct.js', 'js/rooms.js', 'js/bans.js', 'js/codex.js', 'js/settings.js', 'js/share.js'].forEach(tag);
   (G.mechanics  || []).forEach(function(n){ tag('mechanics/'+n+'.js'); });
   (G.maps       || []).forEach(function(n){ tag('maps/'+n+'.js'); });
   (G.characters || []).forEach(function(n){ tag('characters/'+n+'.js'); });

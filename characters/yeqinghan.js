@@ -1,7 +1,7 @@
 // characters/yeqinghan.js  夜轻寒《兽破苍穹》战兽小黑：平时各打各的，隔一会儿合体
 const XIAOHEI={id:'xiaohei', name:'小黑', src:'', size:'小', hpRaw:70, speed:'快', contact:'低', color:'#6a5fa8', emblem:'dot', skill:{type:'none'}, desc:'', i18n:{name:'Little Black', src:'', desc:''}};
 registerSkill('beastFusion', {
-  ai:'chase', beamColor:'150,130,255', init:(s)=>s.cd*0.5, state:(s)=>({pet:null, back:0, wait:s.fuseCD*0.7, fused:0, spd:0, flash:0}),
+  ai:'chase', beamColor:'150,130,255', init:(s)=>s.cd*0.5, state:(s)=>({pet:null, back:0, wait:s.fuseCD*0.4, fused:0, spd:0, flash:0}),
   cd:(f,s)=>({t:f.sk.fused>0?0:f.sk.wait, total:s.fuseCD}),
   badges:(s,L,T)=>[L('战兽小黑','War beast'), L('战兽合体','Beast fusion')],
   tick(f, dt, s){
@@ -19,7 +19,7 @@ registerSkill('beastFusion', {
 });
 registerHero({ id:'yeqinghan', pack:4, color:'#8d80d6', emblem:'beasthead', name:'夜轻寒', src:'兽破苍穹',
   size:'中', hp:'中', speed:'中', contact:'低',
-  skill:{type:'beastFusion', dmg:'中', range:'小', cd:1.05, fuseCD:5, dur:4, armor:70, power:1.8, rush:1.25, respawn:3},
-  desc:'战兽合体：战兽小黑跟着他一起打，被打倒3秒后再出来。每5秒，只要小黑还在，两个就合成一个，持续4秒：体型变大，多一层护盾，跑得更快、打得更远，伤害多八成。时间到了再分开。',
+  skill:{type:'beastFusion', dmg:'中', range:'小', cd:0.95, fuseCD:5, dur:4, armor:45, power:1.5, rush:1.25, respawn:2},
+  desc:'战兽合体：战兽小黑跟着他一起打，被打倒2秒后再出来。开打2秒后，以及之后每5秒，只要小黑还在，两个就合成一个，持续4秒：体型变大，多一层护盾，跑得更快、打得更远，伤害多五成。时间到了再分开。',
   i18n:{name:'Ye Qinghan', src:'Beast Shatters the Heavens',
-    desc:'Beast fusion: his war beast Little Black fights beside him and returns 3s after it falls. Every 5s, if the beast is alive, the two become one for 4s: larger, shielded, faster, with longer reach and 80% more damage. Then they split again.'} });
+    desc:'Beast fusion: his war beast Little Black fights beside him and returns 2s after it falls. 2s into the fight and every 5s after that, if the beast is alive, the two become one for 4s: larger, shielded, faster, with longer reach and 50% more damage. Then they split again.'} });

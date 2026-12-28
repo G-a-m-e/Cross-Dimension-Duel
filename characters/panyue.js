@@ -3,7 +3,7 @@
 registerSkill('shield', {
   ai:'chase',
   init:(s)=>s.shieldCD,
-  state:(s)=>({meteorT:s.meteorCD}),
+  state:(s)=>({meteorT:s.meteorCD*0.5}),
   cd:(f,s)=>({t:f.sk.meteorT,total:s.meteorCD}),
   badges:(s,L,T)=>[L('厚盾自刷','Auto-shield'), L('落岳石化','Meteor stun')],
   tick(f, dt, s){
@@ -25,6 +25,6 @@ registerSkill('shield', {
 registerHero({ id:'panyue', color:'#d9a441', emblem:'shield', name:'磐岳', src:'原创',
   size:'大', hp:'中', speed:'慢', contact:'低',
   skill:{type:'shield', shieldAmt:85, shieldCD:3.0, meteorCD:13, meteorR:185, meteorDmg:'中', petrify:1.3},
-  desc:'磐岩护盾：走得极慢，伤害极低，护盾每3秒刷满。每13秒召落岳砸场，超大范围，命中石化定身1.3秒。',
+  desc:'磐岩护盾：走得极慢，伤害极低，护盾每3秒刷满。开打6.5秒后召第一次落岳砸场，之后每13秒一次，超大范围，命中石化定身1.3秒。',
   i18n:{name:'Panyue', src:'Original',
-    desc:'Bedrock Aegis: very slow with almost no damage; his shield refills every 3s. Every 13s he calls down a falling peak: huge AoE, petrifies for 1.3s.'} });
+    desc:'Bedrock Aegis: very slow with almost no damage; his shield refills every 3s. 6.5s in, then every 13s, he calls down a falling peak: huge AoE, petrifies for 1.3s.'} });

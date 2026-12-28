@@ -329,6 +329,7 @@ const CUSTOM=(function(){
     'sealStars.bull':['神牛伤害倍率','Bull damage multiplier'], 'sealStars.bullR':['神牛大小','Bull size'], 'sealStars.bullV':['神牛速度','Bull speed'], 'sealStars.armorCD':['帝铠重生（秒）','Armor regrow (s)'], 'sealStars.boom':['帝崩伤害倍率','Collapse multiplier'],
     'sealStars.boomR':['帝崩半径','Collapse radius'], 'raceAtlas.heavy':['破山击倍率','Mountain Breaker multiplier'], 'raceAtlas.dash':['铁翅斩击距离','Iron Wing range'],
     'raceAtlas.roar':['虎啸半径','Tiger Roar radius'], 'raceAtlas.heal':['血肉重生回血（比例）','Flesh Rebirth heal (ratio)'], 'raceAtlas.fury':['狂化增伤（比例）','Frenzy damage (ratio)'],
+    'nineForge.start':['开局几道劲','Waves at start'], 'nineForge.step':['打中一次多几道','Waves added per hit'], 'nineForge.again':['时光剑之后剩几道','Waves after the Sword of Time'], 'sealStars.hit':['普通攻击伤害倍率','Basic hit multiplier'], 'sealStars.lit':['开局几颗星','Stars at start'], 'painChain.pain0':['开局痛苦','Pain at start'], 'thirdEye.carry':['换目标保留热度（比例）','Heat kept on new target (ratio)'],
     'nineForge.each':['每道劲伤害','Damage per wave'], 'nineForge.gap':['每道劲间隔（秒）','Gap between waves (s)'], 'nineForge.final':['时光剑倍率','Sword of Time multiplier'],
     'nineForge.hold':['多久没命中开始掉（秒）','Waves fade after (s)'], 'puppetStrings.pupCD':['提线间隔（秒）','Strings interval (s)'], 'puppetStrings.len':['线的长度','String length'],
     'puppetStrings.hold':['操控（秒）','Control time (s)'], 'puppetStrings.beat':['多久打一下（秒）','Time between blows (s)'], 'puppetStrings.own':['每下伤害倍率','Damage multiplier per blow'],

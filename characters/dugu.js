@@ -18,7 +18,7 @@ registerSkill('ninthTurn', {
 });
 registerHero({ id:'dugu', pack:3, color:'#d85662', emblem:'nineturn', name:'独孤败天', short:'独孤', src:'不死不灭',
   size:'中', hpRaw:115, speed:'中', contact:'中', revive:{hpFrac:0.35, times:1},
-  skill:{type:'ninthTurn', dmg:'低', range:'中', cd:0.6, more:0.24, final:2.8, hold:3.5, gain:0.2, heal:0.07},
+  skill:{type:'ninthTurn', dmg:'低', range:'中', cd:0.5, more:0.135, final:2.8, hold:3.5, gain:0.2, heal:0.07},
   desc:'逆乱八式：一共八招，一招比一招重，最后一招最重，还会把人打飞。3.5秒没打中就要从第一招重来。八招打完，逆天九转转一圈：伤害再多两成，回一点血，最多九转。不灭神躯：被打倒一次后，会带着三成半的血再站起来，顺便转一圈。',
   i18n:{name:'Dugu Baitian', short:'Dugu', src:'Undying and Indestructible',
     desc:'Eight Chaos Strikes: eight blows, each heavier than the last, and the final one sends the target flying. Miss for 3.5s and he starts over. Finishing all eight completes one of his Nine Turns: 20% more damage and a little HP, up to nine. Undying body: the first time he falls he rises at 35% HP, one turn stronger.'} });

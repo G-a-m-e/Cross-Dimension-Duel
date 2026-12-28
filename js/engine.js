@@ -36,7 +36,7 @@ const HERO_OPT=['id','name','size','hp','hpRaw','hpMul','speed','speedMul','cont
 const _full=new WeakMap();
 function fullHero(c){ let o=_full.get(c); if(!o){ o={}; for(const k of HERO_OPT) o[k]=undefined; Object.assign(o,c); o.def=fullSkill(c.skill.type); _full.set(c,o); _full.set(o,o); } return o; }
 // 技能的钩子同理：字段补齐，存在角色设定的 def 上，每一步不用再按名字查表
-const SKILL_OPT=['ai','init','state','cd','badges','tick','tickAlways','canRevive','onRevive','onRise','onWipe','rewinds','snapRew','restRew','draw','drawOver','beamColor'], _fullSk=new Map();
+const SKILL_OPT=['ai','init','state','cd','badges','tick','tickAlways','canRevive','onRevive','onRise','onWipe','rewinds','snapRew','restRew','draw','drawOver','lasting','beamColor'], _fullSk=new Map();
 function fullSkill(type){ const d=SKILLS[type]; if(!d) return null; let o=_fullSk.get(d); if(!o){ o={}; for(const k of SKILL_OPT) o[k]=undefined; Object.assign(o,d); _fullSk.set(d,o); } return o; }
 /* 角色包：每个角色可以写 pack:2 之类的编号（不写 = 第一弹）。选人界面每一弹一个勾选框，
    关掉的包不出现在选人列表、锦标赛和强度测试里。以后出第三弹只要给角色标上 pack:3 就行。 */
@@ -398,7 +398,7 @@ let curMap = null;
 // 平衡表按地图存。自制地图没有自己的表，借最像的那张内置地图的（m.bal）
 const balId=()=>curMap ? curMap.bal||curMap.id : '';
 function applyMap(m){
-  curMap = m; W = m.w; H = m.h; cv.width = VW(); cv.height = VH();
+  curMap = m; mapKey = ''; W = m.w; H = m.h; cv.width = VW(); cv.height = VH();
 }
 // 随机地图：像发牌一样，内置的每张都出过一次才会重复。普通对战和锦标赛都用
 let randMap=false, mapBag=[];
@@ -1700,13 +1700,21 @@ function paintMap(ctx, m){
     ctx.fillStyle=P.obs; ctx.fill(); ctx.strokeStyle=P.obsEdge; ctx.lineWidth=2; ctx.stroke();
   }
 }
+// 地图不会动，画一次存起来，之后每帧整张贴上去。只在平时的对战画布上用；镜头推近、录制拼图时画布不一样，照旧现画
+let mapBuf=null, mapKey='', mapOf=null;
+function mapLayer(P){
+  const paint=()=>{ ctx.fillStyle=P.bg; fillAll(); paintMap(ctx, curMap||{w:W,h:H}); if(SD()) paintSides(ctx, SD()); };
+  const t=ctx.getTransform(); if(ctx.canvas!==cv || t.a!==1 || t.d!==1 || t.b || t.c || ctx.globalAlpha!==1) return paint();
+  const k=[W,H,cv.width,cv.height,t.e,t.f,curTheme].join();
+  if(k!==mapKey || mapOf!==curMap){ paint(); mapBuf=mapBuf||document.createElement('canvas'); mapBuf.width=cv.width; mapBuf.height=cv.height; mapBuf.getContext('2d').drawImage(cv,0,0); mapKey=k; mapOf=curMap; return; }
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(mapBuf,0,0); ctx.restore();
+}
 function draw(){
   const P=pal(); FX.sync();                 // 特效都在 js/fx.js：只画，不影响胜负
 
   ctx.save(); ctx.translate(SD(),PT);
-  ctx.fillStyle=P.bg; fillAll();
-  if(ko){ const z=koZoom(); ctx.save(); const s=SD(); ctx.translate(Math.max((W+s)*(1-z),Math.min(s*(z-1),W/2-ko.x*z)), Math.max(H-H*z,Math.min(0,H/2-ko.y*z))); ctx.scale(z,z); }      // 镜头推近，边上不会露白
-  paintMap(ctx, curMap||{w:W,h:H}); if(SD()) paintSides(ctx, SD());
+  if(ko){ ctx.fillStyle=P.bg; fillAll(); const z=koZoom(); ctx.save(); const s=SD(); ctx.translate(Math.max((W+s)*(1-z),Math.min(s*(z-1),W/2-ko.x*z)), Math.max(H-H*z,Math.min(0,H/2-ko.y*z))); ctx.scale(z,z); }      // 镜头推近，边上不会露白
+  if(ko){ paintMap(ctx, curMap||{w:W,h:H}); if(SD()) paintSides(ctx, SD()); } else mapLayer(P);
   for(const ex of explosions) FX.explosion(ctx, ex);
   for(const m of meteors) FX.meteor(ctx, m);                         // 陨石（预警 → 冲击）
   for(const p of projectiles) FX.lotus(ctx, p.x, p.y, p.r*1.5, battleT*4, 1);
@@ -1789,8 +1797,7 @@ function draw(){
     ctx.fillStyle= TEAM_COL[f.team]||f.color;                         // 已有血量
     ctx.fillRect(bx,by,bw*Math.max(0,Math.min(1,f.hp/f.maxHp)),bh);
     ctx.strokeStyle='rgba(0,0,0,.9)'; ctx.lineWidth=1;               // 分格刻度
-    for(let k=1;k<segs;k++){ const gx=bx+bw*(k*SEG/f.maxHp);
-      ctx.beginPath(); ctx.moveTo(gx,by); ctx.lineTo(gx,by+bh); ctx.stroke(); }
+    ctx.beginPath(); for(let k=1;k<segs;k++){ const gx=bx+bw*(k*SEG/f.maxHp); ctx.moveTo(gx,by); ctx.lineTo(gx,by+bh); } ctx.stroke();
     ctx.strokeStyle='rgba(255,255,255,.45)'; ctx.strokeRect(bx,by,bw,bh); // 边框
     if(f.ud){ ctx.font='bold 10px sans-serif'; ctx.textAlign='left'; ctx.fillStyle='rgba(255,200,90,.95)'; ctx.fillText(L('决一死战 ×','Last Stand ×')+f.ud.toFixed(2), bx+bw+4, by+6); ctx.textAlign='center'; }
     // 护盾条（金色，画在血条上方）
@@ -1805,7 +1812,7 @@ function draw(){
   if(battleT<2 && !ko) for(const f of fighters) if(f.bond && f.alive()) for(const id of f.bond){ const o=fighters.find(x=>x.team===f.team && x.c.id===id && !x.isSummon); if(!o || o.c.id<f.c.id) continue;
     ctx.save(); ctx.globalAlpha=Math.min(1,(2-battleT)/0.6)*0.75; ctx.strokeStyle='#ffd45e'; ctx.lineWidth=2.5; ctx.setLineDash([9,6]); ctx.lineDashOffset=-battleT*40; ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(o.x,o.y); ctx.stroke(); ctx.restore(); }
   // 盖在球体上层的技能绘制：角色文件里的 drawOver(f,ctx,s) 钩子（例如牢笼的栅栏要压在被关的人身上）
-  for(const f of fighters){ const d=f.c.def; if(d && d.drawOver && f.alive()) d.drawOver(f, ctx, f.c.skill); }
+  for(const f of fighters){ const d=f.c.def; if(d && d.drawOver && (f.alive() || d.lasting)) d.drawOver(f, ctx, f.c.skill); }
   if(HOOK.ghosts) HOOK.ghosts(ctx, 1);
   if(HOOK.paint) HOOK.paint(ctx);
   FX.over(ctx);                                                        // 出手、命中、火星

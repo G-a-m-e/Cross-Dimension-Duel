@@ -1,6 +1,6 @@
 // characters/angre.js  昂热《龙族》时间零：领域里别人的时间慢下来，他还是原来的速度，折刀一刀接一刀
 registerSkill('timeZero', {
-  ai:'chase', beamColor:'214,226,240', init:(s)=>s.cd*0.5, state:(s)=>({zero:0, wait:s.zeroCD*0.45, spd:0}),
+  ai:'chase', beamColor:'214,226,240', init:(s)=>s.cd*0.5, state:(s)=>({zero:0, wait:s.zeroCD*0.12, spd:0}),
   cd:(f,s)=>({t:f.sk.zero>0?0:f.sk.wait, total:s.zeroCD}),
   badges:(s,L,T)=>[L('时间零','Time Zero'), L('折刀连斩','Razor flurry')],
   tick(f, dt, s){
@@ -23,7 +23,7 @@ registerSkill('timeZero', {
 });
 registerHero({ id:'angre', pack:3, color:'#c9d4e2', emblem:'razor', name:'希尔伯特·让·昂热', short:'昂热', src:'龙族',
   size:'中', hp:'中', speed:'中', contact:'低',
-  skill:{type:'timeZero', dmg:'中', cd:0.85, reach:80, zeroCD:6.5, dur:2, radius:150, open:120, slow:0.3, haste:0.33},
-  desc:'时间零：每6.5秒，敌人靠近时张开领域，持续2秒。领域里的敌人走路和技能冷却都只剩三成快，他自己照常，还跑得更快，折刀出手快到三倍。',
+  skill:{type:'timeZero', dmg:'中', cd:0.98, reach:80, zeroCD:6.5, dur:2.4, radius:150, open:150, slow:0.3, haste:0.33},
+  desc:'时间零：开打后敌人一靠近就张开领域，持续2.4秒，之后每6.5秒一次。领域里的敌人走路和技能冷却都只剩三成快，他自己照常，还跑得更快，折刀出手快到三倍。',
   i18n:{name:'Hilbert Ron Anjou', short:'Anjou', src:'Dragon Raja',
-    desc:'Time Zero: every 6.5s, when an enemy is close, he opens a field for 2s. Enemies inside move and recover their skills at 30% speed, while he runs faster and slashes with his razor three times as often.'} });
+    desc:'Time Zero: as soon as an enemy comes close he opens a field for 2.4s, then again every 6.5s. Enemies inside move and recover their skills at 30% speed, while he runs faster and slashes with his razor three times as often.'} });

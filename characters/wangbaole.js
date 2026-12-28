@@ -1,11 +1,11 @@
 // characters/wangbaole.js  王宝乐《三寸人间》封星诀：封住的星辰拼成一头烈焰神牛冲出去；帝铠碎的时候帝崩
 registerSkill('sealStars', {
-  ai:'chase', beamColor:'255,226,130', init:(s)=>s.cd*0.5, state:(s)=>({stars:0, ox:null, wait:0.01, had:false, boom:0}),
+  ai:'chase', lasting:true, beamColor:'255,226,130', init:(s)=>s.cd*0.5, state:(s)=>({stars:s.lit||0, ox:null, wait:0.01, had:false, boom:0}),
   cd:(f,s)=>({t:f.sk.had?0:f.sk.wait, total:s.armorCD}),
   badges:(s,L,T)=>[L('烈焰神牛','Flame bull'), L('帝铠帝崩','Exploding armor')],
   tickAlways(f, dt, s){                                                    // 神牛冲出去以后自己跑，一路撞过去，每个敌人只撞一次
     const o=f.sk.ox; if(!o) return; o.t+=dt; if(o.t<0.25) return;
-    if(!f.alive() || o.t>1.5 || o.x<-60 || o.y<-60 || o.x>W+60 || o.y>H+60){ f.sk.ox=null; return; }
+    if(o.t>1.5 || o.x<-60 || o.y<-60 || o.x>W+60 || o.y>H+60){ f.sk.ox=null; return; }
     if(o.e.alive() && !o.hit.includes(o.e)){ let d=Math.atan2(o.e.y-o.y,o.e.x-o.x)-o.a; while(d>Math.PI) d-=6.2832; while(d<-Math.PI) d+=6.2832; o.a+=Math.max(-3*dt,Math.min(3*dt,d)); }
     o.x+=Math.cos(o.a)*(s.bullV||430)*dt; o.y+=Math.sin(o.a)*(s.bullV||430)*dt;
     for(const e of f.enemies()) if(!o.hit.includes(e) && Math.hypot(e.x-o.x,e.y-o.y)<(s.bullR||34)+e.r){ o.hit.push(e); if(hitSingle(e, tier('dmg',s.dmg)*(s.bull||3.2)*f.dmgMult, f) && !e.c.unstoppable) knockback(e, o.a, 70, 0.2); }
@@ -15,7 +15,7 @@ registerSkill('sealStars', {
     if(k.had && f.shield<=0){ k.had=false; k.wait=s.armorCD; k.boom=0.5;                                      // 帝崩：帝铠碎的那一下炸开
       for(const e of f.enemies()) if(Math.hypot(e.x-f.x,e.y-f.y)<s.boomR+e.r){ hurt(e, rollDmg(tier('dmg',s.dmg)*s.boom*f.dmgMult, f)); if(!e.c.unstoppable) knockback(e, Math.atan2(e.y-f.y,e.x-f.x), 60, 0.18); } }
     if(!k.had){ k.wait-=dt; if(k.wait<=0){ k.had=true; f.shield=s.armor; } }
-    const tg=basicAttack(f, dt, s); if(tg && ++k.stars>=s.need){ k.stars=0; k.ox={x:f.x,y:f.y,a:Math.atan2(tg.y-f.y,tg.x-f.x),t:0,e:tg,hit:[]}; }
+    const tg=basicAttack(f, dt, s, {dmg:tier('dmg',s.dmg)*(s.hit||1)}); if(tg && ++k.stars>=s.need){ k.stars=0; k.ox={x:f.x,y:f.y,a:Math.atan2(tg.y-f.y,tg.x-f.x),t:0,e:tg,hit:[]}; }
   },
   draw(f, ctx, s){
     const k=f.sk; for(let i=0;i<s.need;i++){ const g=-1.571+(i-(s.need-1)/2)*0.5, x=f.x+Math.cos(g)*(f.r+14), y=f.y+Math.sin(g)*(f.r+14), on=i<k.stars; ctx.beginPath(); for(let j=0;j<10;j++){ const a=j*0.6283-1.571, q=(j%2?2:4.8); ctx[j?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q); } ctx.closePath(); ctx.fillStyle=on?'rgba(255,226,110,1)':'rgba(130,130,150,.4)'; ctx.fill(); }
@@ -40,7 +40,7 @@ registerSkill('sealStars', {
 });
 registerHero({ id:'wangbaole', pack:4, color:'#f2cf62', emblem:'fatstar', name:'王宝乐', src:'三寸人间',
   size:'大', hp:'中', speed:'中', contact:'中',
-  skill:{type:'sealStars', dmg:'中', range:'中', cd:1.15, need:4, bull:3.2, bullR:34, bullV:430, armor:34, armorCD:7, boom:1.5, boomR:90},
-  desc:'封星诀：每打中一次封住一颗星，攒够4颗，封住的星辰拼成一头烈焰神牛冲出去，撞上谁都是重伤，还会把人顶开。他身上穿着帝铠，是一层护盾，被打碎的那一下就是帝崩，炸伤并推开周围的敌人，7秒后再长出来。',
+  skill:{type:'sealStars', dmg:'中', range:'中', cd:1.15, need:3, lit:1, bull:2.4, hit:0.8, bullR:34, bullV:430, armor:30, armorCD:7, boom:1.2, boomR:90},
+  desc:'封星诀：每打中一次封住一颗星，攒够3颗（开局自带1颗），封住的星辰拼成一头烈焰神牛冲出去，撞上谁都是重伤，还会把人顶开。他自己倒下了，冲出去的神牛也会冲完。他身上穿着帝铠，是一层护盾，被打碎的那一下就是帝崩，炸伤并推开周围的敌人，7秒后再长出来。',
   i18n:{name:'Wang Baole', src:'A World Worth Protecting',
-    desc:'Star-sealing art: each hit seals one star, and at four the sealed stars form a flaming bull that charges out, badly hurting everyone it runs into and shoving them aside. He wears Emperor Armor, a shield; when it breaks it bursts (Imperial Collapse), wounding and throwing back everyone around him, and regrows after 7s.'} });
+    desc:'Star-sealing art: each hit seals one star, and at three (he starts with one) the sealed stars form a flaming bull that charges out, badly hurting everyone it runs into and shoving them aside. Even if he falls, a bull already charging finishes its run. He wears Emperor Armor, a shield; when it breaks it bursts (Imperial Collapse), wounding and throwing back everyone around him, and regrows after 7s.'} });
