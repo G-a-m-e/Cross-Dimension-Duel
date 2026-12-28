@@ -19,5 +19,5 @@ const BALANCE_HP={
   lumingfei:0.833, angre:1.176, nuodun:1.157, shangshanyue:1.2, hundun:0.834, jufu:1.273,
   zuoshan:1.089, luodi:1.063, zhangdong:1.35, yezhen:0.817, buxiu:1.25, dugu:1.223,
   luxien:1.3, xufengnian:1.34, liuzhenhan:1.275, luozheng:0.787, yeqinghan:1.259, wangbaole:1.213,
-  suyu:1.211, lihao:1.249, qingchen:1.247, chenqi:1.203
+  suyu:1.211, lihao:1.294, qingchen:1.247, chenqi:1.203
 };

@@ -199,9 +199,9 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 刘震撼 Liu Zhenhan | 兽血沸腾 Boiling Beast Blood | *Set 4.* War songs: four songs in turn (damage, speed, defence, healing) for himself and nearby allies |
 | 罗征 Luo Zheng | 百炼成神 Apotheosis | *Set 4.* Supreme Artifact Refining: every beating raises him a grade, tougher and harder-hitting, with a burst of furnace fire |
 | 夜轻寒 Ye Qinghan | 兽破苍穹 Beast Shatters the Heavens | *Set 4.* Beast fusion: fights beside his war beast and merges with it for 4s |
-| 王宝乐 Wang Baole | 三寸人间 A World Worth Protecting | *Set 4.* Star-sealing art: every fourth hit calls down five stars; his armor explodes when it breaks |
+| 王宝乐 Wang Baole | 三寸人间 A World Worth Protecting | *Set 4.* Star-sealing art: every fourth hit turns the sealed stars into a flaming bull that charges through enemies; his armor explodes when it breaks |
 | 苏宇 Su Yu | 万族之劫 Calamity of Ten Thousand Races | *Set 4.* Book of Time: turns to a random race and uses its talent, six in all |
-| 李皓 Li Hao | 星门 Star Gate | *Set 4.* Nine Forges: each cut adds one more wave of force, up to nine, then the Lifeless Sword |
+| 李皓 Li Hao | 星门 Star Gate | *Set 4.* Nine Forges: each cut adds one more wave of force, up to nine, then the Sword of Time freezes whoever it hits |
 | 庆尘 Qing Chen | 夜的命名术 Naming of the Night | *Set 4.* Puppet strings: takes control of an enemy and makes it beat its allies, or itself |
 | 陈琦 Chen Qi | 我有一枚命运魔骰 I Have a Die of Fate | *Set 4.* Die of Fate: three rolls of a d20 a fight, for strength, for healing and for survival |
 
