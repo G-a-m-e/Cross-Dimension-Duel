@@ -3,9 +3,13 @@
 (function(){
   const g=id=>document.getElementById(id), root=g('cover'), pic=g('coverpic'), app=g('app'), KEY='ctdz_cover', SEEN='ctdz_cover_seen';
   const get=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, put=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
-  const SHOWS=[['wangbaole','angre'],['lihao','zhaoqianye'],['shangshanyue','wangbaole'],['angre','xufengnian'],['chenchangsheng','lihao'],['zhaoqianye','huaishi']];      // 上场的都是大招好看的
+  const CAST=['wangbaole','angre','lihao','zhaoqianye','shangshanyue','xufengnian','chenchangsheng','huaishi','jiangnan','nuodun','lumingfei','linfeng','qinmu','yeqinghan','william','liyue','zhouyuan','panyue','dugu','yefan'];      // 大招好看的角色，每次随机抽两个
+  let bag=[], just=[];
+  function draw2(){                                         // 像发牌：全都上过一次才重复
+    if(bag.length<2){ bag=CAST.filter(id=>ROSTER.some(c=>c.id===id)); for(let i=bag.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [bag[i],bag[j]]=[bag[j],bag[i]]; } bag=bag.filter(id=>just.includes(id)).concat(bag.filter(id=>!just.includes(id))); }      // 刚上过的两个排到最后
+    const a=bag.pop(); let i=bag.length-1; while(i>0 && lopsided(a,bag[i])) i--; return just=[a, bag.splice(i,1)[0]]; }
   const calm=()=>!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  let on=false, was=null, raf=0, last=0, acc=0, over=0, turn=0, gc=null, k=1, ox=0, dirty=0;
+  let on=false, was=null, raf=0, last=0, acc=0, over=0, gc=null, k=1, ox=0, dirty=0;
 
   // 画布铺满整屏，场地只占没有字的那一块：宽屏在字的右边，竖屏在字的上面。画多大就多清楚
   function fit(){
@@ -18,7 +22,7 @@
   function wipe(){ fighters=[]; projectiles=[]; swords=[]; explosions=[]; meteors=[]; bullets=[]; bolts=[]; pendingSpawns=[]; worldHist=[]; _histN=0; floaters=[]; if(HOOK.reset) HOOK.reset(); battleT=0; tailT=0; tailLeft=0; ko=null; behind={}; }
   function deal(){
     wipe(); ffa=null; over=0; acc=0;
-    const pair=SHOWS[turn++%SHOWS.length].map(id=>ROSTER.find(c=>c.id===id)).filter(Boolean); if(pair.length<2) return false;
+    const pair=draw2().map(id=>ROSTER.find(c=>c.id===id)).filter(Boolean); if(pair.length<2) return false;
     pair.forEach((c,i)=>{ const f=new Fighter(c, i?'R':'L', W*(i?0.74:0.26), H*(i?0.36:0.64)); fighters.push(f); });
     UDL.hl=1; try{ applyMatchup(); } finally { UDL.hl=0; }
     for(const f of fighters){ f.maxHp*=1.6; f.hp=f.maxHp; }                // 多打一会儿，好让大招都放出来
