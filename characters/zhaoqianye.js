@@ -24,5 +24,5 @@ registerHero({ id:'zhaoqianye', color:'#c0392b', emblem:'fang', name:'赵千夜'
     size:'中', hp:'中', speed:'中', contact:'中',
     skill:{type:'drain', dmg:'高', range:'中', cd:2.2, healRatio:1.0},
     desc:'始祖血核：对近处敌人造成高伤，并把伤害等量转化为自身生命。' ,
-    i18n:{name:'Zhao Qianye', src:'Nightfall King',
+    i18n:{name:'Zhao Qianye', src:'Monarch of Evernight',
     desc:'Progenitor Blood Core: hits a nearby enemy hard and converts the damage into its own HP.'} });

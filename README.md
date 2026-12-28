@@ -108,7 +108,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 罗峰 Luo Feng | 吞噬星空 Swallowed Star | Long charge → one-shot; **charges faster with more enemies**, floored at 6.66s |
 | 克莱恩 Klein | 诡秘之主 Lord of the Mysteries | Revolver + divination → brief dodge of single-target attacks (not AoE) |
 | 磐岳 Panyue | 原创 Original | Thick self-refreshing shield + falling-peak petrify |
-| 赵千夜 Zhao Qianye | 永夜君王 Nightfall King | Progenitor Blood Core: damage converts into own HP |
+| 赵千夜 Zhao Qianye | 永夜君王 Monarch of Evernight | Progenitor Blood Core: damage converts into own HP |
 | 林雷 Linley | 盘龙 Coiling Dragon | Earth, fire, water and wind in turn: a strike chains up to 3 times, changing element and decaying with each jump |
 | 方里 Fang Li | 直死无限 Infinite Death Perception | Execute: erases enemies below 35% HP (pierces shields) |
 | 叶凡 Ye Fan | 遮天 Shrouding the Heavens | Self-centred AoE nova + damage grows over the match |
@@ -119,7 +119,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 李七夜 Li Qiye | 帝霸 Emperor Domination | Undying: any single hit capped at 12% max HP; piercing line attack |
 | 时宇 Shi Yu | 不科学御兽 Unscientific Beast Taming | One permanent pet that evolves the longer it lives |
 | 张衍 Zhang Yan | 大道争锋 Dao Contention | Counter window: reflects 100% of incoming damage |
-| 苏铭 Su Ming | 求魔 Beseech the Devil | Turns an enemy's life into a candle for 3s: while lit, that enemy takes +50% damage from ALL sources |
+| 苏铭 Su Ming | 求魔 Pursuit of the Truth | Turns an enemy's life into a candle for 3s: while lit, that enemy takes +50% damage from ALL sources |
 | 江南 Jiang Nan | 帝尊 Di Zun | Aura: allies within radius deal +20% damage |
 | 方寒 Fang Han | 永生 Immortality | Eternal: max HP keeps growing all match |
 | 李越 Li Yue | 超时空穿越 Cross-Time Traveller | Time rewind: snaps HP & position back 4 seconds |
@@ -132,7 +132,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 李火旺 Li Huowang | 道诡异仙 Dao of the Bizarre Immortal | Pain for power: every strike costs 7% of his own current HP; the lower his HP, the harder the strike |
 | 陈平安 Chen Ping'an | 剑来 Sword of Coming | Sky-splitting sword: a telegraphed slash (the line turns red when it locks) that cuts from him to the far edge of the arena, ignoring obstacles |
 | 瓦伦·尼古拉斯（韩东） Valen Nicholas (Han Dong) | 我的细胞监狱 My Cell Prison | *Set 2.* Prison: cages the target in a ring it cannot leave while he lashes it from outside |
-| 高文·塞西尔 Gawain Cecil | 黎明之剑 Sword of Daybreak | *Set 2.* Homestead: builds up to 3 stationary arcane turrets that fire on their own |
+| 高文·塞西尔 Gawain Cecil | 黎明之剑 Sword of Daybreaker | *Set 2.* Homestead: builds up to 3 stationary arcane turrets that fire on their own |
 | 陈长生 Chen Changsheng | 择天记 Way of Choices | *Set 2.* Sword array: lays damaging sword fields on the ground, two at a time |
 | 楚风 Chu Feng | 圣墟 The Sacred Ruins | *Set 2.* 50 shackles: snaps 10 each time his HP drops a tier (5 times), getting stronger and cleansing debuffs |
 | 张若尘 Zhang Ruochen | 万古神帝 Ancient God Emperor | *Set 2.* Spacetime mark: strikes ignore range, and the marked enemy's cooldowns run at about half speed |
@@ -151,8 +151,8 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 宋书航 Song Shuhang | 修真聊天群 Cultivation Chat Group | *Set 2.* Group assist: a random chat-group member helps (line slash / heal / a dog that bites) |
 | 秦问天 Qin Wentian | 太古神王 Ancient Godly Monarch | *Set 2.* Astral guard: three orbiting souls, each fully blocks one single-target hit, then recharge |
 | 林枫 Lin Feng | 绝世武神 Peerless Martial God | *Set 2.* Nine Dragons Devouring: nine homing dragons whose bites also eat the target's max HP |
-| 钟岳 Zhong Yue | 人道至尊 Ren Dao Zhi Zun | *Set 2.* Fuxi's third eye: a locked beam that burns harder the longer it stays on one target |
-| 孟奇 Meng Qi | 一世之尊 Yi Shi Zhi Zun | *Set 2.* Demon-Buddha: more damage dealt and taken above half HP; damage reduction and regeneration below |
+| 钟岳 Zhong Yue | 人道至尊 Rise of Humanity | *Set 2.* Fuxi's third eye: a locked beam that burns harder the longer it stays on one target |
+| 孟奇 Meng Qi | 一世之尊 The Sage Who Transcended Samsara | *Set 2.* Demon-Buddha: more damage dealt and taken above half HP; damage reduction and regeneration below |
 | 路胜 Lu Sheng | 极道天魔 Way of the Devil | *Set 2.* Deep Blue points: starts weak; every 0.1s one random stat gains a point, with no cap, and crit above 100% can crit again |
 | 魏合 Wei He | 十方武圣 Martial Saint of the Ten Directions | *Set 2.* Breakthrough bead: every few seconds he breaks through and all his stats jump a tier, up to 4 times |
 | 伊恩 Ian | 高天之上 Above the High Heavens | *Set 2.* Prophet: periodically foresees and dodges the next single-target attack, then counters |

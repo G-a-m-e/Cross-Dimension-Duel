@@ -36,5 +36,5 @@ registerHero({ id:'gaowen', pack:2, color:'#e3b23c', emblem:'tower', name:'高�
   size:'大', hp:'高', speed:'中', contact:'中', kiteDist:120,
   skill:{type:'homestead', cd:3.6, max:3, life:10},
   desc:'种田：每隔几秒在脚下建一座魔导炮台，最多同时3座。炮台不会动，会自动朝最近的敌人开火，10秒后报废。',
-  i18n:{name:'Gawain Cecil', short:'Gawain', src:'Sword of Daybreak',
+  i18n:{name:'Gawain Cecil', short:'Gawain', src:'Sword of Daybreaker',
     desc:'Homestead: every few seconds he builds an arcane turret at his feet, up to 3 at once. Turrets do not move, fire at the nearest enemy on their own and break down after 10s.'} });

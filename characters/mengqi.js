@@ -31,5 +31,5 @@ registerHero({ id:'mengqi', pack:2, color:'#e0aaff', emblem:'halves', name:'孟�
   size:'中', hp:'高', speed:'中', contact:'中',
   skill:{type:'demonBuddha', dmg:'中', range:'中', cd:1.2, turn:0.5, demonDmg:1.15, demonTake:1.3, buddhaDmg:0.9, buddhaTake:0.9, regen:0.008},
   desc:'魔佛：血量在一半以上时入魔，伤害加15%，但挨打也多疼三成。掉到一半以下转佛，伤害降一点，受到的伤害减10%，还会慢慢回血。',
-  i18n:{name:'Meng Qi', src:'Yi Shi Zhi Zun',
+  i18n:{name:'Meng Qi', src:'The Sage Who Transcended Samsara',
     desc:'Demon-Buddha: above half HP he is in demon form, dealing 15% more damage but also taking 30% more. Below half he turns Buddha: slightly less damage, 10% damage reduction and slow regeneration.'} });

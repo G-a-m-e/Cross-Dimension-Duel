@@ -30,5 +30,5 @@ registerHero({ id:'klein', color:'#b9a7ff', emblem:'gun', name:'克莱恩（周�
     skill:{type:'revolver', fireCD:0.75, bulletDmg:'中', bulletSpeed:520,
       divineCD:4.0, divineChance:0.55, dodgeDur:1.6},
     desc:'占卜家：每4秒占卜一次，约55%成功，成功则短暂闪避，躲开一切单体攻击（但躲不了AoE/爆炸/陨石）。平时用左轮定时射击（中伤，追踪）。' ,
-    i18n:{name:'Klein (Zhou Mingrui)', short:'Klein', src:'Lord of the Mysteries',
+    i18n:{name:'Klein Moretti', short:'Klein', py:'Klein (Zhou Mingrui)', src:'Lord of the Mysteries',
     desc:'Seer: divines every 4s (about 55% success) for a brief evasion that dodges all single-target attacks (but not AoE, explosions or meteors). Otherwise his revolver fires on a timer (medium, homing).'} });
