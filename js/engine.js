@@ -181,11 +181,11 @@ function wrLine(c){
   if(wr===null) return `<div class="wr">${L('尚无对战数据','No match data yet')}</div>`;
   return `<div class="wr">${L(s.games+'场 · 胜率 '+(wr*100).toFixed(0)+'%', s.games+' games · '+(wr*100).toFixed(0)+'% WR')}</div>`;
 }
-// 拼音排序：i18n.name 就是罗马音，直接拿来当排序键
-function heroSortKey(c){ return ((c.i18n && c.i18n.name) || c.name || '').toLowerCase(); }
+// 排序键：英文界面按英文名，中文界面按拼音（书里有英文名的角色，拼音另外写在 i18n.py）
+function heroSortKey(c){ const n=c.i18n||{}; return ((LANG!=='en' && n.py) || n.name || c.name || '').toLowerCase(); }
 // 搜索：名字、书名、英文名、拼音（全拼、中间带空格、只打首字母都行）
 function heroMatch(c, q){           // q 已经去掉首尾空格并转成小写
-  return !q || c.name.toLowerCase().includes(q) || cName(c).toLowerCase().includes(q) || c.src.toLowerCase().includes(q) || cSrc(c).toLowerCase().includes(q) || heroSortKey(c).includes(q)
+  return !q || c.name.toLowerCase().includes(q) || cName(c).toLowerCase().includes(q) || c.src.toLowerCase().includes(q) || cSrc(c).toLowerCase().includes(q) || heroSortKey(c).includes(q) || (c.i18n && (c.i18n.name+' '+(c.i18n.py||'')).toLowerCase().includes(q))
     || PINYIN.match(c.name, q) || PINYIN.match(c.src, q); }
 // 选人卡左侧的小头像：角色主色 + 专属图腾
 function heroAvatar(c, px){

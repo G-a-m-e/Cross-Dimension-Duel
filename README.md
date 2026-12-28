@@ -112,7 +112,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 林雷 Linley | 盘龙 Coiling Dragon | Earth, fire, water and wind in turn: a strike chains up to 3 times, changing element and decaying with each jump |
 | 方里 Fang Li | 直死无限 Infinite Death Perception | Execute: erases enemies below 35% HP (pierces shields) |
 | 叶凡 Ye Fan | 遮天 Shrouding the Heavens | Self-centred AoE nova + damage grows over the match |
-| 秦牧 Qin Mu | 牧神记 Records of the Human Emperor | Summons temporary herd spirits to fight |
+| 秦牧 Qin Mu | 牧神记 Tales of Herding Gods | Summons temporary herd spirits to fight |
 | 王林 Wang Lin | 仙逆 Renegade Immortal | Blink-strike + revives once at half HP |
 | 古尘沙 Gu Chensha | 龙符 Dragon Talisman | Enshrine: every enemy death permanently stacks +22% damage |
 | 陆离 Lu Li | 不灭龙帝 Immortal Dragon Emperor | Rage: the lower his HP the harder he hits, plus knockback |
@@ -182,7 +182,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 郑吒 Zheng Zha | 无限恐怖 Terror Infinity | *Set 3.* Gene lock: every 20% of HP lost unlocks a stage (four in all) of damage, speed and dodge that never locks again |
 | 秦云 Qin Yun | 飞剑问道 Seeking the Flying Sword Path | *Set 3.* Misty Rain Sword: his body is a sword, a stab hurts by the closing speed of both sides, and his speed and healing keep growing |
 | 易辰 Yi Chen | 终末的绅士 The Gentleman of the End | *Set 3.* The undying killer: every hit carves a mark, and at 3 marks he beheads anyone under 30% HP or lands a 1.5x blow; he gets back up once |
-| 路明非 Lu Mingfei | 龙族 Dragon Raja | *Set 3.* A quarter of his life: near death he strikes one of four deals with Lu Mingze, regaining HP and fighting faster and harder for a while; three of them cost max HP |
+| 路明非 Ricardo M. Lu (Lu Mingfei) | 龙族 Dragon Raja | *Set 3.* A quarter of his life: near death he strikes one of four deals with Lu Mingze, regaining HP and fighting faster and harder for a while; three of them cost max HP |
 | 希尔伯特·让·昂热 Hilbert Ron Anjou | 龙族 Dragon Raja | *Set 3.* Time Zero: a field where enemies move and recover skills at 30% speed while his razor flies |
 | 诺顿 Norton | 龙族 Dragon Raja | *Set 3.* Candle Dragon: a field of fire around him that keeps spreading; at 40% HP he fuses with his dragon servant |
 | 上杉越 Uesugi Koshi | 龙族 Dragon Raja | *Set 3.* Black Sun: drags enemies in and swallows every projectile; fights with two blades |
@@ -196,7 +196,7 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 独孤败天 Dugu Baitian | 不死不灭 Undying and Indestructible | *Set 3.* Eight Chaos Strikes: a combo where each blow is heavier; every full combo is one of nine turns of permanent power |
 | 路西恩·伊文斯 Lucien Evans | 奥术神座 Throne of Magical Arcana | *Set 3.* Arcana: cold ray, fireball, cold ray, then Eternal Blaze, a sun lit anywhere on the field |
 | 徐凤年 Xu Fengnian | 雪中悍刀行 Sword Snow Stride | *Set 4.* Saber and flying swords: cuts with a saber up close, feeds twelve flying swords his own blood to wake them, and sends all of them out at once |
-| 刘震撼 Liu Zhenhan | 兽血沸腾 Boiling Beast Blood | *Set 4.* War songs: four songs in turn (damage, speed, defence, healing) for himself and nearby allies |
+| 刘震撼 Richard (Liu Zhenhan) | 兽血沸腾 Boiling Beast Blood | *Set 4.* War songs: four songs in turn (damage, speed, defence, healing) for himself and nearby allies |
 | 罗征 Luo Zheng | 百炼成神 Apotheosis | *Set 4.* Supreme Artifact Refining: every beating raises him a grade, tougher and harder-hitting, with a burst of furnace fire |
 | 夜轻寒 Ye Qinghan | 兽破苍穹 Beast Shatters the Heavens | *Set 4.* Beast fusion: fights beside his war beast and merges with it for 4s |
 | 王宝乐 Wang Baole | 三寸人间 A World Worth Protecting | *Set 4.* Star-sealing art: every three sealed stars turn into a flaming bull that charges through enemies; his armor explodes when it breaks |

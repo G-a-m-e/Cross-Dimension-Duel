@@ -20,5 +20,5 @@ registerHero({ id:'liuzhenhan', pack:4, color:'#e69a58', emblem:'warhorn', name:
   size:'大', hp:'中', speed:'中', contact:'中',
   skill:{type:'warSong', dmg:'中', range:'中', cd:0.95, each:2.6, radius:170, power:0.7, haste:0.3, guard:0.35, heal:0.08},
   desc:'战歌：四首歌轮着唱，每首2.6秒，自己和身边的队友都有效。第一首伤害多七成；第二首跑得快三成；第三首是龟吸领域，少受三成半的伤害；第四首是元素之泉，一直回血。',
-  i18n:{name:'Liu Zhenhan', src:'Boiling Beast Blood',
+  i18n:{name:'Richard', py:'Liu Zhenhan', src:'Boiling Beast Blood',
     desc:'War songs: he sings four in turn, 2.6s each, and they reach himself and nearby allies. The first adds 70% damage; the second 30% speed; the third is the Turtle Domain, cutting damage taken by 35%; the fourth is the Elemental Spring, healing steadily.'} });

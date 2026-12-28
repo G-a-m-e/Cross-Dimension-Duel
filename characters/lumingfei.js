@@ -23,5 +23,5 @@ registerHero({ id:'lumingfei', pack:3, color:'#ffd678', emblem:'quarter', name:'
   size:'中', hpRaw:80, speed:'中', contact:'低', revive:{hpFrac:0.01, times:4},
   skill:{type:'lifeDeal', dmg:'中', range:'中', cd:1.05, line:0.3, heal:0.5, dur:3.2, power:0.3, more:0.2},
   desc:'四分之一的命：血量掉到三成，或者被打倒的那一刻，他和路鸣泽做一次交易，血量回到一半，接下来3.2秒跑得更快、出手更快、伤害多三成。一共四次，每次比上次再多两成。前三次每次都要交出四分之一的血量上限，第四次没有收走。',
-  i18n:{name:'Lu Mingfei', src:'Dragon Raja',
+  i18n:{name:'Ricardo M. Lu', short:'Ricardo', py:'Lu Mingfei', src:'Dragon Raja',
     desc:'A quarter of his life: at 30% HP, or the moment he falls, he strikes a deal with Lu Mingze. HP returns to 50%, and for 3.2s he moves and attacks faster with 30% more damage. He has four deals, each 20% stronger than the last. The first three each cost a quarter of his max HP; the fourth was never collected.'} });
