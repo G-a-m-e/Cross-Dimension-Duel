@@ -287,7 +287,7 @@ $('#start').onclick = ()=> startMatch();
 let lastTest=null;   // 存最近一次结果供导出
 $('#gear').onclick = ()=>{ $('#testpanel').style.display='flex'; syncTestUI(); };
 // 「每对打几遍」只在真要现场打的时候出现：勾了全部重新打、有自制角色、或者这张地图没有存好的表
-function syncTestUI(){ const all=$('#testredo').checked || !bakedMatrix(1), own=activeRoster().some(c=>c.custom);
+function syncTestUI(){ const all=$('#testredo').checked || !bakedMatrix(), own=activeRoster().some(c=>c.custom);
   $('#testrepbox').style.display = all||own ? '' : 'none'; $('#testreplabel').textContent = all ? L('每对打','Each pair plays') : L('自制角色每对打','Custom heroes play'); }
 $('#testredo').onchange = ()=>syncTestUI();
 $('#closetest').onclick = ()=>{ $('#testpanel').style.display='none'; };
@@ -295,6 +295,7 @@ function setRepBtns(dis){ for(const q of ['#teststart','#testreps','#testredo','
 
 function nm(id){ const c=ROSTER.find(x=>x.id===id); return c? cName(c) : id; }
 function testRows(res){
+  if(res.wr) return res.ids.map(id=>({id, name:nm(id), wr:res.wr[id]})).sort((a,b)=>b.wr-a.wr);
   return res.ids.map(id=>{ const v=res.rec[id];
     // 胜率按「每个对手一票」算：存好的和现场打的局数不一样，直接加总会让打得多的对手占便宜
     let s=0,n=0; for(const o of res.ids) if(o!==id){ s+=res.beat[id][o]/res.runs[id][o]; n++; }
@@ -303,18 +304,19 @@ function testRows(res){
 }
 function renderTest(res, secs){
   const rows=testRows(res);
-  let h=`<table><tr><th>#</th><th>${L('角色','Hero')}</th><th>${L('胜率','WR')}</th><th>${L('胜/平/负','W/D/L')}</th><th style="width:100px">${L('强度','Power')}</th></tr>`;
+  let h=`<table><tr><th>#</th><th>${L('角色','Hero')}</th><th>${L('胜率','WR')}</th>${res.wr?'':'<th>'+L('胜/平/负','W/D/L')+'</th>'}<th style="width:100px">${L('强度','Power')}</th></tr>`;
   rows.forEach((r,i)=>{ h+=`<tr><td>${i+1}</td><td>${r.name}</td>`+
-    `<td>${(r.wr*100).toFixed(0)}%</td><td>${r.w}/${r.d}/${r.g-r.w-r.d}</td>`+
+    `<td>${(r.wr*100).toFixed(0)}%</td>${res.wr?'':'<td>'+r.w+'/'+r.d+'/'+(r.g-r.w-r.d)+'</td>'}`+
     `<td><div class="bar" style="width:${Math.round(r.wr*100)}%"></div></td></tr>`; });
   h+='</table>';
   $('#testresults').innerHTML=h;
-  const how = res.live && res.baked ? L('每对 '+res.baked+' 局（自制 '+res.REP+' 局）',res.baked+' per pair (custom '+res.REP+')') : L('每对 '+(res.baked||res.REP)+' 局',(res.baked||res.REP)+' per pair');
+  const how = res.wr ? L('每人抽样约 '+res.REP+' 局','about '+res.REP+' sampled games per hero') : res.live && res.baked ? L('每对 '+res.baked+' 局（自制 '+res.REP+' 局）',res.baked+' per pair (custom '+res.REP+')') : L('每对 '+(res.baked||res.REP)+' 局',(res.baked||res.REP)+' per pair');
   $('#testprog').textContent=L('完成 · '+res.ts+'v'+res.ts+' · '+(res.live && res.baked ? '' : mName(curMap)+' · ')+how+' · 用时 '+secs+' 秒','Done · '+res.ts+'v'+res.ts+' · '+(res.live && res.baked ? '' : mName(curMap)+' · ')+how+' · '+secs+'s');
   $('#testexport').style.display='flex';
 }
 function testJSON(res){
   const rows=testRows(res);
+  if(res.wr) return JSON.stringify({ _note:'超时空对战强度测试', savedAt:new Date().toISOString(), 对战规模:res.ts+'v'+res.ts, 地图:mName(curMap), 每人抽样局数:res.REP, 强度榜:rows.map(r=>({角色:r.name, 胜率:+(r.wr*100).toFixed(1)})) }, null, 2);
   // 克制关系矩阵：行角色对列角色的胜率%
   const matrix={};
   res.ids.forEach(a=>{ matrix[nm(a)]={}; res.ids.forEach(b=>{ if(a!==b)
@@ -331,7 +333,7 @@ $('#tsPlus').onclick =()=>{ testTs=Math.min(MAX_TEAM,testTs+1); updateTsLabel();
 async function runTest(REP){
   running=false; cancelAnimationFrame(animId);
   setRepBtns(true); $('#testexport').style.display='none'; $('#testresults').innerHTML='';
-  const t0=performance.now(), ts=testTs; await loadTeamRates(ts);
+  const t0=performance.now(), ts=testTs;
   runStrengthTestAsync(REP, ts,
     prog=>{ $('#testprog').textContent=L('测试中… ','Testing… ')+Math.round(prog*100)+'%'; },
     res=>{ fighters=[]; projectiles=[]; swords=[]; explosions=[]; meteors=[];
@@ -789,11 +791,21 @@ function runHeadlessMatch(idL, idR, ts){
   return winner;
 }
 // 分块异步跑完整个循环赛，避免大遍数时卡死界面；onProgress(0~1)，onDone(结果)
-// 内置角色之间直接用提前打好的胜率表（1v1 是 js/winrates.js，和锦标赛同一份；2v2 到 10v10 是 js/winrates/ 里的，点到才加载），只现场打有自制角色的那些对局；
+// 内置角色之间直接用提前打好的胜率表（1v1 是 js/winrates.js，和锦标赛同一份；2v2 到 10v10 是 js/teamrates.js），只现场打有自制角色的那些对局；
 // 勾了「全部重新打」、或者数值改过表已经作废时，全部现场打。
+// 多人局：内置角色直接用存好的平均胜率；自制角色、还没存过的角色，现场随机抽对手打 120 局
+function teamTest(ts, onProgress, onDone){
+  const ids=activeRoster().map(c=>c.id), wr={}, todo=[]; for(const id of ids){ const v=teamRate(id,ts); if(v===null) todo.push(id); else wr[id]=v; }
+  const N=120, total=todo.length*N; let p=0, x=0; const end=()=>onDone({wr, ids, ts, REP:TEAMRATES.reps, baked:N, live:0});
+  (function chunk(){ const t0=performance.now();
+    while(p<total && performance.now()-t0<30){ const id=todo[Math.floor(p/N)], o=ids.filter(q=>q!==id), b=o[Math.floor(Math.random()*o.length)]; if(!b){ wr[id]=0.5; p+=N; continue; } if(p%N===0) x=0;
+      const w=p%2?runHeadlessMatch(b,id,ts):runHeadlessMatch(id,b,ts); x+=w===id?1:w===b?0:0.5; p++; if(p%N===0) wr[id]=x/N; }
+    if(p<total){ onProgress(p/total); setTimeout(chunk,0); } else end(); })();
+}
 function runStrengthTestAsync(REP, ts, onProgress, onDone){
   ts=ts||1;
-  const redo=$('#testredo'), saved = !(redo && redo.checked) ? bakedMatrix(ts) : null, reps = saved ? (ts===1 ? WINRATES : WINRATES_TEAM[ts]).reps : 0;
+  const redo=$('#testredo'), saved = ts===1 && !(redo && redo.checked) ? bakedMatrix() : null, reps = saved ? WINRATES.reps : 0;
+  if(ts>1 && !(redo && redo.checked) && curMap && typeof TEAMRATES!=='undefined' && TEAMRATES.maps[curMap.id]){ teamTest(ts, onProgress, onDone); return; }
   const ids=activeRoster().map(c=>c.id), row=v=>{ const o={}; ids.forEach(a=>{ o[a]={}; ids.forEach(b=>{ if(a!==b) o[a][b]=v; }); }); return o; };
   const rec={}; ids.forEach(id=>rec[id]={g:0,w:0,d:0});
   const beat=row(0), runs=row(REP);                    // a 赢 b 的次数、这一对打了几局
@@ -1167,10 +1179,11 @@ function wallSlide(f, e, dx, dy){
    带电的边界（灼界）：离墙还有一段就把"往墙里走"的分量去掉，越近越往场内推，所以逃跑/拉扯是沿着墙内侧兜圈，不是撞上去。
    熔岩（熔岩坑）：路线要穿过熔岩就从边上绕；已经在里面就先出来。对手整个人站在熔岩里不出来时，才进去打。 */
 // 从这里朝(hx,hy)走 far 这么远，踩过的熔岩一共要掉多少血（几片叠在一起就加起来算，泥沼会走得更慢）
-function lavaCost(f, hx, hy, far){ const v=Math.max(20,f.curSpeed()); let sum=0, top=0; for(let d=0; d<far; d+=8){ const x=f.x+hx*d, y=f.y+hy*d; let q=0, m=1; for(const h of curMap.hazards) if(Math.hypot(x-h.x,y-h.y)<h.r+f.r) q+=h.dps; if(!q) continue; top=Math.max(top,q);
+const lavaSum=()=>{ const m=curMap; if(m.hzSum===undefined) m.hzSum=(m.hazards||[]).reduce((s,h)=>s+h.dps,0); return m.hzSum; };       // 全图熔岩加起来都不到 35：下面两个不用算
+function lavaCost(f, hx, hy, far){ if(lavaSum()<35) return 0; const v=Math.max(20,f.curSpeed()); let sum=0, top=0; for(let d=0; d<far; d+=8){ const x=f.x+hx*d, y=f.y+hy*d; let q=0, m=1; for(const h of curMap.hazards) if(Math.hypot(x-h.x,y-h.y)<h.r+f.r) q+=h.dps; if(!q) continue; top=Math.max(top,q);
     if(curMap.zones && !f.c.unstoppable) for(const z of curMap.zones) if(z.kind!=='heal' && Math.hypot(x-z.x,y-z.y)<z.r) m*=z.v; sum+=q*8/(v*Math.max(0.1,m)); } return top<35 ? 0 : sum; }                                     // 普通熔岩（内置地图都是）不算在内，照老办法绕
 // 最后一道关：前面 90 像素里有"踩一秒掉三成血以上"的熔岩（好几片叠在一起）就不往里迈，换成离原方向最近的安全方向；已经在里面就挑掉血最少的方向出去。普通熔岩到不了这个数，不走这里
-function lavaGuard(f, dx, dy, look=90){ const HZ=curMap && curMap.hazards, lim=Math.max(35,f.maxHp*0.3); if(!HZ || f.go!==undefined) return [dx,dy]; let near=0; for(const h of HZ) if(Math.hypot(f.x-h.x,f.y-h.y)<h.r+f.r+100) near+=h.dps; if(near<lim) return [dx,dy];
+function lavaGuard(f, dx, dy, look=90){ const HZ=curMap && curMap.hazards, lim=Math.max(35,f.maxHp*0.3); if(!HZ || f.go!==undefined || lavaSum()<35) return [dx,dy]; let near=0; for(const h of HZ) if(Math.hypot(f.x-h.x,f.y-h.y)<h.r+f.r+100) near+=h.dps; if(near<lim) return [dx,dy];
   const heat=(x,y,m)=>{ let q=0; for(const h of HZ) if(Math.hypot(x-h.x,y-h.y)<h.r+f.r+m) q+=h.dps; return q; }, l=Math.hypot(dx,dy), a0=l>0.01?Math.atan2(dy,dx):Math.atan2(f.vy,f.vx), hot=heat(f.x,f.y,0)>=lim; let bv=1e9, ba=a0;
   for(let i=0;i<24;i++){ const o=(i%2?1:-1)*Math.ceil(i/2)*0.2618, a=a0+o, c=Math.cos(a), n=Math.sin(a); let v=Math.abs(o)*0.1, wall=false;
     for(let d=8; d<=look; d+=8){ const x=f.x+c*d, y=f.y+n*d; if(!wall && (outOfArena(x+c*f.r,y+n*f.r) || obstacleAt(x,y,f.r-2))){ wall=true; v+=(look-d)*(hot?0.4:0.02); } if(wall) break; const q=heat(x,y,hot?0:5); if(q>=lim) v+=hot?q/lim:(look+10-d); }
@@ -2031,26 +2044,25 @@ function statKey(){
   const own=o=>Object.keys(o).filter(k=>!k.includes('u_')).sort().map(k=>k+o[k]).join(), s=own(BALANCE_HP)+own(MATCHUP.maps)+own(AI_PICK)+own(AI_SOLO)+own(SOLOBAL)
     +ROSTER.filter(c=>!c.custom).map(c=>JSON.stringify([c.id,c.size,c.hp,c.hpRaw,c.hpMul,c.speed,c.speedMul,c.contact,c.contactRaw,c.contactCD,c.skill,c.revive,c.ai])).sort().join();
   let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
-const WINRATES_TEAM={};        // 2v2 到 10v10 的表：js/winrates/NvN.js 加载后自己填进来
-function loadTeamRates(ts){ if(ts<2 || WINRATES_TEAM[ts] || typeof WINRATES==='undefined') return Promise.resolve();
-  return new Promise(ok=>{ const s=document.createElement('script'); s.src='js/winrates/'+ts+'v'+ts+'.js'+(typeof VERSION==='undefined' ? '' : '?v='+VERSION); s.onload=s.onerror=()=>ok(); document.head.appendChild(s); }); }      // 加载不到就现场打
+// 2v2 到 10v10：每个角色在每张地图、每种人数下的平均胜率（js/teamrates.js，抽样打出来的）。没有就返回 null
+function teamRate(id, ts){ if(typeof TEAMRATES==='undefined' || !curMap) return null; const i=TEAMRATES.ids.indexOf(id), t=TEAMRATES.maps[curMap.id]; if(i<0 || !t) return null; const v=t.substr(((ts-2)*TEAMRATES.ids.length+i)*2,2); return v ? Number(v)/100 : null; }
 let _bakedKey=null;
-function bakedMatrix(ts, lend){                       // lend：自制地图没有现成胜率，锦标赛排签表时拿最像的地图估一下
-  const D = !ts || ts===1 ? (typeof WINRATES==='undefined' ? null : WINRATES) : WINRATES_TEAM[ts];
+function bakedMatrix(lend){                       // lend：自制地图没有现成胜率，锦标赛排签表时拿最像的地图估一下
+  const D = typeof WINRATES==='undefined' ? null : WINRATES;
   const id=curMap && (lend ? balId() : curMap.id); if(!D || !curMap || !D.maps[id]) return null;
-  if(_bakedKey===null) _bakedKey=statKey(); if(D.key!==_bakedKey+(ts>1?'.'+TEAMBAL.ver:'')) return null;
+  if(_bakedKey===null) _bakedKey=statKey(); if(D.key!==_bakedKey) return null;
   const ids=D.ids, t=D.maps[id], m={}; ids.forEach(a=>{ m[a]={}; }); let p=0;
   for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){ m[ids[i]][ids[j]]=(t.charCodeAt(p++)-65)/D.reps; m[ids[j]][ids[i]]=(t.charCodeAt(p++)-65)/D.reps; }   // 一对两个字母：各赢了几局（A=0）
   return m; }
 // 随机地图的锦标赛排签表：每张地图的胜率取平均
-function meanMatrix(){ const was=curMap, L=MAPS.filter(m=>!m.custom).map(m=>{ curMap=m; return bakedMatrix(1,true); }).filter(Boolean), out={}; curMap=was; if(!L.length) return null;
+function meanMatrix(){ const was=curMap, L=MAPS.filter(m=>!m.custom).map(m=>{ curMap=m; return bakedMatrix(true); }).filter(Boolean), out={}; curMap=was; if(!L.length) return null;
   for(const a in L[0]){ out[a]={}; for(const b in L[0][a]) out[a][b]=L.reduce((s,m)=>s+m[a][b],0)/L.length; } return out; }
 // 这一对是不是完克局。随机地图时看有没有哪张图能让他们好好打：三张以上不是完克就行
 function lopsided(a,b){ if(!randMap) return !!(udMult(a,b)||udMult(b,a)); const was=curMap; let n=0; for(const m of MAPS) if(!m.custom){ curMap=m; if(!udMult(a,b) && !udMult(b,a)) n++; } curMap=was; return n<3; }
 function tourIds(){ const withCustom = typeof CUSTOM!=='undefined' && CUSTOM.tourOn(); return activeRoster().filter(c=>!c.custom || withCustom).map(c=>c.id); }
 function ensureMatrix(cb){
   const ids=tourIds(), lack=()=>{ const out=[]; for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++) if(!matchupWR[ids[i]] || matchupWR[ids[i]][ids[j]]===undefined) out.push([ids[i],ids[j]]); return out; };
-  const mk=randMap ? '*' : curMap.id; if(!matchupWR || matrixMap!==mk){ matchupWR=(randMap ? meanMatrix() : bakedMatrix(1,true))||{}; matrixMap=mk; }
+  const mk=randMap ? '*' : curMap.id; if(!matchupWR || matrixMap!==mk){ matchupWR=(randMap ? meanMatrix() : bakedMatrix(true))||{}; matrixMap=mk; }
   const done=()=>{ const avg=a=>{ let s=0,n=0; for(const b of ids) if(b!==a){ s+=matchupWR[a][b]; n++; } return n?s/n:0; }, k={}; ids.forEach(a=>{ k[a]=avg(a); }); strengthRank=ids.slice().sort((a,b)=>k[b]-k[a]); cb(); };
   const todo=lack(); if(!todo.length){ done(); return; }
   const btn=$('#tourney'), old=btn.textContent; let p=0; btn.disabled=true;
@@ -2153,7 +2165,7 @@ function tourNextMatch(){
   const rn = (tour.pairs.length-tour.idx)*2 + tour.next.length + 2;   // 场上还剩多少人
   // 有矩阵就把预测胜率打在开场卡上——观众一眼知道这场是不是胶着
   let odds='';
-  const mx=randMap ? bakedMatrix(1,true)||{} : matchupWR;           // 随机地图：报这张图上的胜率，不是平均的
+  const mx=randMap ? bakedMatrix(true)||{} : matchupWR;           // 随机地图：报这张图上的胜率，不是平均的
   if(mx && mx[a] && mx[a][b]!==undefined && !udMult(a,b) && !udMult(b,a)){     // 完克局不打预测胜率：8 局的样本对它不准，卡上已经写了决一死战
     const p=Math.round(mx[a][b]*100);
     odds='　'+p+'% vs '+(100-p)+'%';
