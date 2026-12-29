@@ -402,11 +402,12 @@ function applyMap(m){
 }
 // 随机地图：像发牌一样，内置的每张都出过一次才会重复。普通对战和锦标赛都用
 let randMap=false, mapBag=[];
-function nextMap(ok){                                  // ok(地图)：这张合不合适；剩下的里面挑一张合适的，都不合适就拿第一张
+function pullMap(ok){                                  // ok(地图)：这张合不合适；剩下的里面挑一张合适的，都不合适就拿第一张
   if(!mapBag.length){ mapBag=MAPS.filter(m=>!m.custom).map(m=>m.id); for(let i=mapBag.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [mapBag[i],mapBag[j]]=[mapBag[j],mapBag[i]]; }
     if(mapBag.length>1 && curMap && mapBag[0]===curMap.id) mapBag.push(mapBag.shift()); }                  // 换一轮的时候也别连着两场同一张
   let k=0; if(ok){ const was=curMap; k=mapBag.findIndex(id=>{ curMap=MAPS.find(m=>m.id===id); return ok(curMap); }); curMap=was; if(k<0) k=0; }
-  const id=mapBag.splice(k,1)[0]; applyMap(MAPS.find(m=>m.id===id)); }
+  return mapBag.splice(k,1)[0]; }
+function nextMap(ok){ const id=pullMap(ok); applyMap(MAPS.find(m=>m.id===id)); }
 function mName(m){ return LANG==='en' && m.nameEn ? m.nameEn : m.name; }
 /* ---------- 场地形状：rect(默认) / circle / diamond ---------- */
 function arenaShape(){ return (curMap && curMap.shape) || 'rect'; }
@@ -2079,44 +2080,46 @@ function ensureMatrix(cb){
     btn.textContent=L('分析对局中 ','Analysing ')+Math.round(p/todo.length*100)+'%';
     if(p<todo.length) setTimeout(chunk,0); else { btn.textContent=old; btn.disabled=false; done(); } })();
 }
+// 势均力敌签表：每场都尽量接近五五开。随机地图时先把这一轮每场的地图抽好，再按那张图上的胜率配对（不能用十张图的平均：平均五五开的两个人，到了某一张图上常常是一边倒）
+function closePairs(list){
+  const n=list.length>>1, was=curMap, maps=randMap ? Array.from({length:n},()=>{ const id=pullMap(); curMap=MAPS.find(m=>m.id===id); return id; }) : null, mats={}; curMap=was;
+  if(maps) for(const id of new Set(maps)){ curMap=MAPS.find(m=>m.id===id); mats[id]=bakedMatrix(true)||{}; } curMap=was;
+  const memo={}, cost=(a,b,i)=>{ const id=maps ? maps[i] : '', k=a+'|'+b+'|'+id; if(memo[k]!==undefined) return memo[k];
+    if(maps) curMap=MAPS.find(m=>m.id===id); const w=maps && (mats[id][a]||{})[b]!==undefined ? mats[id][a][b] : (matchupWR[a]||{})[b], d=w===undefined ? 0.5 : Math.abs(w-0.5);
+    const bad=udMult(a,b) || udMult(b,a) || ((isOwn(a)||isOwn(b)) && d>0.45); curMap=was;                 // 完克局（带逆风补偿）不算势均力敌，实在没别的可配才用
+    return memo[k]=memo[b+'|'+a+'|'+id]=bad ? 9 : d*d; };
+  const p=list.slice(); for(let i=p.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [p[i],p[j]]=[p[j],p[i]]; }
+  // 任意两场之间换人、换地图，只要总差距变小就换，换到换不动为止
+  for(let g=0,go=true; go && g<60; g++){ go=false;
+    for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){ const [a,b,c,d]=[p[2*i],p[2*i+1],p[2*j],p[2*j+1]]; let best=cost(a,b,i)+cost(c,d,j)-1e-9, to=null;
+      for(const q of [[a,c,b,d],[a,d,b,c],[c,d,a,b],[b,d,a,c],[b,c,a,d]]){ const v=cost(q[0],q[1],i)+cost(q[2],q[3],j); if(v<best){ best=v; to=q; } }
+      if(to){ [p[2*i],p[2*i+1],p[2*j],p[2*j+1]]=to; go=true; } }
+    if(p.length%2) for(let i=0;i<n;i++) for(const k of [2*i,2*i+1]){ const e=p.length-1, o=p[k^1]; if(cost(p[e],o,i)<cost(p[k],o,i)-1e-9){ [p[k],p[e]]=[p[e],p[k]]; go=true; } } }
+  return { pairs:Array.from({length:n},(_,i)=>[p[2*i],p[2*i+1]]), maps, bye:p.length%2 ? p[p.length-1] : null, bad:Array.from({length:n},(_,i)=>cost(p[2*i],p[2*i+1],i)).some(v=>v>=9) };
+}
 // 两两配对：按模式决定谁碰谁
 function makePairs(list, mode, first){
+  if(mode==='close' && matchupWR && list.length>1) return closePairs(list);
   const pool=list.slice(), pairs=[];
   if(mode==='seed' && strengthRank){
     // 强弱分区：最强 vs 最弱，让顶尖种子尽量晚相遇（决赛才是最强对决）
     pool.sort((a,b)=>strengthRank.indexOf(a)-strengthRank.indexOf(b));
     while(pool.length>=2) pairs.push([pool.shift(), pool.pop()]);
-  } else if(mode==='close' && matchupWR){
-    // 势均力敌：贪心挑出胜率最接近 50% 的组合，每场都有悬念
-    while(pool.length>=2){
-      let bi=0,bj=1,best=1e9;
-      for(let i=0;i<pool.length;i++) for(let j=i+1;j<pool.length;j++){
-        const wr=(matchupWR[pool[i]]||{})[pool[j]];
-        // 带逆风补偿的对阵是完克局（补完也只有两成左右），不算势均力敌：排到最后，实在没别的可配才用。
-        // 不这么做的话，8 局的小样本里碰巧打成 4:4 的完克局会被当成五五开挑出来
-        const d=lopsided(pool[i],pool[j]) ? 1 : (wr===undefined)?0.5:Math.abs(wr-0.5);
-        if(d<best){ best=d; bi=i; bj=j; }
-      }
-      const a=pool[bi], b=pool[bj];
-      pool.splice(bj,1); pool.splice(bi,1); pairs.push([a,b]);
-    }
   } else {
     for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
     while(pool.length>=2) pairs.push([pool.shift(), pool.shift()]);
   }
-  // 第一轮任何签表都不排决一死战；势均力敌签表后面几轮也尽量不排。
-  // 上面是一对一对挑的，挑到最后可能只剩完克局，所以排完再拿它和别的对阵换人，换到没有为止
-  if(first || mode==='close'){
+  // 第一轮任何签表都不排决一死战：排完再拿它和别的对阵换人，换到没有为止
+  if(first){
     const bad=(a,b)=>!!(lopsided(a,b)||((isOwn(a)||isOwn(b)) && matchupWR && typeof (matchupWR[a]||{})[b]==='number' && Math.abs(matchupWR[a][b]-0.5)>0.45));
-    const gap=(a,b)=>{ const w=mode==='close' && matchupWR && (matchupWR[a]||{})[b]; return typeof w==='number' ? Math.abs(w-0.5) : 0; };
     for(let g=0; g<200; g++){
       const i=pairs.findIndex(p=>bad(p[0],p[1])); if(i<0) break;
-      const [a,b]=pairs[i]; let best=null, bs=1e9;
+      const [a,b]=pairs[i]; let best=null;
       for(let j=0;j<pairs.length;j++){ if(j===i) continue; const [c,d]=pairs[j];
         for(const [p,q] of [[[a,c],[d,b]],[[a,d],[c,b]]]){ if(bad(p[0],p[1])||bad(q[0],q[1])) continue;
-          const s=Math.max(gap(p[0],p[1]),gap(q[0],q[1])); if(s<bs){ bs=s; best=[j,p,q]; } } }
+          if(!best) best=[j,p,q]; } }
       if(best){ pairs[i]=best[1]; pairs[best[0]]=best[2]; continue; }
-      if(!first || pairs.length<3) break;                                  // 人太少，换不开
+      if(pairs.length<3) break;                                  // 人太少，换不开
       const j=(i+1+Math.floor(Math.random()*(pairs.length-1)))%pairs.length, [c,d]=pairs[j]; pairs[i]=[a,c]; pairs[j]=[d,b];      // 一步换不开：先随便换一次再试
     }
   }
@@ -2143,11 +2146,11 @@ function tourStart(mode){
       ids=ids.slice(0,TOUR_SIZE);
       for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
     }
-    r=makePairs(ids, m, true);
-    if(!r.pairs.some(([a,b])=>lopsided(a,b))) break; }
     if(randMap) mapBag=[];
+    r=makePairs(ids, m, true);
+    if(r.maps ? !r.bad : !r.pairs.some(([a,b])=>lopsided(a,b))) break; }
     // log: 每场比赛一条 {round,a,b,w}；byes: 每轮轮空的人。结束后靠这两样重建对阵树
-    tour={ round:1, mode:m, pairs:r.pairs, idx:0, next:r.bye?[r.bye]:[], matchN:0,
+    tour={ round:1, mode:m, pairs:r.pairs, maps:r.maps, idx:0, next:r.bye?[r.bye]:[], matchN:0,
            log:[], byes:{}, total:ids.length };
     if(r.bye) tour.byes[1]=r.bye;
     recMode=true; $('#recmode').checked=true;
@@ -2161,11 +2164,11 @@ function tourNextMatch(){
   if(tour.idx>=tour.pairs.length){
     if(tour.next.length===1){ tourFinish(tour.next[0]); return; }
     const r=makePairs(tour.next, tour.mode);
-    tour.pairs=r.pairs; tour.idx=0; tour.next=r.bye?[r.bye]:[]; tour.round++;
+    tour.pairs=r.pairs; tour.maps=r.maps; tour.idx=0; tour.next=r.bye?[r.bye]:[]; tour.round++;
     if(r.bye) tour.byes[tour.round]=r.bye;
     if(!tour.pairs.length){ tourFinish(tour.next[0]); return; }
   }
-  const [a,b]=tour.pairs[tour.idx++]; UDL.fix=undefined; if(randMap) nextMap(()=>!udMult(a,b) && !udMult(b,a)); liveUnder(a,b);
+  const at=tour.idx++, [a,b]=tour.pairs[at]; UDL.fix=undefined; if(tour.maps) applyMap(MAPS.find(m=>m.id===tour.maps[at])); else if(randMap) nextMap(()=>!udMult(a,b) && !udMult(b,a)); liveUnder(a,b);
   tour.cur=[a,b]; tour.matchN++; tour.rematched=false;
   // 先把要显示的数据取出来：startBattle 之后 tour 可能已被 tourFinish 置空
   const roundNo=tour.round, matchNo=tour.matchN;
