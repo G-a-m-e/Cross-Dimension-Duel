@@ -1719,6 +1719,7 @@ function draw(){
   ctx.save(); ctx.translate(SD(),PT);
   if(ko){ ctx.fillStyle=P.bg; fillAll(); const z=koZoom(); ctx.save(); const s=SD(); ctx.translate(Math.max((W+s)*(1-z),Math.min(s*(z-1),W/2-ko.x*z)), Math.max(H-H*z,Math.min(0,H/2-ko.y*z))); ctx.scale(z,z); }      // 镜头推近，边上不会露白
   if(ko){ paintMap(ctx, curMap||{w:W,h:H}); if(SD()) paintSides(ctx, SD()); } else mapLayer(P);
+  { const o=window.SHOW&&SHOW.offset(); if(o) ctx.translate(o[0],o[1]); }               // 大招震一下：地图不动，人和特效抖
   for(const ex of explosions) FX.explosion(ctx, ex);
   for(const m of meteors) FX.meteor(ctx, m);                         // 陨石（预警 → 冲击）
   for(const p of projectiles) FX.lotus(ctx, p.x, p.y, p.r*1.5, battleT*4, 1);

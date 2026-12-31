@@ -42,8 +42,8 @@ window.GAME = {
     'lumingfei', 'angre', 'nuodun', 'shangshanyue', 'hundun', 'jufu', 'zuoshan', 'luodi', 'zhangdong', 'yezhen', 'buxiu', 'dugu', 'luxien',
     // ---- 第四弹（pack:4）----
     'xufengnian', 'liuzhenhan', 'luozheng', 'yeqinghan', 'wangbaole', 'suyu', 'lihao', 'qingchen', 'chenqi',
-    'xujingming', 'liyang', 'zhangxingfeng', 'moluosa', 'wukong', 'nezha', 'wusong', 'medusa', 'yaochen', 'xiaowu', 'amon', 'heihuang',
-    'luxueqi', 'hubayi', 'luoji', 'chuzihang', 'lixunhuan', 'luxiaofeng', 'zhangwuji', 'duanyu', 'holmes', 'dracula', 'quixote',
+    'xujingming', 'liyang', 'zhangxingfeng', 'moluosa', 'wukong', 'nezha', 'wusong', 'cthulhu', 'yaochen', 'xiaofeng', 'amon', 'heihuang',
+    'linghuchong', 'hubayi', 'luoji', 'chuzihang', 'lixunhuan', 'luxiaofeng', 'zhangwuji', 'duanyu', 'holmes', 'dracula', 'quixote',
     // ---- 隐藏角色：不算进任何一弹，每一弹都开着才出现（hidden:true）----
     'xiaolin',
   ],

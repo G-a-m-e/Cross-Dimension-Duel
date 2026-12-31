@@ -12,7 +12,7 @@ const BONDS=(function(){
     ['三界剑仙','Sword Immortals',['jining','qinyun']],
     ['同赴煌天','To the Radiant Heaven',['wanglin','suming','menghao','baixiaochun','wangbaole']],
     ['黑纸海','Sea of Black Paper',['wanglin','xuqing']],
-    ['唐门','Tang Sect',['tangsan','huoyuhao','xiaowu']],
+    ['唐门','Tang Sect',['tangsan','huoyuhao']],
     ['天道圣院','Heavenly Dao Academy',['linfeng','qinwentian']],
     ['宅猪三部曲','The Zhaizhu Trilogy',['jiangnan','zhongyue','qinmu']],
     ['终末的绅士','Gentlemen of the End',['william','yichen','yichen2','myers']],
@@ -22,9 +22,9 @@ const BONDS=(function(){
     ['时光三部曲','The Star Gate Trilogy',['fangping','lihao','suyu']],
     ['肘子三部曲','The Elbow Trilogy',['lvshu','renxiaosu','qingchen']],
     ['天地双极','Heaven and Mountain',['tianyan','panyue']],
-    ['斗破苍穹','Battle Through the Heavens',['xiaoyan','yaochen','medusa']],
+    ['斗破苍穹','Battle Through the Heavens',['xiaoyan','yaochen']],
     ['洪荒','Primordial Wild',['zhangxingfeng','xiaolin']],
-    ['青云门','Qingyun Sect',['zhangxiaofan','luxueqi']],
+    ['天龙八部','Demi-Gods and Semi-Devils',['xiaofeng','duanyu']],
     ['诡秘之主','Lord of Mysteries',['klein','amon']],
     ['哈利原创','Harry\'s Originals',['drcell','mrwind']] ];
   // 这一队里 id 有哪些羁绊伙伴

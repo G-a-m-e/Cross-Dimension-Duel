@@ -454,7 +454,7 @@
 <script>
 // 版本号：V年.月.日+字母，同一天再发就换下一个字母，每天从 A 开始。主界面「胜率数据」那行右边显示的就是它。
 // 每个文件都带着版本号加载，浏览器不会拿旧缓存来凑，所以显示哪个版本，跑的就是哪个版本。
-const VERSION='V2026.12.30C';
+const VERSION='V2026.12.30D';
 function tag(src){ document.write('<scr'+'ipt src="'+src+'?v='+VERSION+'"><\/scr'+'ipt>'); }
 document.getElementById('version').textContent=VERSION;
 tag('manifest.js');                    // 内容清单放最前面：一拿到它，后面的文件就能一口气全部排上队，不用等引擎先下完
@@ -471,7 +471,7 @@ tag('manifest.js');                    // 内容清单放最前面：一拿到�
 (function(){
   var G = window.GAME || {};
   // 引擎核心
-  ['js/emblems.js', 'js/balance.js', 'js/matchup.js', 'js/teambalance.js', 'js/solobalance.js', 'js/aipick.js', 'js/tags.js', 'js/bonds.js', 'js/winrates.js', 'js/teamrates.js', 'js/bgm.js', 'js/sfx.js', 'js/dmath.js', 'js/online.js', 'js/pinyin.js', 'js/engine.js', 'js/fx.js', 'js/touch.js', 'js/script.js', 'js/custom.js', 'js/mapmaker.js', 'js/direct.js', 'js/rooms.js', 'js/bans.js', 'js/codex.js', 'js/settings.js', 'js/share.js', 'js/cover.js'].forEach(tag);
+  ['js/emblems.js', 'js/balance.js', 'js/matchup.js', 'js/teambalance.js', 'js/solobalance.js', 'js/aipick.js', 'js/tags.js', 'js/bonds.js', 'js/winrates.js', 'js/teamrates.js', 'js/bgm.js', 'js/sfx.js', 'js/dmath.js', 'js/online.js', 'js/pinyin.js', 'js/engine.js', 'js/fx.js', 'js/show.js', 'js/touch.js', 'js/script.js', 'js/custom.js', 'js/mapmaker.js', 'js/direct.js', 'js/rooms.js', 'js/bans.js', 'js/codex.js', 'js/settings.js', 'js/share.js', 'js/cover.js'].forEach(tag);
   (G.mechanics  || []).forEach(function(n){ tag('mechanics/'+n+'.js'); });
   (G.maps       || []).forEach(function(n){ tag('maps/'+n+'.js'); });
   (G.characters || []).forEach(function(n){ tag('characters/'+n+'.js'); });

@@ -12,8 +12,7 @@ registerSkill('bloodBurst', {
   draw(f, ctx, s){
     const k=f.sk; for(let i=0;i<k.deg*4;i++){ const g=i*6.283/(k.deg*4)+0.3; ctx.save(); ctx.translate(f.x+Math.cos(g)*f.r,f.y+Math.sin(g)*f.r); ctx.rotate(g); ctx.beginPath(); ctx.moveTo(8+k.deg,0); ctx.lineTo(-1,-3.6); ctx.lineTo(-1,3.6); ctx.closePath(); ctx.fillStyle='rgb(70,74,88)'; ctx.fill(); ctx.strokeStyle='rgb(200,170,110)'; ctx.lineWidth=1; ctx.stroke(); ctx.restore(); }
     if(k.up>0){ ctx.font='bold 12px sans-serif'; ctx.textAlign='center'; ctx.lineWidth=3; ctx.strokeStyle='rgba(30,8,4,.85)'; const t=L(['','一度暴血','二度暴血','三度暴血'][k.deg],'Bloodrage '+k.deg); ctx.strokeText(t,f.x,f.y-f.r-16); ctx.fillStyle='rgb(255,190,80)'; ctx.fillText(t,f.x,f.y-f.r-16); }
-  },
-  drawOver(f, ctx, s){ const k=f.sk; if(k.boom<=0) return; const p=k.boom/0.45, u=1-p, R=s.flameR*(0.4+0.6*Math.sqrt(u)); ctx.beginPath(); ctx.arc(f.x,f.y,R,0,6.283); ctx.fillStyle=`rgba(255,120,30,${0.35*p})`; ctx.fill(); for(let i=0;i<18;i++){ const g=i*0.349+0.2, h=22+10*Math.sin(i*3.1); ctx.save(); ctx.translate(f.x+Math.cos(g)*(R-14),f.y+Math.sin(g)*(R-14)); ctx.rotate(g); ctx.beginPath(); ctx.moveTo(-6,-7); ctx.quadraticCurveTo(h*0.5,-6,h,0); ctx.quadraticCurveTo(h*0.5,6,-6,7); ctx.closePath(); ctx.fillStyle=i%2?`rgba(255,214,90,${p})`:`rgba(250,96,30,${p})`; ctx.fill(); ctx.restore(); } }
+  }
 });
 registerHero({ id:'chuzihang', pack:4, color:'#d98a3d', emblem:'goldeneye', name:'楚子航', src:'龙族',
   size:'中', hp:'中', speed:'中', contact:'低',

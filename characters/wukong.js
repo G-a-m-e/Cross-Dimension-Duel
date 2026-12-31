@@ -10,7 +10,7 @@ registerSkill('goldCudgel', {
     if(basicAttack(f, dt, s, {range:reach})) k.n++;
   },
   drawOver(f, ctx, s){
-    const k=f.sk, p=k.slam; if(!p) return; const full=p.done, u=full?p.t/0.22:1-p.t/s.wind, L=s.len*(full?1:0.25+0.75*u), w=(full?s.wide*0.8:4+u*8), al=full?u:1; ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(p.a); ctx.globalAlpha=al;
+    const k=f.sk, p=k.slam; if(!p||p.done) return; const full=p.done, u=full?p.t/0.22:1-p.t/s.wind, L=s.len*(full?1:0.25+0.75*u), w=(full?s.wide*0.8:4+u*8), al=full?u:1; ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(p.a); ctx.globalAlpha=al;
     ctx.fillStyle='rgba(255,200,80,.18)'; ctx.fillRect(0,-s.wide,s.len,s.wide*2); ctx.fillStyle='rgb(166,40,34)'; ctx.fillRect(f.r,-w,L,w*2); ctx.fillStyle='rgb(255,206,84)'; ctx.fillRect(f.r,-w*1.15,Math.min(26,L*0.2),w*2.3); ctx.fillRect(f.r+L-Math.min(26,L*0.2),-w*1.15,Math.min(26,L*0.2),w*2.3); ctx.strokeStyle='rgb(92,40,14)'; ctx.lineWidth=1.6; ctx.strokeRect(f.r,-w,L,w*2);
     if(full){ ctx.strokeStyle='rgba(255,236,170,.95)'; ctx.lineWidth=3; for(let i=1;i<7;i++){ const x=i*s.len/7; ctx.beginPath(); ctx.moveTo(x,-w); ctx.lineTo(x+8,-w-26*(1-u)); ctx.moveTo(x,w); ctx.lineTo(x+8,w+26*(1-u)); ctx.stroke(); } } ctx.restore();
   }

@@ -14,12 +14,7 @@ registerSkill('primalForce', {
     if(f.player) f.castQueued=false; k.t=s.cd; const a=Math.atan2(e.y-f.y,e.x-f.x); k.beam={x:e.x,y:e.y,t:0.18,fin:u>0.6?1:0}; k.force+=s.gain;
     for(const v of f.enemies()){ let g=Math.atan2(v.y-f.y,v.x-f.x)-a; while(g>Math.PI) g-=6.2832; while(g<-Math.PI) g+=6.2832; if(Math.abs(g)<1.1 && Math.hypot(v.x-f.x,v.y-f.y)<s.reach+v.r) this.smash(v, rollDmg(tier('dmg',s.dmg)*f.dmgMult, f)); }
   },
-  draw(f, ctx, s){
-    const k=f.sk, u=Math.min(1,k.force); for(const c of k.cracks){ const p=Math.min(1,c.t/0.6), g=Math.min(1,(1.1-c.t)/0.12); ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.a); ctx.lineCap='round'; for(const [w,col] of [[11,`rgba(20,10,8,${p})`],[4.5,`rgba(255,130,50,${p})`]]){ ctx.strokeStyle=col; ctx.lineWidth=w; ctx.beginPath(); ctx.moveTo(0,0); for(let i=1;i<=9;i++) ctx.lineTo(i/9*s.rift*g,(i%2?1:-1)*(5+(i*7)%9)); ctx.stroke(); for(let j=0;j<7;j++){ const a=0.9+j*0.75; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*s.crash*0.5*g,Math.sin(a)*s.crash*0.5*g+4); ctx.lineTo(Math.cos(a+0.12)*s.crash*g,Math.sin(a+0.12)*s.crash*g); ctx.stroke(); } } ctx.restore(); }
-    for(let i=0;i<9;i++){ const v=(battleT*(0.7+u)+i/9)%1, x=f.x+((i*0.618)%1-0.5)*f.r*2.6, y=f.y+f.r-v*f.r*3; ctx.fillStyle=`rgba(${i%2?'255,170,80':'150,110,80'},${(1-v)*(0.25+0.7*u)})`; ctx.fillRect(x-2,y-2,3+u*3,3+u*3); }
-    if(u>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r+7,-1.571,-1.571+6.283*u); ctx.strokeStyle=u>=1?'rgb(255,226,120)':'rgb(240,120,50)'; ctx.lineWidth=3.6; ctx.stroke(); }
-  },
-  drawOver(f, ctx, s){ const p=f.sk.leap; if(!p) return; const q=Math.min(1,p.t/s.air), h=Math.sin(q*3.1416); ctx.beginPath(); ctx.ellipse(p.x1,p.y1,s.crash*q,s.crash*q*0.8,0,0,6.283); ctx.strokeStyle=`rgba(255,120,50,${0.3+0.6*q})`; ctx.lineWidth=2.4; ctx.stroke(); FX.arm(ctx,'primalAxe',f.x+Math.cos(p.a)*10,f.y-f.r*0.6-h*26,p.a-2.4+q*q*2.6,f.r*4.2); for(let i=1;i<5;i++){ ctx.beginPath(); ctx.arc(f.x-(p.x1-p.x0)*0.05*i,f.y-(p.y1-p.y0)*0.05*i,f.r*(1-i*0.13),0,6.283); ctx.fillStyle=`rgba(255,140,70,${0.24-i*0.05})`; ctx.fill(); } }
+  draw(f, ctx, s){ const u=Math.min(1,f.sk.force); if(u>0){ ctx.beginPath(); ctx.arc(f.x,f.y,f.r+7,-1.571,-1.571+6.283*u); ctx.strokeStyle=u>=1?'rgb(255,226,120)':'rgb(240,120,50)'; ctx.lineWidth=3.6; ctx.stroke(); } }
 });
 registerHero({ id:'xiaolin', hidden:true, color:'#8a4b2c', emblem:'primalaxe', name:'萧林', src:'洪荒之子',
   size:'大', hp:'中', speed:'中', contact:'中',

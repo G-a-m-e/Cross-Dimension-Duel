@@ -21,7 +21,7 @@ const BALANCE_HP={
   luxien:1.3, xufengnian:1.34, liuzhenhan:1.275, luozheng:0.787, yeqinghan:1.259, wangbaole:1.213,
   suyu:1.211, lihao:1.294, qingchen:1.247, chenqi:1.203,
   amon:1.302, chuzihang:1.252, dracula:1.319, duanyu:1.277, heihuang:1.472, holmes:1.26,
-  hubayi:1.295, lixunhuan:1.25, liyang:1.039, luoji:1.403, luxiaofeng:0.762, luxueqi:1.293,
-  medusa:1.359, moluosa:0.989, nezha:1.218, quixote:1.257, wukong:1.381, wusong:1.321,
-  xiaowu:1.292, xujingming:1.262, yaochen:1.216, zhangwuji:1.019, zhangxingfeng:1.252, xiaolin:1.193
+  hubayi:1.295, lixunhuan:1.25, liyang:1.039, luoji:1.403, luxiaofeng:0.762, linghuchong:1.035,
+  cthulhu:1.381, moluosa:0.989, nezha:1.218, quixote:1.257, wukong:1.381, wusong:1.321,
+  xiaofeng:1.34, xujingming:1.262, yaochen:1.216, zhangwuji:1.019, zhangxingfeng:1.252, xiaolin:1.193
 };

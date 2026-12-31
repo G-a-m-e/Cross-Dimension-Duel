@@ -279,18 +279,18 @@ const EMBLEMS = {
   firewheel(c,r){ c.beginPath(); c.arc(0,0,r*.42,0,6.283); c.stroke(); for(let i=0;i<6;i++){ const a=i*1.047; c.beginPath(); c.moveTo(Math.cos(a)*r*.5,Math.sin(a)*r*.5); c.quadraticCurveTo(Math.cos(a+.2)*r,Math.sin(a+.2)*r,Math.cos(a+.75)*r,Math.sin(a+.75)*r); c.quadraticCurveTo(Math.cos(a+.7)*r*.6,Math.sin(a+.7)*r*.6,Math.cos(a+.6)*r*.5,Math.sin(a+.6)*r*.5); c.fill(); } },
   // 武松：酒碗
   winebowl(c,r){ c.beginPath(); c.arc(0,-r*.1,r*.85,0,3.1416); c.closePath(); c.fill(); c.fillRect(-r*.35,r*.7,r*.7,r*.2); for(const x of [-.4,0,.4]){ c.beginPath(); c.arc(x*r,-r*.55,r*.13,0,6.283); c.fill(); } },
-  // 美杜莎：蛇头，竖瞳
-  gorgon(c,r){ c.beginPath(); c.moveTo(0,-r*.9); c.quadraticCurveTo(r*.95,-r*.7,r*.6,r*.1); c.lineTo(0,r*.75); c.lineTo(-r*.6,r*.1); c.quadraticCurveTo(-r*.95,-r*.7,0,-r*.9); c.stroke(); for(const k of [-1,1]){ c.beginPath(); c.ellipse(k*r*.32,-r*.25,r*.1,r*.24,k*.3,0,6.283); c.fill(); } c.beginPath(); c.moveTo(0,r*.75); c.lineTo(-r*.15,r); c.moveTo(0,r*.75); c.lineTo(r*.15,r); c.stroke(); },
+  // 克苏鲁：章鱼头，一对眼，底下全是触须
+  cthulhu(c,r){ c.beginPath(); c.moveTo(-r*.72,r*.05); c.quadraticCurveTo(-r*.8,-r*.98,0,-r*.98); c.quadraticCurveTo(r*.8,-r*.98,r*.72,r*.05); for(let i=0;i<5;i++){ const x=r*(.72-i*.29); c.quadraticCurveTo(x+r*.02,r*(i%2?.7:1),x-r*.145,r*(i%2?.72:.96)); c.quadraticCurveTo(x-r*.12,r*.45,x-r*.29,r*.18); } c.closePath(); for(const k of [-1,1]){ c.moveTo(k*r*.34+r*.2,-r*.28); c.ellipse(k*r*.34,-r*.28,r*.2,r*.13,k*.45,0,6.283); } c.fill('evenodd'); },
   // 药尘：纳戒，里面住着一缕魂火
   soulring(c,r){ c.beginPath(); c.arc(0,r*.25,r*.65,0,6.283); c.stroke(); c.beginPath(); c.moveTo(0,-r); c.quadraticCurveTo(r*.36,-r*.45,0,-r*.3); c.quadraticCurveTo(-r*.36,-r*.45,0,-r); c.fill(); c.beginPath(); c.arc(0,r*.25,r*.26,0,6.283); c.fill(); },
-  // 小舞：兔子
-  rabbit(c,r){ for(const k of [-1,1]){ c.beginPath(); c.ellipse(k*r*.3,-r*.5,r*.17,r*.5,k*.15,0,6.283); c.fill(); } c.beginPath(); c.arc(0,r*.35,r*.56,0,6.283); c.fill(); },
+  // 萧峰：一只推出去的掌
+  dragonpalm(c,r){ c.beginPath(); c.moveTo(-r*.55,r*.95); c.lineTo(-r*.5,r*.1); for(let i=0;i<4;i++){ const x=-r*.5+i*r*.29, h=[-.62,-.95,-.9,-.6][i]*r; c.lineTo(x,h+r*.1); c.quadraticCurveTo(x+r*.12,h-r*.05,x+r*.24,h+r*.1); c.lineTo(x+r*.25,-r*.1); } c.lineTo(r*.6,r*.2); c.lineTo(r*.86,-r*.12); c.quadraticCurveTo(r*1.02,-r*.05,r*.95,r*.12); c.lineTo(r*.5,r*.95); c.closePath(); c.fill(); },
   // 阿蒙：单片眼镜
   monocle(c,r){ c.beginPath(); c.arc(-r*.12,-r*.15,r*.68,0,6.283); c.stroke(); c.beginPath(); c.arc(-r*.12,-r*.15,r*.2,0,6.283); c.fill(); c.beginPath(); c.moveTo(r*.5,r*.15); c.quadraticCurveTo(r*.95,r*.4,r*.6,r); c.stroke(); },
-  // 黑皇：竖耳朵的狗头
-  hound(c,r){ c.beginPath(); c.moveTo(-r*.75,-r*.95); c.lineTo(-r*.25,-r*.45); c.lineTo(r*.25,-r*.45); c.lineTo(r*.75,-r*.95); c.lineTo(r*.7,r*.1); c.lineTo(r*.28,r*.85); c.lineTo(-r*.28,r*.85); c.lineTo(-r*.7,r*.1); c.closePath(); c.fill(); },
-  // 陆雪琪：剑尖引着雷
-  tianya(c,r){ c.beginPath(); c.moveTo(-r*.7,r*.8); c.lineTo(r*.15,-r*.15); c.stroke(); c.beginPath(); c.moveTo(-r*.6,r*.25); c.lineTo(-r*.15,r*.65); c.stroke(); c.beginPath(); c.moveTo(r*.75,-r); c.lineTo(r*.2,-r*.5); c.lineTo(r*.5,-r*.4); c.lineTo(r*.1,r*.05); c.lineTo(r*.85,-r*.5); c.lineTo(r*.55,-r*.58); c.closePath(); c.fill(); },
+  // 黑皇：侧脸的狗头，竖耳朵，龇着牙
+  hound(c,r){ c.beginPath(); c.moveTo(-r*.95,r*.95); c.quadraticCurveTo(-r*.98,r*.05,-r*.55,-r*.35); c.lineTo(-r*.5,-r*1.08); c.lineTo(-r*.12,-r*.58); c.lineTo(r*.08,-r*.98); c.lineTo(r*.2,-r*.42); c.lineTo(r*.95,-r*.12); c.quadraticCurveTo(r*1.1,0,r*.98,r*.14); c.lineTo(r*.72,r*.16); c.lineTo(r*.64,r*.32); c.lineTo(r*.5,r*.14); c.lineTo(r*.38,r*.32); c.lineTo(r*.24,r*.16); c.lineTo(r*.2,r*.36); c.lineTo(r*.74,r*.5); c.quadraticCurveTo(r*.62,r*.72,r*.25,r*.66); c.quadraticCurveTo(r*.05,r*.7,r*.05,r*.98); c.closePath(); c.moveTo(r*.18,-r*.16); c.ellipse(r*.07,-r*.18,r*.12,r*.075,.35,0,6.283); c.fill('evenodd'); },
+  // 令狐冲：九道剑光
+  ninesword(c,r){ for(let i=0;i<9;i++){ const g=-1.571+(i-4)*.36, L=r*(i===4?1.05:.9-Math.abs(i-4)*.05); c.beginPath(); c.moveTo(Math.cos(g)*L,r*.5+Math.sin(g)*L*1.4); c.lineTo(Math.cos(g+1.571)*r*.07,r*.5+Math.sin(g+1.571)*r*.07); c.lineTo(Math.cos(g-1.571)*r*.07,r*.5+Math.sin(g-1.571)*r*.07); c.closePath(); c.fill(); } c.beginPath(); c.arc(0,r*.62,r*.2,0,6.283); c.fill(); },
   // 胡八一：罗盘
   compass(c,r){ c.beginPath(); c.arc(0,0,r*.9,0,6.283); c.stroke(); c.beginPath(); c.moveTo(r*.45,-r*.45); c.lineTo(r*.14,r*.14); c.lineTo(-r*.14,-r*.14); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-r*.45,r*.45); c.lineTo(r*.14,r*.14); c.lineTo(-r*.14,-r*.14); c.closePath(); c.stroke(); },
   // 罗辑：旋臂星系

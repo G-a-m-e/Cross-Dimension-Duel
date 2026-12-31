@@ -211,12 +211,12 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 孙悟空 Sun Wukong | 西游记 Journey to the West | *Set 4.* As-you-will staff: longer with every hit, then crashes down as the Sea-Fixing Pillar |
 | 哪吒 Nezha | 封神演义 Investiture of the Gods | *Set 4.* Cosmic Ring: flies out and comes back; three heads and six arms below half HP |
 | 武松 Wu Song | 水浒传 Water Margin | *Set 4.* Eighteen bowls: stronger and harder to hit with every drink, then seven tiger-slaying punches |
-| 美杜莎 Medusa | 斗破苍穹 Battle Through the Heavens | *Set 4.* Seven-Color Python: swallows an enemy whole for 1.6s |
+| 克苏鲁 Cthulhu | 克苏鲁的呼唤 The Call of Cthulhu | *Set 4.* Tentacles of R'lyeh: they burst out of dark water underfoot, and the third grab drives a foe mad |
 | 药尘 Yao Chen | 斗破苍穹 Battle Through the Heavens | *Set 4.* Bone Chilling Flame: a cold fire that stacks, freezes at four layers and shatters |
-| 小舞 Xiao Wu | 斗罗大陆 Soul Land | *Set 4.* Eight-Stage Throw: blinks in and slams an enemy eight times |
+| 萧峰 Xiao Feng | 天龙八部 Demi-Gods and Semi-Devils | *Set 4.* Dragon-Subduing Palms: faster the more he is hurt, and every fifth palm is a dragon that rams a whole line |
 | 阿蒙 Amon | 诡秘之主 Lord of Mysteries | *Set 4.* Theft: steals speed, strength, life or timing in turn |
 | 黑皇 Black Emperor | 遮天 Shrouding the Heavens | *Set 4.* Array flags: three flags around an enemy close into a trap |
-| 陆雪琪 Lu Xueqi | 诛仙 Jade Dynasty | *Set 4.* Thunder-Calling Sword Art: gathers lightning on her sword, then cuts loose a bolt |
+| 令狐冲 Linghu Chong | 笑傲江湖 The Smiling, Proud Wanderer | *Set 4.* Nine Swords of Dugu: stabs back the moment an enemy strikes, then nine stabs in a row |
 | 胡八一 Hu Bayi | 鬼吹灯 Ghost Blows Out the Light | *Set 4.* Candle rule: fights hard while the candle burns, backs off when it goes out |
 | 罗辑 Luo Ji | 三体 The Three-Body Problem | *Set 4.* Dark forest: broadcasts an enemy's coordinates and a photoid arrives from deep space |
 | 楚子航 Chu Zihang | 龙族 Dragon Raja | *Set 4.* Bloodrage: three degrees of power paid for in HP, with Royal Flame at the third |
@@ -280,6 +280,7 @@ js/dmath.js         ← 联机专用的三角函数：保证各家浏览器算�
 js/winrates.js      ← 提前打好的胜率表（锦标赛排签和强度测试用），自动生成
 js/touch.js         ← 手机 / 触屏：选人界面折叠、操控模式的摇杆和技能键
 js/fx.js            ← 战斗特效：每个角色的装束、出手、命中、爆炸（只画，不影响胜负）
+js/show.js          ← 第四弹新角色的大招画面：发光、刀光、冲击波、地裂（只画，不影响胜负）
 js/custom.js        ← 自制角色：设计器、本机保存、导出 / 导入文件
 js/script.js        ← 代码角色：自带的解释器、给代码用的功能、给 AI 的提示词
 js/pinyin.js        ← 拼音表（搜索用），自动生成
