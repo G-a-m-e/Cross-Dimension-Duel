@@ -204,6 +204,30 @@ Open **`index.html`** in any modern browser (double-click it), or just visit the
 | 李皓 Li Hao | 星门 Star Gate | *Set 4.* Nine Forges: each cut adds two more waves of force, up to nine, then the Sword of Time freezes whoever it hits |
 | 庆尘 Qing Chen | 夜的命名术 Naming of the Night | *Set 4.* Puppet strings: takes control of an enemy and makes it beat its allies, or itself |
 | 陈琦 Chen Qi | 我有一枚命运魔骰 I Have a Die of Fate | *Set 4.* Die of Fate: three rolls of a d20 a fight, for strength, for healing and for survival |
+| 许景明 Xu Jingming | 宇宙职业选手 Cosmic Professional Gladiator | *Set 4.* The Spear Demon: thrusts come faster and faster, and every fourth hit ends in a full-body charge that slams the target away |
+| 李杨 Li Yang | 寸芒 Cun Mang | *Set 4.* Curving knives: they fly past on both sides, then turn and strike from behind; a kick sends away anyone close |
+| 张星峰 Zhang Xingfeng | 星峰传说 Legend of Star Peak | *Set 4.* Yin-Yang Art: two yin and two yang hits on one enemy fold everything around it into a point, then burst |
+| 摩罗撒 Moluosa | 吞噬星空2：起源大陆 Swallowed Star 2: Origin Continent | *Set 4.* World beast: inhales everything in front of it, heals and grows with what it eats |
+| 孙悟空 Sun Wukong | 西游记 Journey to the West | *Set 4.* As-you-will staff: longer with every hit, then crashes down as the Sea-Fixing Pillar |
+| 哪吒 Nezha | 封神演义 Investiture of the Gods | *Set 4.* Cosmic Ring: flies out and comes back; three heads and six arms below half HP |
+| 武松 Wu Song | 水浒传 Water Margin | *Set 4.* Eighteen bowls: stronger and harder to hit with every drink, then seven tiger-slaying punches |
+| 美杜莎 Medusa | 斗破苍穹 Battle Through the Heavens | *Set 4.* Seven-Color Python: swallows an enemy whole for 1.6s |
+| 药尘 Yao Chen | 斗破苍穹 Battle Through the Heavens | *Set 4.* Bone Chilling Flame: a cold fire that stacks, freezes at four layers and shatters |
+| 小舞 Xiao Wu | 斗罗大陆 Soul Land | *Set 4.* Eight-Stage Throw: blinks in and slams an enemy eight times |
+| 阿蒙 Amon | 诡秘之主 Lord of Mysteries | *Set 4.* Theft: steals speed, strength, life or timing in turn |
+| 黑皇 Black Emperor | 遮天 Shrouding the Heavens | *Set 4.* Array flags: three flags around an enemy close into a trap |
+| 陆雪琪 Lu Xueqi | 诛仙 Jade Dynasty | *Set 4.* Thunder-Calling Sword Art: gathers lightning on her sword, then cuts loose a bolt |
+| 胡八一 Hu Bayi | 鬼吹灯 Ghost Blows Out the Light | *Set 4.* Candle rule: fights hard while the candle burns, backs off when it goes out |
+| 罗辑 Luo Ji | 三体 The Three-Body Problem | *Set 4.* Dark forest: broadcasts an enemy's coordinates and a photoid arrives from deep space |
+| 楚子航 Chu Zihang | 龙族 Dragon Raja | *Set 4.* Bloodrage: three degrees of power paid for in HP, with Royal Flame at the third |
+| 李寻欢 Li Xunhuan | 多情剑客无情剑 The Sentimental Swordsman | *Set 4.* Little Li's flying dagger: rare, but it never misses at any distance |
+| 陆小凤 Lu Xiaofeng | 陆小凤传奇 The Legend of Lu Xiaofeng | *Set 4.* Spirit-Rhino Finger: catches a single-target attack between two fingers and strikes back |
+| 张无忌 Zhang Wuji | 倚天屠龙记 The Heaven Sword and Dragon Saber | *Set 4.* Great Shift: stores part of the damage he takes and returns it with one palm |
+| 段誉 Duan Yu | 天龙八部 Demi-Gods and Semi-Devils | *Set 4.* Six Meridian Swords: six beams when it works, a quick escape when it does not |
+| 福尔摩斯 Sherlock Holmes | 福尔摩斯探案集 The Adventures of Sherlock Holmes | *Set 4.* Deduction: three clues, then every hit is critical and many attacks are read in advance |
+| 德古拉 Dracula | 德古拉 Dracula | *Set 4.* Drains blood, and scatters into a swarm of bats |
+| 堂吉诃德 Don Quixote | 堂吉诃德 Don Quixote | *Set 4.* Tilting at windmills: harder hits the longer he runs, though sometimes it really is a windmill |
+| 萧林 Xiao Lin | 洪荒之子 Son of the Primordial Wild | *Secret hero, in no set: appears only while every set is ticked.* Nothing but strength: a giant axe that ignores shields and dodging, and a leaping blow that splits the ground |
 
 Adding a hero = one new file in `characters/` + **one line in `manifest.js`** (never touch `index.html`). See **Project structure** below.
 加角色 = `characters/` 里加一个文件 + **在 `manifest.js` 里加一行**（不用动 index.html），详见下方「项目结构」。

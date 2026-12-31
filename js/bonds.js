@@ -4,24 +4,28 @@
 const BONDS=(function(){
   const LIST=[
     ['共抗诡异','Against the Strange',['shihao','yefan','chufeng','wushi','henren']],
-    ['遮天','Shrouding the Heavens',['yefan','henren','wushi','luangu']],
+    ['遮天','Shrouding the Heavens',['yefan','henren','wushi','luangu','heihuang']],
     ['大千世界','The Great Thousand World',['xiaoyan','lindong','muchen','buxiu']],
     ['浑源领主','Hunyuan Lords',['luofeng','yuan','xueying']],
-    ['吞噬星空','Swallowed Star',['luofeng','yuanzu','hundun','jufu','zuoshan']],
+    ['吞噬星空','Swallowed Star',['luofeng','yuanzu','hundun','jufu','zuoshan','moluosa']],
     ['鸿蒙掌控者','Masters of Hongmeng',['linlei','qinyu']],
     ['三界剑仙','Sword Immortals',['jining','qinyun']],
     ['同赴煌天','To the Radiant Heaven',['wanglin','suming','menghao','baixiaochun','wangbaole']],
     ['黑纸海','Sea of Black Paper',['wanglin','xuqing']],
-    ['唐门','Tang Sect',['tangsan','huoyuhao']],
+    ['唐门','Tang Sect',['tangsan','huoyuhao','xiaowu']],
     ['天道圣院','Heavenly Dao Academy',['linfeng','qinwentian']],
     ['宅猪三部曲','The Zhaizhu Trilogy',['jiangnan','zhongyue','qinmu']],
     ['终末的绅士','Gentlemen of the End',['william','yichen','yichen2','myers']],
-    ['龙族','Dragon Raja',['lumingfei','angre','nuodun','shangshanyue']],
+    ['龙族','Dragon Raja',['lumingfei','angre','nuodun','shangshanyue','chuzihang']],
     ['人间如狱','Hell on Earth',['yangjian','zhangdong','yezhen']],
     ['征天之路','War on the Heavens',['chennan','dugu']],
     ['时光三部曲','The Star Gate Trilogy',['fangping','lihao','suyu']],
     ['肘子三部曲','The Elbow Trilogy',['lvshu','renxiaosu','qingchen']],
     ['天地双极','Heaven and Mountain',['tianyan','panyue']],
+    ['斗破苍穹','Battle Through the Heavens',['xiaoyan','yaochen','medusa']],
+    ['洪荒','Primordial Wild',['zhangxingfeng','xiaolin']],
+    ['青云门','Qingyun Sect',['zhangxiaofan','luxueqi']],
+    ['诡秘之主','Lord of Mysteries',['klein','amon']],
     ['哈利原创','Harry\'s Originals',['drcell','mrwind']] ];
   // 这一队里 id 有哪些羁绊伙伴
   function mates(id, ids){ const s=new Set(); for(const [,,g] of LIST) if(g.includes(id)) for(const x of ids) if(x!==id && g.includes(x)) s.add(x); return [...s]; }

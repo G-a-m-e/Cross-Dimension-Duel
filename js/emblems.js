@@ -263,6 +263,54 @@ const EMBLEMS = {
   joker(c,r){ c.beginPath(); c.moveTo(-r*.7,r*.3); c.quadraticCurveTo(-r*.95,-r*.5,-r*.75,-r*.7); c.quadraticCurveTo(-r*.35,-r*.55,-r*.25,-r*.1); c.quadraticCurveTo(-r*.15,-r*.75,0,-r*.95); c.quadraticCurveTo(r*.15,-r*.75,r*.25,-r*.1); c.quadraticCurveTo(r*.35,-r*.55,r*.75,-r*.7); c.quadraticCurveTo(r*.95,-r*.5,r*.7,r*.3); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-r*.7,r*.6); c.lineTo(r*.7,r*.6); c.stroke(); for(const [x,y] of [[-.75,-.82],[0,-1.02],[.75,-.82]]){ c.beginPath(); c.arc(x*r,y*r,r*.12,0,6.283); c.fill(); } },
   d20(c,r){ c.beginPath(); for(let j=0;j<6;j++){ const a=j*1.0472-1.571; c[j?'lineTo':'moveTo'](Math.cos(a)*r*.95,Math.sin(a)*r*.95); } c.closePath(); c.stroke(); c.beginPath(); for(let j=0;j<3;j++){ const a=j*2.0944-1.571; c[j?'lineTo':'moveTo'](Math.cos(a)*r*.58,Math.sin(a)*r*.58); } c.closePath(); c.fill(); for(let j=0;j<3;j++){ const a=j*2.0944-1.571; for(const d of [-1.0472,0,1.0472]){ c.beginPath(); c.moveTo(Math.cos(a)*r*.58,Math.sin(a)*r*.58); c.lineTo(Math.cos(a+d)*r*.95,Math.sin(a+d)*r*.95); c.stroke(); } } },
   // 召唤物通用：小圆点
+  // 萧林：双刃巨斧
+  primalaxe(c,r){ c.beginPath(); c.moveTo(0,-r); c.lineTo(0,r); c.stroke(); for(const k of [-1,1]){ c.beginPath(); c.moveTo(k*r*.1,-r*.55); c.quadraticCurveTo(k*r*.55,-r*.55,k*r*.8,-r*.98); c.quadraticCurveTo(k*r*1.12,-r*.3,k*r*.8,r*.35); c.quadraticCurveTo(k*r*.55,-r*.05,k*r*.1,-r*.05); c.closePath(); c.fill(); } },
+  // 许景明：头盔和目镜，一杆枪斜过去
+  visor(c,r){ c.beginPath(); c.arc(0,0,r*.72,2.6,6.82); c.stroke(); c.beginPath(); c.moveTo(-r*.6,-r*.2); c.lineTo(r*.6,-r*.2); c.lineTo(r*.45,r*.18); c.lineTo(-r*.45,r*.18); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-r*.85,r*.95); c.lineTo(r*.6,r*.4); c.stroke(); c.beginPath(); c.moveTo(r,r*.25); c.lineTo(r*.55,r*.24); c.lineTo(r*.68,r*.56); c.closePath(); c.fill(); },
+  // 李杨：一片秋叶，叶脉是一把刀
+  leafknife(c,r){ c.beginPath(); c.moveTo(0,-r); c.quadraticCurveTo(r*.95,-r*.3,r*.3,r*.55); c.lineTo(0,r*.7); c.lineTo(-r*.3,r*.55); c.quadraticCurveTo(-r*.95,-r*.3,0,-r); c.stroke(); c.beginPath(); c.moveTo(0,-r*.7); c.lineTo(r*.15,r*.1); c.lineTo(-r*.15,r*.1); c.closePath(); c.fill(); c.fillRect(-r*.08,r*.1,r*.16,r*.9); },
+  // 张星峰：山峰顶上一颗星
+  starpeak(c,r){ c.beginPath(); c.moveTo(-r*.95,r*.85); c.lineTo(-r*.25,-r*.1); c.lineTo(0,r*.2); c.lineTo(r*.3,-r*.2); c.lineTo(r*.95,r*.85); c.closePath(); c.fill(); c.beginPath(); for(let i=0;i<8;i++){ const a=i*.7854-1.571, q=i%2?r*.14:r*.44; c[i?'lineTo':'moveTo'](r*.02+Math.cos(a)*q,-r*.6+Math.sin(a)*q); } c.closePath(); c.fill(); },
+  // 摩罗撒：张开的大口，里面是星空
+  maw(c,r){ c.beginPath(); c.arc(0,0,r*.92,0,6.283); c.stroke(); for(let i=0;i<8;i++){ const a=i*.7854; c.beginPath(); c.moveTo(Math.cos(a-.26)*r*.9,Math.sin(a-.26)*r*.9); c.lineTo(Math.cos(a)*r*.4,Math.sin(a)*r*.4); c.lineTo(Math.cos(a+.26)*r*.9,Math.sin(a+.26)*r*.9); c.closePath(); c.fill(); } c.beginPath(); c.arc(0,0,r*.14,0,6.283); c.fill(); },
+  // 孙悟空：紧箍，两头卷起
+  goldband(c,r){ c.beginPath(); c.arc(0,r*.25,r*.8,3.5,5.93); c.stroke(); for(const k of [-1,1]){ c.beginPath(); c.arc(k*r*.2,-r*.5,r*.24,0,6.283); c.stroke(); } c.beginPath(); c.moveTo(-r*.9,r*.55); c.lineTo(r*.9,r*.55); c.stroke(); },
+  // 哪吒：风火轮
+  firewheel(c,r){ c.beginPath(); c.arc(0,0,r*.42,0,6.283); c.stroke(); for(let i=0;i<6;i++){ const a=i*1.047; c.beginPath(); c.moveTo(Math.cos(a)*r*.5,Math.sin(a)*r*.5); c.quadraticCurveTo(Math.cos(a+.2)*r,Math.sin(a+.2)*r,Math.cos(a+.75)*r,Math.sin(a+.75)*r); c.quadraticCurveTo(Math.cos(a+.7)*r*.6,Math.sin(a+.7)*r*.6,Math.cos(a+.6)*r*.5,Math.sin(a+.6)*r*.5); c.fill(); } },
+  // 武松：酒碗
+  winebowl(c,r){ c.beginPath(); c.arc(0,-r*.1,r*.85,0,3.1416); c.closePath(); c.fill(); c.fillRect(-r*.35,r*.7,r*.7,r*.2); for(const x of [-.4,0,.4]){ c.beginPath(); c.arc(x*r,-r*.55,r*.13,0,6.283); c.fill(); } },
+  // 美杜莎：蛇头，竖瞳
+  gorgon(c,r){ c.beginPath(); c.moveTo(0,-r*.9); c.quadraticCurveTo(r*.95,-r*.7,r*.6,r*.1); c.lineTo(0,r*.75); c.lineTo(-r*.6,r*.1); c.quadraticCurveTo(-r*.95,-r*.7,0,-r*.9); c.stroke(); for(const k of [-1,1]){ c.beginPath(); c.ellipse(k*r*.32,-r*.25,r*.1,r*.24,k*.3,0,6.283); c.fill(); } c.beginPath(); c.moveTo(0,r*.75); c.lineTo(-r*.15,r); c.moveTo(0,r*.75); c.lineTo(r*.15,r); c.stroke(); },
+  // 药尘：纳戒，里面住着一缕魂火
+  soulring(c,r){ c.beginPath(); c.arc(0,r*.25,r*.65,0,6.283); c.stroke(); c.beginPath(); c.moveTo(0,-r); c.quadraticCurveTo(r*.36,-r*.45,0,-r*.3); c.quadraticCurveTo(-r*.36,-r*.45,0,-r); c.fill(); c.beginPath(); c.arc(0,r*.25,r*.26,0,6.283); c.fill(); },
+  // 小舞：兔子
+  rabbit(c,r){ for(const k of [-1,1]){ c.beginPath(); c.ellipse(k*r*.3,-r*.5,r*.17,r*.5,k*.15,0,6.283); c.fill(); } c.beginPath(); c.arc(0,r*.35,r*.56,0,6.283); c.fill(); },
+  // 阿蒙：单片眼镜
+  monocle(c,r){ c.beginPath(); c.arc(-r*.12,-r*.15,r*.68,0,6.283); c.stroke(); c.beginPath(); c.arc(-r*.12,-r*.15,r*.2,0,6.283); c.fill(); c.beginPath(); c.moveTo(r*.5,r*.15); c.quadraticCurveTo(r*.95,r*.4,r*.6,r); c.stroke(); },
+  // 黑皇：竖耳朵的狗头
+  hound(c,r){ c.beginPath(); c.moveTo(-r*.75,-r*.95); c.lineTo(-r*.25,-r*.45); c.lineTo(r*.25,-r*.45); c.lineTo(r*.75,-r*.95); c.lineTo(r*.7,r*.1); c.lineTo(r*.28,r*.85); c.lineTo(-r*.28,r*.85); c.lineTo(-r*.7,r*.1); c.closePath(); c.fill(); },
+  // 陆雪琪：剑尖引着雷
+  tianya(c,r){ c.beginPath(); c.moveTo(-r*.7,r*.8); c.lineTo(r*.15,-r*.15); c.stroke(); c.beginPath(); c.moveTo(-r*.6,r*.25); c.lineTo(-r*.15,r*.65); c.stroke(); c.beginPath(); c.moveTo(r*.75,-r); c.lineTo(r*.2,-r*.5); c.lineTo(r*.5,-r*.4); c.lineTo(r*.1,r*.05); c.lineTo(r*.85,-r*.5); c.lineTo(r*.55,-r*.58); c.closePath(); c.fill(); },
+  // 胡八一：罗盘
+  compass(c,r){ c.beginPath(); c.arc(0,0,r*.9,0,6.283); c.stroke(); c.beginPath(); c.moveTo(r*.45,-r*.45); c.lineTo(r*.14,r*.14); c.lineTo(-r*.14,-r*.14); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-r*.45,r*.45); c.lineTo(r*.14,r*.14); c.lineTo(-r*.14,-r*.14); c.closePath(); c.stroke(); },
+  // 罗辑：旋臂星系
+  galaxy(c,r){ for(const k of [0,3.1416]){ c.beginPath(); for(let i=0;i<=12;i++){ const u=i/12, a=k+u*3.6, d=r*(.18+u*.8), x=Math.cos(a)*d, y=Math.sin(a)*d; i?c.lineTo(x,y):c.moveTo(x,y); } c.stroke(); } c.beginPath(); c.arc(0,0,r*.24,0,6.283); c.fill(); },
+  // 楚子航：竖着的黄金瞳
+  goldeneye(c,r){ c.beginPath(); c.moveTo(-r,0); c.quadraticCurveTo(0,-r*.95,r,0); c.quadraticCurveTo(0,r*.95,-r,0); c.stroke(); c.beginPath(); c.ellipse(0,0,r*.17,r*.52,0,0,6.283); c.fill(); },
+  // 李寻欢：三寸七分的飞刀
+  throwknife(c,r){ c.save(); c.rotate(.785); c.beginPath(); c.moveTo(0,-r); c.quadraticCurveTo(r*.42,-r*.4,r*.2,r*.2); c.lineTo(-r*.2,r*.2); c.quadraticCurveTo(-r*.3,-r*.4,0,-r); c.fill(); c.fillRect(-r*.12,r*.3,r*.24,r*.7); c.restore(); },
+  // 陆小凤：四条眉毛
+  mustache(c,r){ for(const [y,s] of [[-.45,1],[.35,-1]]) for(const k of [-1,1]){ c.beginPath(); c.moveTo(k*r*.12,y*r); c.quadraticCurveTo(k*r*.5,y*r-s*r*.42,k*r*.95,y*r+s*r*.12); c.quadraticCurveTo(k*r*.5,y*r-s*r*.05,k*r*.12,y*r+r*.02); c.fill(); } },
+  // 张无忌：太极
+  yinyang(c,r){ c.beginPath(); c.arc(0,0,r*.9,0,6.283); c.stroke(); c.beginPath(); c.arc(0,0,r*.9,-1.571,1.571); c.arc(0,r*.45,r*.45,1.571,-1.571,true); c.arc(0,-r*.45,r*.45,1.571,-1.571); c.fill(); },
+  // 段誉：六道剑气
+  sixfingers(c,r){ for(let i=0;i<6;i++){ const a=-1.571+(i-2.5)*.4; c.beginPath(); c.moveTo(Math.cos(a)*r*.3,r*.6+Math.sin(a)*r*.3); c.lineTo(Math.cos(a)*r*1.35,r*.6+Math.sin(a)*r*1.35); c.stroke(); } c.beginPath(); c.arc(0,r*.65,r*.24,0,6.283); c.fill(); },
+  // 福尔摩斯：放大镜
+  magnifier(c,r){ c.beginPath(); c.arc(-r*.2,-r*.2,r*.58,0,6.283); c.stroke(); c.lineWidth=r*.3; c.beginPath(); c.moveTo(r*.26,r*.26); c.lineTo(r*.85,r*.85); c.stroke(); },
+  // 德古拉：蝙蝠
+  bat(c,r){ c.beginPath(); c.moveTo(0,-r*.2); c.lineTo(r*.14,-r*.5); c.lineTo(r*.2,-r*.2); c.quadraticCurveTo(r*.6,-r*.75,r,-r*.3); c.quadraticCurveTo(r*.72,-r*.1,r*.7,r*.3); c.quadraticCurveTo(r*.4,r*.02,r*.26,r*.35); c.lineTo(0,r*.75); c.lineTo(-r*.26,r*.35); c.quadraticCurveTo(-r*.4,r*.02,-r*.7,r*.3); c.quadraticCurveTo(-r*.72,-r*.1,-r,-r*.3); c.quadraticCurveTo(-r*.6,-r*.75,-r*.2,-r*.2); c.lineTo(-r*.14,-r*.5); c.closePath(); c.fill(); },
+  // 堂吉诃德：风车
+  windmill(c,r){ c.beginPath(); c.moveTo(-r*.4,r); c.lineTo(-r*.2,-r*.1); c.lineTo(r*.2,-r*.1); c.lineTo(r*.4,r); c.closePath(); c.stroke(); for(let i=0;i<4;i++){ c.save(); c.translate(0,-r*.2); c.rotate(.785+i*1.571); c.fillRect(r*.1,-r*.12,r*.75,r*.24); c.restore(); } },
   dot(c,r){ c.beginPath(); c.arc(0,0,r*.5,0,6.283); c.fill(); },
 };
 function drawEmblem(ctx, name, x, y, r, color){

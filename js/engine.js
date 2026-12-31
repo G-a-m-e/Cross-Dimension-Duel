@@ -42,15 +42,16 @@ function fullSkill(type){ const d=SKILLS[type]; if(!d) return null; let o=_fullS
    关掉的包不出现在选人列表、锦标赛和强度测试里。以后出第三弹只要给角色标上 pack:3 就行。 */
 const PACK_KEY='ctdz_packs_off';
 let packsOff=(()=>{ try{ return JSON.parse(localStorage.getItem(PACK_KEY))||[]; }catch(e){ return []; } })();
-function heroPack(c){ return c.custom ? -1 : (c.pack||1); }                 // 自制角色（js/custom.js）不属于任何一弹，记作 -1
-function packList(){ return [...new Set(ROSTER.filter(c=>!c.custom).map(heroPack))].sort((a,b)=>a-b); }
+function heroPack(c){ return c.custom ? -1 : c.hidden ? 0 : (c.pack||1); }                 // 自制角色（js/custom.js）不属于任何一弹，记作 -1；隐藏角色记作 0
+const heroShown=c=>!c.hidden || !packsOff.length;                        // 隐藏角色：每一弹都开着才出现
+function packList(){ return [...new Set(ROSTER.filter(c=>!c.custom && !c.hidden).map(heroPack))].sort((a,b)=>a-b); }
 // 禁用的角色：不出现在选人、随机、锦标赛和强度测试里（界面在 js/bans.js）
 const BAN_KEY='ctdz_ban';
 let heroBan=(()=>{ try{ const a=JSON.parse(localStorage.getItem(BAN_KEY)); return new Set(Array.isArray(a)?a:[]); }catch(e){ return new Set(); } })();
 function activeRoster(ban){
   ban=ban||heroBan;                                                          // 联机房间用房主那份，由 js/rooms.js 传进来
   const ok=c=>!c.remote && !ban.has(c.id);                 // remote：联机时对方带来的自制角色，只在那一局里用，不进自己的名单
-  const on=ROSTER.filter(c=>ok(c) && !packsOff.includes(heroPack(c)));
+  const on=ROSTER.filter(c=>ok(c) && heroShown(c) && !packsOff.includes(heroPack(c)));
   if(on.length) return on; const all=ROSTER.filter(ok); return all.length ? all : ROSTER.filter(c=>!c.remote);      // 包全关了或者全禁了就当没关，免得界面空掉
 }
 function registerSkill(type,def){ SKILLS[type]=def; }
@@ -1298,6 +1299,7 @@ function steer(vx,vy,tx,ty,speed,rate,dt){
 // evade 逃命：假设所有敌人都直扑过来，挑离最近的敌人最远、又不会跑进死角的方向
 // keep  保持距离 D：对方扑过来就提前让开，又不退到自己打不着的地方
 const AHEAD=7, STEP_T=0.18, CLAMP=[0,0], FAN=[-1.5,-0.75,0,0.75,1.5].map(a=>[Math.cos(a),Math.sin(a)]);
+function segDist(x, y, x1, y1, x2, y2){ const dx=x2-x1, dy=y2-y1, t=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/((dx*dx+dy*dy)||1))); return Math.hypot(x-x1-dx*t, y-y1-dy*t); }      // 点到线段的距离
 function clampPos(x, y, r){                          // 场地形状 + 柱子：走到这里实际会停在哪
   const s=arenaShape(), cx=W/2, cy=H/2;
   if(s==='circle'){ const R=Math.min(W,H)/2-r, dx=x-cx, dy=y-cy, d=Math.sqrt(dx*dx+dy*dy); if(d>R){ x=cx+dx/d*R; y=cy+dy/d*R; } }
@@ -2054,7 +2056,7 @@ function statKey(){
     +ROSTER.filter(c=>!c.custom).map(c=>JSON.stringify([c.id,c.size,c.hp,c.hpRaw,c.hpMul,c.speed,c.speedMul,c.contact,c.contactRaw,c.contactCD,c.skill,c.revive,c.ai])).sort().join();
   let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
 // 2v2 到 10v10：每个角色在每张地图、每种人数下的平均胜率（js/teamrates.js，抽样打出来的）。没有就返回 null
-function teamRate(id, ts){ if(typeof TEAMRATES==='undefined' || !curMap) return null; const i=TEAMRATES.ids.indexOf(id), t=TEAMRATES.maps[curMap.id]; if(i<0 || !t) return null; const v=t.substr(((ts-2)*TEAMRATES.ids.length+i)*2,2); return v ? Number(v)/100 : null; }
+function teamRate(id, ts){ if(typeof TEAMRATES==='undefined' || !curMap) return null; const i=TEAMRATES.ids.indexOf(id), t=TEAMRATES.maps[curMap.id]; if(i<0 || !t) return null; const v=t.substr(((ts-2)*TEAMRATES.ids.length+i)*2,2); return v && v!=='--' ? Number(v)/100 : null; }
 let _bakedKey=null;
 function bakedMatrix(lend){                       // lend：自制地图没有现成胜率，锦标赛排签表时拿最像的地图估一下
   const D = typeof WINRATES==='undefined' ? null : WINRATES;
@@ -2142,7 +2144,7 @@ function tourStart(mode){
       // 默认更出名的（更早的弹）更容易入选：每个角色的权重是下一弹角色的两倍。勾了"平均抽取"就人人一样
       // 带权不放回抽样：每人算 random^(1/权重)，取最大的 TOUR_SIZE 个
       const even=tourEven(), last=Math.max(...packList());
-      const key={}; for(const c of activeRoster()) key[c.id]=Math.pow(Math.random(), 1/(even||c.custom ? 1 : Math.pow(2, last-heroPack(c))));   // 自制角色按最新一弹的权重算
+      const key={}; for(const c of activeRoster()) key[c.id]=Math.pow(Math.random(), 1/(even||c.custom ? 1 : Math.pow(2, last-(heroPack(c)||last))));   // 自制角色按最新一弹的权重算
       ids.sort((x,y)=>key[y]-key[x]);
       ids=ids.slice(0,TOUR_SIZE);
       for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }

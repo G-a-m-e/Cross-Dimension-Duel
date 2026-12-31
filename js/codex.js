@@ -106,7 +106,31 @@ const CODEX_TEXT={
   suyu:["他下一招是什么写在头顶的书上，看颜色就能认。红的那页是破血狂化，之后3秒躲远点。", "The book above his head shows which race comes next. The red page is Blood Frenzy: stay away for 3s after it.", "什么都会一点，运气决定他今天像谁。", "A bit of everything; luck decides who he is today."],
   lihao:["别让他连着打中。头顶的点满9个就拉开，3.5秒后会往下掉。", "Do not let him land hits in a row. When all nine dots are lit, break away; they start fading after 3.5s.", "一剑不疼，九道劲很疼，时光剑让你动不了。", "One cut is nothing, nine waves are a lot, and the Sword of Time stops you cold."],
   qingchen:["线够得着的距离和他的枪差不多，要么离开210，要么贴脸。组队的时候别扎堆，会被拖去打自己人。", "His strings reach about as far as his rifle, so stay beyond 210 or get right in his face. In a team, do not bunch up or you will be dragged into beating your own side.", "单挑让你打自己，团战让你打队友。", "Alone he makes you hit yourself; in a team he makes you hit your friends."],
-  chenqi:["看他掷出多少再决定怎么打：点数大就先躲，点数小就上。三次掷完，他就只是个普通人。", "Watch the roll before deciding: back off on a high one, push on a low one. After three rolls he is an ordinary man.", "强不强，掷了才知道。", "How strong he is, only the die knows."]
+  chenqi:["看他掷出多少再决定怎么打：点数大就先躲，点数小就上。三次掷完，他就只是个普通人。", "Watch the roll before deciding: back off on a high one, push on a low one. After three rolls he is an ordinary man.", "强不强，掷了才知道。", "How strong he is, only the die knows."],
+  xiaolin:["护盾和闪避对他没用，拉开98以外他就砍不到。看他身上那圈快满的时候赶紧散开，别站成一条线。", "Shields and dodging do nothing; stay beyond 98 and the axe cannot reach. When the ring around him is nearly full, spread out and do not stand in a line.", "力气够大，就不用讲道理。", "With enough strength, no argument is needed."],
+  xujingming:["别让他连着刺中四枪，躲开两秒半他就得从头来。背后别靠墙，破山撞到墙上要多挨一下。", "Do not let him land four thrusts in a row; stay away 2.5s and he starts over. Keep walls away from your back, or Mountain Breaker hurts twice.", "退役了，枪没退。", "He retired. The spear did not."],
+  liyang:["刀从旁边飞过去不算躲开，还会拐回来。冲到他身边打，他只剩一条腿。", "A knife that flew past is not dodged yet: it turns back. Get next to him and he only has his kick.", "你以为躲过了。", "You thought you dodged it."],
+  zhangxingfeng:["看头上的四个点，三个亮了就先离他远点，5秒就散。组队时离被点中的人110以外。", "Watch the four dots above you. With three lit, back off for 5s and they fade. In a team, stay 110 away from whoever is marked.", "上辈子没渡过去的劫，这辈子接着渡。", "He failed his tribulation last time, so he is trying again."],
+  moluosa:["它张嘴的时候往侧面跑，它转头很慢。早点打，越拖它越大。", "When it opens its mouth, run sideways: it turns slowly. Fight it early, because it keeps growing.", "胃口就是本事。", "Appetite is its talent."],
+  wukong:["他的棒子越打越长。棒身亮起来要砸的时候往侧面走，砸的是一条直线。", "His staff grows with every hit. When it lights up to come down, step sideways: it lands in a straight line.", "一根棒子，从头打到尾。", "One staff, start to finish."],
+  nezha:["圈飞出去还会回来，躲过第一下别站在原地。血过半以后他一次扔三个。", "The ring comes back, so do not stand still after dodging it. Below half HP he throws three.", "血少了才认真。", "He gets serious when he is hurt."],
+  wusong:["趁他没喝几碗的时候打。满18碗之前离他远点，被按住就是七拳。", "Fight him before he has had many bowls, and keep away as he nears eighteen: once he pins you it is seven punches.", "别人喝酒误事，他喝酒办事。", "Others drink and fail; he drinks and delivers."],
+  medusa:["每5.5秒扑一次，离她125以外就吞不到。组队的话，趁她肚子里有人的时候打她。", "She lunges every 5.5s and cannot reach past 125. In a team, hit her while someone is inside.", "吃得下，就吃。", "If it fits, she eats it."],
+  yaochen:["身上叠到三层就赶紧拉开，四层会冻住。4秒没被打中，火就灭了。", "At three layers back off at once; four will freeze you. Four seconds without a hit puts the fire out.", "火是冷的，人是热心的。", "A cold flame and a warm heart."],
+  xiaowu:["她瞬移进来之前先留好技能。被缠住就只能等八下摔完，不吃控制的人不怕她。", "Save your skill for when she blinks in. Once caught you wait out all eight slams; foes immune to control need not worry.", "数到八。", "Count to eight."],
+  amon:["看他刚偷走什么：偷了力气先别硬拼，偷了时机就等1.1秒。", "Watch what he just stole. After strength, do not trade blows; after timing, wait out the 1.1s.", "你丢了什么，先摸摸口袋。", "Check your pockets."],
+  heihuang:["第二面旗落下来就往外跑，跑远了他得重新摆。", "Run when the second flag lands. If you get far enough he has to start over.", "阵没成先咬你一口。", "If the array is not ready, he just bites."],
+  luxueqi:["她举剑引雷的1秒里走不动，绕到侧面，或者拉到340以外。", "She can barely move while calling lightning. Go round to her side, or get beyond 340.", "抬手的时候你就该走了。", "When she raises her sword, you should already be leaving."],
+  hubayi:["看蜡烛：火苗变绿就快灭了，准备躲那只蹄子。灯灭后的2秒他最弱。", "Watch the candle. A green flame means it is about to go out, so be ready to dodge the hoof. The 2s after that is when he is weakest.", "懂规矩，才活得久。", "He lives long because he follows the rules."],
+  luoji:["光粒躲不开，要在进度条满之前打倒他。可是打得越狠条涨得越快，最好一口气打完。", "The photoid cannot be dodged, so beat him before the bar fills. Hitting him fills it faster, so do it in one burst.", "他不用赢你，只要让别人看见你。", "He need not beat you, only let others see you."],
+  chuzihang:["三度的5秒先躲开，别贴身。退回原样之后他血也少了，那时候打。", "Keep away for the 5s of the third degree. When it ends he is back to normal and has less HP: fight then.", "烧的是敌人，也是自己。", "He burns the enemy, and himself."],
+  lixunhuan:["刀躲不开，贴上去打。两刀之间他没有别的招。", "You cannot dodge the dagger, so close in. Between throws he has nothing else.", "等三秒，只为一刀。", "Three seconds of waiting for one knife."],
+  luxiaofeng:["先拿一下轻的骗他夹，再出重手。成片的攻击他夹不住。", "Bait the catch with a light hit, then use the heavy one. Area attacks cannot be caught.", "什么都敢接。", "He will catch anything."],
+  zhangwuji:["他身边的圈转得快、变粗，就是要还手了，先离开150。", "When the ring around him thickens and spins fast he is about to give it back; get beyond 150.", "你的力气，还给你。", "Your own strength, returned."],
+  duanyu:["他头上冒出“不灵了”就追，不过下一次多半会灵。", "Chase him when nothing comes out, but the next try will probably work.", "他自己也不知道灵不灵。", "Even he does not know if it will work."],
+  holmes:["别让他站在300以内看你太久。三条线索齐了就躲3.6秒。", "Do not let him watch you from within 300 for long. Once he has three clues, stay away for 3.6s.", "你一进门，他就知道了。", "He knew when you walked in."],
+  dracula:["变成蝙蝠的时候别站着让他咬，往外跑，1.5秒就过去了。成片的攻击照样打得到。", "Do not stand still while he is a swarm: run, it lasts 1.5s. Area attacks still work.", "打不死他，他就吃饱了。", "If you cannot kill him, you have fed him."],
+  quixote:["他冲得越远越疼，贴着他打最安全。看见风车就先离远点，木头会崩过来。", "The longer his run the harder he hits, so staying close is safest. When a windmill appears, keep clear of the timber.", "他看错了，但他是认真的。", "He is wrong, but he means it."]
 };
 const CODEX=(function(){
   const g=id=>document.getElementById(id), read=(k)=>{ try{ return localStorage.getItem(k)==='1'; }catch(e){ return false; } };
@@ -119,7 +143,7 @@ const CODEX=(function(){
   function open(){ q=''; draw(); g('codexpanel').style.display='flex'; }
   function close(){ g('codexpanel').style.display='none'; }
   function draw(){
-    const b=g('codexbox'), list=el('div',{className:'cxlist'}), all=ROSTER.filter(c=>!c.remote).sort((x,y)=>heroSortKey(x).localeCompare(heroSortKey(y))); b.innerHTML='';
+    const b=g('codexbox'), list=el('div',{className:'cxlist'}), all=ROSTER.filter(c=>!c.remote && heroShown(c)).sort((x,y)=>heroSortKey(x).localeCompare(heroSortKey(y))); b.innerHTML='';
     const fill=()=>{ list.innerHTML=''; const k=q.trim().toLowerCase(), hit=all.filter(c=>heroMatch(c,k));
       for(const c of hit){ const tags=el('div',{className:'badges'}); tags.innerHTML=badgeRow(c);
         const d=el('div',{className:'cxrow'}, heroAvatar(c,44), el('div',{}, el('div',{}, el('span',{className:'nm',textContent:cName(c)}), el('span',{className:'src',textContent:cSrc(c)})), tags, el('div',{className:'cxd',textContent:cDesc(c).replace(/\*\*/g,'')}), tipLine(c), noteLine(c), c.custom && line(L('胜率','Win rate'),CUSTOM.rateText(c),'tip'))); d.dataset.id=c.id; list.append(d); }

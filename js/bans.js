@@ -3,7 +3,7 @@
 const BANS=(function(){
   const g=id=>document.getElementById(id), KEEP=2;            // 至少要留两个角色
   const el=(t,p,...k)=>{ const e=document.createElement(t); Object.assign(e,p||{}); k.forEach(c=>c&&e.append(c)); return e; };
-  const pool=()=>ROSTER.filter(c=>!c.custom && !c.remote).sort((a,b)=>heroSortKey(a).localeCompare(heroSortKey(b)));
+  const pool=()=>ROSTER.filter(c=>!c.custom && !c.remote && heroShown(c)).sort((a,b)=>heroSortKey(a).localeCompare(heroSortKey(b)));
   const names=ids=>ids.map(id=>{ const c=ROSTER.find(x=>x.id===id); return c && cShort(c); }).filter(Boolean).join(L('、',', '));
   let on=null, q='';
 
