@@ -16,6 +16,7 @@ const CUSTOM=(function(){
   let defs=[];                                   // 本机保存的自制角色（定义，不是 ROSTER 里的角色对象）
   const builtin=()=>ROSTER.filter(c=>!c.custom);
   const txt=(v,n,d)=>{ const s=String(v===undefined||v===null ? '' : v).replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim().slice(0,n); return s || d || ''; };
+  const SAY=160, say=(v,n,d)=>txt(typeof v==='string' ? v.replace(/'/g,'’') : v, n, d);       // 成句的话：英文的撇号换成弯的，不然会被去掉
   const num=(v,lo,hi,d)=>{ v=Number(v); if(!isFinite(v)) v=d; return Math.round(Math.min(hi,Math.max(lo,v))*1000)/1000; };
   const baseHp=b=>Math.round((b.hpRaw!==undefined ? b.hpRaw : M.hp[b.hp])*(b.hpMul||1));
   const bounds=b=>{ const lo=Math.min(b*0.5,b*2), hi=Math.max(b*0.5,b*2); return [lo,hi]; };
@@ -32,7 +33,7 @@ const CUSTOM=(function(){
     if(typeof raw.code==='string') return cleanCode(raw);
     const b=builtin().find(c=>c.id===raw.base); if(!b) return null;
     const name=txt(raw.name,14); if(!name) return null;
-    const d={ v:1, base:b.id, name, src:txt(raw.src,18,L('自制','Custom')), desc:txt(raw.desc,260,b.desc),
+    const d={ v:1, base:b.id, name, src:txt(raw.src,18,L('自制','Custom')), desc:say(raw.desc,260,b.desc),
       color:/^#[0-9a-fA-F]{6}$/.test(raw.color) ? String(raw.color).toLowerCase() : (b.color||'#8d99ae'),
       emblem:(typeof raw.emblem==='string' && Object.prototype.hasOwnProperty.call(EMBLEMS,raw.emblem) && typeof EMBLEMS[raw.emblem]==='function') ? raw.emblem : b.emblem,
       size:TIER.size.includes(raw.size) ? raw.size : b.size, speed:TIER.speed.includes(raw.speed) ? raw.speed : b.speed,
@@ -46,6 +47,7 @@ const CUSTOM=(function(){
       else if(typeof v==='string') d.params[k]=strOpts(k).includes(rp[k]) ? rp[k] : v; }
     for(const k in TRAITS){ const [lo,hi,off]=TRAITS[k]; if(traitOff(b,k)) continue; const v=num(raw[k],lo,hi,off); if(v!==off) d[k]=v; }      // 只在真的加了的时候才写进定义（旧角色的编号不变）
     { const a=num(raw.atk,ATK[0],ATK[1],1); if(a!==1) d.atk=a; }                         // 伤害倍率：只有强制平衡会写
+    for(const k of ['tip','note']){ const s=say(raw[k],SAY); if(s) d[k]=s; }                // 应对、评价：填了才写（同上，旧角色的编号不变）
     if(typeof raw.ai==='string' && raw.ai && AIS.some(o=>o[0]===raw.ai)) d.ai=raw.ai;      // 打法：不填就跟模板一样（不写这个字段，旧角色的编号不变）
     d.id='u_'+hash(JSON.stringify(d));           // 编号由内容算出来：内容一样编号就一样，联机两边才对得上
     return d;
@@ -56,7 +58,7 @@ const CUSTOM=(function(){
   const fixCode=s=>{ s=String(s).replace(/\r\n?/g,'\n'); const m=/```[a-zA-Z]*\n([\s\S]*?)```/.exec(s); return (m?m[1]:s).replace(/^[ \t]*```.*$/gm,'').trim(); };      // 从 AI 那边整段复制来的，去掉代码块的壳
   function headOf(h){
     const pick=(k,d)=>{ const v=ALIAS[h[k]]||h[k]; return TIER[k].includes(v)?v:d; }, own=k=>typeof h[k]==='string' && Object.prototype.hasOwnProperty.call(EMBLEMS,h[k]) && typeof EMBLEMS[h[k]]==='function';
-    return { name:txt(h.name,14,'未命名'), src:txt(h.src,18,L('自制','Custom')), desc:txt(h.desc,260), color:/^#[0-9a-fA-F]{6}$/.test(h.color)?String(h.color).toLowerCase():'#8d99ae', emblem:own('emblem')?h.emblem:'dot',
+    return { name:txt(h.name,14,'未命名'), src:txt(h.src,18,L('自制','Custom')), desc:say(h.desc,260), tip:say(h.tip,SAY), note:say(h.note,SAY), color:/^#[0-9a-fA-F]{6}$/.test(h.color)?String(h.color).toLowerCase():'#8d99ae', emblem:own('emblem')?h.emblem:'dot',
       size:pick('size','中'), speed:pick('speed','中'), contact:pick('contact','中'), hp:num(h.hp,HP[0],HP[1],150), ai:AIS.some(o=>o[0] && o[0]===h.ai)?h.ai:'chase', range:num(h.range,60,300,150),
       tags:(Array.isArray(h.tags)?h.tags:[]).slice(0,3).map(t=>txt(t,14)).filter(Boolean), revive:h.revive===true, unstoppable:h.unstoppable===true, dodge:num(h.dodge,0,DODGE,0),
       resist:num(h.resist,0,0.4,0), regen:num(h.regen,0,0.02,0), crit:num(h.crit,0,0.5,0.15) }; }
@@ -65,7 +67,7 @@ const CUSTOM=(function(){
     const d={ v:2, code, name:h.name, hp:h.hp, balance:num(raw.balance,BAL[0],BAL[1],1) }; const a=num(raw.atk,ATK[0],ATK[1],1); if(a!==1) d.atk=a;
     d.id='u_'+hash(JSON.stringify(d)); return d; }
   function buildCode(d){
-    const p=headOf(SCRIPT.compile(d.code).head), h={ id:d.id, custom:true, script:true, name:p.name, src:p.src, desc:p.desc||p.name, color:p.color, emblem:p.emblem, size:p.size, speed:p.speed, contact:p.contact, hpRaw:p.hp, kiteDist:p.range, ai:p.ai,
+    const p=headOf(SCRIPT.compile(d.code).head), h={ id:d.id, custom:true, script:true, name:p.name, src:p.src, desc:p.desc||p.name, tip:p.tip, note:p.note, color:p.color, emblem:p.emblem, size:p.size, speed:p.speed, contact:p.contact, hpRaw:p.hp, kiteDist:p.range, ai:p.ai,
       skill:{type:'script', code:d.code, tags:p.tags}, critChance:p.crit, baseHas:{critChance:p.crit===0.15}, i18n:{name:p.name, src:p.src, desc:p.desc||p.name} };
     if(p.revive) h.revive={hpFrac:0.4,times:1}; if(p.unstoppable) h.unstoppable=true; if(p.dodge) h.luckDodge=p.dodge; if(p.resist) h.resist=p.resist; if(p.regen) h.regen=p.regen; if(d.atk) h.atkMul=d.atk;
     return h; }
@@ -74,7 +76,7 @@ const CUSTOM=(function(){
     if(d.code) return buildCode(d);
     const b=builtin().find(c=>c.id===d.base), h=JSON.parse(JSON.stringify(b));
     h.id=d.id; h.custom=true; h.base=d.base; delete h.pack; delete h.short; delete h.hp; delete h.hpMul;
-    h.name=d.name; h.src=d.src; h.desc=d.desc; h.color=d.color; h.emblem=d.emblem; h.size=d.size; h.speed=d.speed; h.hpRaw=d.hp;
+    h.name=d.name; h.src=d.src; h.desc=d.desc; h.tip=d.tip||''; h.note=d.note||''; h.color=d.color; h.emblem=d.emblem; h.size=d.size; h.speed=d.speed; h.hpRaw=d.hp;
     if(h.contactRaw===undefined) h.contact=d.contact;
     for(const k in d.params) h.skill[k]=d.params[k];
     if(d.revive) h.revive={hpFrac:0.4, times:1}; if(d.unstoppable) h.unstoppable=true; if(d.dodge>0) h.luckDodge=d.dodge;
@@ -418,6 +420,13 @@ const CUSTOM=(function(){
         prog(Math.round(n/(opp.length*2)*100)+'%'); await new Promise(r=>setTimeout(r,0)); if(SCRIPT.err()) break; } }
     finally { if(!had) unregister(d.id); fighters=[]; if(m0) applyMap(m0); renderMaps(); }
     return { err:SCRIPT.err(), w, n, t:t/Math.max(1,n) }; }
+  // 应对、评价两个输入框，两种编辑页共用。返回刷新函数：on=false 时填不了
+  function sayBox(b, get, set, ev){
+    const ph={ tip:L('怎么打他，例如：他蓄力的时候别靠近。','How to fight this hero, for example: keep away while he charges.'), note:L('一句话说说这个角色，例如：越打越强。','One line about this hero, for example: stronger the longer it lasts.') }, name={ tip:L('应对','Counter'), note:L('评价','Verdict') }, io={};
+    b.appendChild(el('div',{className:'sec',text:L('应对和评价（可不填）','Counter and verdict (optional)')}));
+    for(const k of ['tip','note']){ const t=io[k]=el('textarea',{value:get(k),maxLength:SAY,placeholder:ph[k],style:'height:48px;min-height:0;flex:1;min-width:200px'}); t.dataset.say=k; t[ev||'oninput']=()=>set(k,t.value); b.appendChild(row(name[k],t)); }
+    b.appendChild(el('div',{className:'note',text:L('在百科里能看到。想在选人界面也显示，去设置里打开。','Shown in the codex. To see them while picking heroes too, turn them on in Settings.')}));
+    return on=>{ for(const k in io){ io[k].disabled=!on; if(document.activeElement!==io[k]) io[k].value=get(k); } }; }
   function editCode(orig){
     let saved={}; try{ saved=JSON.parse(localStorage.getItem(DKEY))||{}; }catch(e){}
     let code=orig?orig.code:(saved.code||''), idea=saved.idea||'', bal=orig?orig.balance:1, note='', bad='', busy=false;
@@ -427,6 +436,11 @@ const CUSTOM=(function(){
     // 把找到的打法写回代码的 hero({...}) 里：存下来、发给别人都还在。写完重新读一遍，对不上就算没写成
     const putAi=v=>{ const i=code.search(/hero\s*\(\s*\{/); if(i<0) return false; const h=code.slice(i), at=/([{,\s]ai\s*:\s*)(['"])[^'"\n]*\2/, n=code.slice(0,i)+(at.test(h) ? h.replace(at,(m,a,q)=>a+q+v+q) : h.replace(/\{/,"{\n  ai: '"+v+"',"));
       try{ if(headOf(SCRIPT.compile(n).head).ai!==v) return false; }catch(e){ return false; } code=n; keep(); return true; };
+    const headNow=()=>{ try{ return SCRIPT.compile(fixCode(code)).head; }catch(e){ return null; } };
+    // 应对、评价也写在 hero({...}) 里：有就换掉，没有就加上。写完重新读一遍，对不上就不动
+    const putSay=(k,v)=>{ const c=fixCode(code), h0=headNow(), i=c.search(/hero\s*\(\s*\{/); if(!h0 || i<0) return false; v=say(v,SAY); if(v===headOf(h0)[k]) return true;
+      const at=new RegExp('([{,\\s]'+k+'\\s*:\\s*)([\'"`])(?:\\\\.|(?!\\2)[^\\\\])*\\2'), h=c.slice(i), n=c.slice(0,i)+(h0[k]!==undefined ? h.replace(at,(m,a)=>a+"'"+v+"'") : h.replace(/\{/,()=>"{\n  "+k+": '"+v+"',"));
+      try{ const a=headOf(h0), z=headOf(SCRIPT.compile(n).head); a[k]=v; if(JSON.stringify(a)!==JSON.stringify(z)) return false; }catch(e){ return false; } code=n; keep(); return true; };
     const draw=()=>{ const b=box(), top=b.scrollTop; b.innerHTML='';
       b.appendChild(el('h2',{text:orig?L('编辑代码角色','Edit coded hero'):L('写代码做新机制','Code a new mechanic')}));
       b.appendChild(el('div',{className:'note',text:L('不会写代码也行：先写下想要什么角色，复制提示词发给任意一个 AI，再把它回复的代码粘贴到下面。代码只能用游戏给的功能，碰不到你的电脑和网页，所以别人发来的也可以放心导入。',
@@ -437,7 +451,7 @@ const CUSTOM=(function(){
       b.appendChild(el('div',{className:'mrow'},[ el('button',{className:'primary',text:L('复制给 AI 的提示词','Copy the AI prompt'),onclick:()=>{ const p=SCRIPT.prompt(AIS.filter(o=>o[0]).map(o=>"'"+o[0]+"' "+L(o[1][0],o[1][1])).join(L('、',', '))); const q=idea.trim()?p.replace(/（在这里描述）$|\(describe it here\)$/,()=>idea.trim()):p;
           copyText(q, ok=>told(ok,L('复制好了，去粘贴给 AI','Copied. Paste it into an AI'))); }}), el('button',{text:L('看一个例子','Load an example'),disabled:busy,onclick:()=>{ if(code.trim() && !confirm(L('会盖掉现在的代码，继续？','This replaces the current code. Continue?'))) return; code=SCRIPT.example(); bad=note=''; keep(); draw(); }}), said ]));
       b.appendChild(el('div',{className:'sec',text:L('2. 代码','2. Code')}));
-      const ta=el('textarea',{value:code,spellcheck:false,placeholder:'hero({ name: ... });\nfunction tick(dt) { ... }',style:'height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:pre;overflow:auto',oninput:()=>{ code=ta.value; keep(); }}); b.appendChild(ta);
+      const ta=el('textarea',{value:code,spellcheck:false,placeholder:'hero({ name: ... });\nfunction tick(dt) { ... }',style:'height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:pre;overflow:auto',oninput:()=>{ code=ta.value; keep(); sync(); }}); b.appendChild(ta);
       const out=el('div',{className:'note',id:'mkprog',text:bad||note||L('粘贴之后点「检查并试跑」。','Paste the code, then press "Check and test".')}); if(bad) out.style.color='var(--red,#ff6b7a)';
       const run=async(fn)=>{ const d=check(); note=''; if(!d){ draw(); return; } busy=true; note=L('正在对打…','Running matches…'); draw(); await new Promise(r=>setTimeout(r,20)); try{ await fn(d, s=>{ const e=document.getElementById('mkprog'); if(e) e.textContent=L('正在对打… ','Running matches… ')+s; }); }catch(e){ bad=L('没跑成：','Could not run: ')+e.message; } busy=false; draw(); };
       b.appendChild(el('div',{className:'mrow'},[ el('button',{className:'primary',text:L('检查并试跑','Check and test'),disabled:busy,onclick:()=>run(async(d,p)=>{ const r=await tryCode(d,p); if(r.err) bad=r.err; else note=L('没有问题。试打 '+r.n+' 局赢了 '+r.w+' 局，平均 '+r.t.toFixed(0)+' 秒一局。','No errors. Won '+r.w+' of '+r.n+' test matches, '+r.t.toFixed(0)+'s each on average.'); })}),
@@ -450,6 +464,7 @@ const CUSTOM=(function(){
         bad && code ? el('button',{text:L('复制错误给 AI','Copy the error for the AI'),onclick:()=>copyText(L('你写的代码在游戏里报错了：','The code you wrote fails in the game: ')+bad+L('\n请改好，只回复完整的一个代码块。现在的代码：\n','\nFix it and answer with the full code in one block. Current code:\n')+'```js\n'+code+'\n```', ok=>told(ok,L('复制好了','Copied')))}) : null ]));
       b.appendChild(out); { let a=''; try{ a=headOf(SCRIPT.compile(fixCode(code)).head).ai; }catch(e){} if(a) b.appendChild(el('div',{className:'note',text:L('打法（AI 操控时怎么走位）：','Playstyle (how the AI moves): ')+aiName(a)})); }
       b.appendChild(el('div',{className:'note',text:L('血量倍率 ×','HP multiplier ×')+bal}));
+      const says=sayBox(b, k=>{ const h=headNow(); return h ? headOf(h)[k] : ''; }, (k,v)=>{ if(putSay(k,v)) ta.value=code; }, 'onchange'), sync=()=>says(!busy && !!headNow()); sync();
       const store=()=>{ if(busy) return null; const d=check(); if(!d){ draw(); return null; } const s=upsert({code,balance:bal}, orig?orig.id:null); if(s && !orig) try{ localStorage.removeItem(DKEY); }catch(e){} return s; };
       b.appendChild(el('div',{className:'mrow',style:'margin-top:12px'},[ el('button',{className:'primary',text:L('保存','Save'),disabled:busy,onclick:()=>{ const s=store(); if(s){ msg=L('已保存「'+s.name+'」','Saved "'+s.name+'"'); list(); } }}),
         el('button',{text:L('保存并下载','Save and download'),disabled:busy,onclick:()=>{ const s=store(); if(s){ download(s); msg=L('已保存「'+s.name+'」','Saved "'+s.name+'"'); list(); } }}),
@@ -461,7 +476,7 @@ const CUSTOM=(function(){
 
   // 以某个内置角色为模板起一份草稿（名字和出处沿用正在编辑的那份）
   function draft(id, prev){ const t=builtin().find(c=>c.id===id); const p={}; for(const k in t.skill){ const v=t.skill[k]; if(k!=='type' && (typeof v==='number'||typeof v==='string')) p[k]=v; }
-    return { base:t.id, name:prev?prev.name:'', src:prev?prev.src:'', desc:t.desc, color:t.color||'#8d99ae', emblem:t.emblem, size:t.size, speed:t.speed, contact:t.contact||'中', hp:baseHp(t), params:p, revive:false, unstoppable:false, dodge:0, balance:1, ai:(prev&&prev.ai)||'' }; }
+    return { base:t.id, name:prev?prev.name:'', src:prev?prev.src:'', tip:(prev&&prev.tip)||'', note:(prev&&prev.note)||'', desc:t.desc, color:t.color||'#8d99ae', emblem:t.emblem, size:t.size, speed:t.speed, contact:t.contact||'中', hp:baseHp(t), params:p, revive:false, unstoppable:false, dodge:0, balance:1, ai:(prev&&prev.ai)||'' }; }
   const firstBase=()=>builtin().slice().sort((a,b)=>heroSortKey(a).localeCompare(heroSortKey(b)))[0].id;
   const toText=d=>JSON.stringify({game:'cross-dimension-duel', kind:'hero', v:1, hero:d});      // 一行文字版：没法传文件的地方（小游戏）用它复制粘贴
   function edit(orig){
@@ -510,6 +525,7 @@ const CUSTOM=(function(){
       for(const k in TRAITS){ if(traitOff(t,k)) continue; const [lo,hi,off]=TRAITS[k]; b.appendChild(slider(traitName(k),()=>w[k]===undefined?off:w[k],v=>{ w[k]=v; },lo,hi,k==='regen'?0.001:0.01)); }
       b.appendChild(el('div',{className:'sec',text:L('说明（显示在角色卡和开场卡上）','Description (shown on the card and the intro)')}));
       const desc=el('textarea',{value:w.desc,maxLength:260,oninput:()=>{ w.desc=desc.value; }}); b.appendChild(desc);
+      sayBox(b, k=>w[k]||'', (k,v)=>{ w[k]=v; });
       const balTxt=el('span',{className:'note',text:note || L('平衡倍率 ×','Balance ×')+w.balance+L('（上场血量 ','(HP in play ')+Math.round(w.hp*w.balance)+L('）',')')});
       const need=()=>{ if(!txt(w.name,14)){ note=L('先给角色起个名字','Give the hero a name first'); draw(); return false; } return true; };
       const auto=el('button',{text:L('自动平衡','Auto-balance'),disabled:busy,onclick:async()=>{ named(); busy=true; note=L('正在对打…','Running matches…'); draw();

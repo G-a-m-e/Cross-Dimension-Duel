@@ -111,7 +111,7 @@ const CODEX_TEXT={
 const CODEX=(function(){
   const g=id=>document.getElementById(id), read=(k)=>{ try{ return localStorage.getItem(k)==='1'; }catch(e){ return false; } };
   const show={ tip:read('ctdz_tip'), note:read('ctdz_note') };                 // 选人界面上显不显示
-  const tip=c=>{ const t=!c.custom && CODEX_TEXT[c.id]; return t ? L(t[0],t[1]) : ''; }, note=c=>{ const t=!c.custom && CODEX_TEXT[c.id]; return t && t[2] ? L(t[2],t[3]) : ''; };
+  const tip=c=>{ if(c.custom) return c.tip||''; const t=CODEX_TEXT[c.id]; return t ? L(t[0],t[1]) : ''; }, note=c=>{ if(c.custom) return c.note||''; const t=CODEX_TEXT[c.id]; return t && t[2] ? L(t[2],t[3]) : ''; };
   const el=(t,p,...k)=>{ const e=document.createElement(t); Object.assign(e,p||{}); k.forEach(c=>c&&e.append(c)); return e; };
   const line=(name,text,cls)=>text ? el('div',{className:'cx '+cls}, el('b',{textContent:name}), text) : null;
   const tipLine=c=>line(L('应对','Counter'),tip(c),'tip'), noteLine=c=>line(L('评价','Verdict'),note(c),'say');

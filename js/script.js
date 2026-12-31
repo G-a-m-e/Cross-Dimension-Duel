@@ -392,7 +392,9 @@ const SCRIPT=(function(){
   const EX=()=>`hero({
   name: '${L('雷引','Stormcaller')}', src: '${L('原创','Original')}', color: '#ffd84a', emblem: '${EMBLEMS.bolt?'bolt':Object.keys(EMBLEMS)[0]}',
   size: '中', speed: '中', hp: 195, contact: '低', ai: 'kite', tags: ['${L('挨打攒雷','Charges when hit')}'],
-  desc: '${L('引雷：普通攻击是一道闪电。每挨打 4 次，就把周围的敌人拉到身边再放一圈雷，并给自己一层护盾。','Storm pull: his basic attack is a lightning bolt. After taking 4 hits he drags nearby enemies in, blasts them and gains a shield.')}'
+  desc: '${L('引雷：普通攻击是一道闪电。每挨打 4 次，就把周围的敌人拉到身边再放一圈雷，并给自己一层护盾。','Storm pull: his basic attack is a lightning bolt. After taking 4 hits he drags nearby enemies in, blasts them and gains a shield.')}',
+  tip: '${L('头顶星星快满 4 颗时先停手，等他拉完再打。','Stop hitting him when he has nearly four stars; attack again after the pull.')}',
+  note: '${L('打他越急，挨雷越快。','The faster you hit him, the sooner the storm comes.')}'
 });
 let charge = 0;                 // ${L('变量写在外面，会一直记住','declared outside, so it is remembered')}
 let pulling = 0;
@@ -439,6 +441,7 @@ function draw() {
 
 【hero 里写什么】（只能写常数）
 name 名字（14 字内）、src 出处（18 字内）、desc 说明（260 字内，先写核心机制，数字要和代码一致，不用破折号）、tags 最多 3 个短标签
+tip 应对方法（160 字内，告诉对手怎么打他）、note 评价（一句话，160 字内）
 color '#rrggbb'、emblem 图腾，选一个：${em}
 size 半径（${t('size')}）、speed 移动速度（${t('speed')}）、contact 撞击伤害（${t('dmg')}）：都填中文档位
 hp 血量 40 到 500（一般 120 到 260）
@@ -494,6 +497,7 @@ RULES
 
 hero({...}) (constants only)
 name (14 characters), src where the hero is from (18), desc (260; lead with the core mechanic; numbers must match the code), tags up to 3 short labels
+tip how to fight this hero (160), note a one-line verdict (160)
 color '#rrggbb', emblem one of: ${em}
 size radius (${t('size')}), speed (${t('speed')}), contact ram damage (${t('dmg')}): use the Chinese tier words exactly as written
 hp 40 to 500 (usually 120 to 260)
