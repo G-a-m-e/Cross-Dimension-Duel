@@ -13,6 +13,7 @@ const CUSTOM=(function(){
   // 模板自己已经有的属性不能再加（加了就是改模板的机制了）
   const traitOff=(b,k)=> k==='reflect' ? !!(b.reflect||b.counterRatio) : k==='capHit' ? !!b.capHit : k==='crit' ? (b.critChance!==undefined || NOCRIT.includes(b.skill.type)) : false;
   const ATK=[0.5,1];                             // 强制平衡能把伤害压到几成
+  let testing=false;                             // 正在测某个角色的胜率
   let defs=[];                                   // 本机保存的自制角色（定义，不是 ROSTER 里的角色对象）
   const builtin=()=>ROSTER.filter(c=>!c.custom);
   const txt=(v,n,d)=>{ const s=String(v===undefined||v===null ? '' : v).replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim().slice(0,n); return s || d || ''; };
@@ -150,20 +151,38 @@ const CUSTOM=(function(){
   function adopt(list){ if(!Array.isArray(list)) return; for(const r of list.slice(0,20)){ const d=clean(r); if(!d) continue; register(d,true); const c=ROSTER.find(x=>x.id===d.id); if(c) c._def=d; } }
   const tourOn=()=>{ const cb=document.getElementById('tourcustom'); return !!(cb && cb.checked && defs.length); };
 
-  /* 自动平衡：让它和每个内置角色各打几局，把血量倍率调到整体胜率 50% 左右。回调 prog(文字) */
-  async function autoBalance(raw, prog){
+  /* 测过的胜率：总胜率、最怕谁、最克谁，存在本机。按会影响胜负的内容记，改名字、说明、颜色不用重测 */
+  const WKEY='ctdz_custom_wr';
+  let rates={}; try{ rates=JSON.parse(localStorage.getItem(WKEY))||{}; }catch(e){}
+  const simKey=d=>{ const x=JSON.parse(JSON.stringify(d)); for(const k of ['id','name','src','desc','tip','note','color','emblem']) delete x[k];
+    if(x.code) x.code=x.code.replace(/([{,\s])(?:name|src|desc|tip|note|color|emblem)\s*:\s*(['"`])(?:\\.|(?!\2)[^\\])*\2\s*,?/g,'$1').replace(/\s+/g,''); return hash(JSON.stringify(x)); };
+  const rateOf=d=>{ if(!d) return null; const r=rates[simKey(d)]; return r && typeof r.w==='number' && Array.isArray(r.f) && Array.isArray(r.g) ? r : null; };
+  function rateText(d, brief){ const r=rateOf(d); if(!r) return ''; const say=l=>l.map(([id,p])=>{ const c=ROSTER.find(x=>x.id===id); return c && cName(c)+' '+Math.round(p*100)+'%'; }).filter(Boolean).join(L('、',', ')), f=say(r.f), g=say(r.g);
+    if(brief) return [f && L('最怕 ','Weakest vs ')+f, g && L('最克 ','best vs ')+g].filter(Boolean).join(L('；','; '))+(f||g ? L('。','.') : '');
+    return L('对内置角色胜率约 ','About ')+Math.round(r.w*100)+L('%','% vs built-in heroes')+(r.k===statKey() ? '' : L('（旧版本测的）',' (older version)'))+(f ? L('；最怕 ','; weakest vs ')+f : '')+(g ? L('；最克 ','; best vs ')+g : ''); }
+
+  /* 自动平衡：让它和每个内置角色各打几局，把血量倍率调到整体胜率 50% 左右。keep：不调，只测现在的胜率。回调 prog(文字) */
+  async function autoBalance(raw, prog, keep){
     let d=clean(raw); if(!d) return null;
     const m0=curMap, sT={L:teams.L.slice(), R:teams.R.slice()}, opp=builtin().map(c=>c.id), REP=4;
     applyMap(MAPS[0]); register(d,true);
     let bal=d.balance, wr=0.5;
     try{
-      for(let it=0; it<6; it++){
-        BALANCE_HP[d.id]=bal; let w=0, n=0;
-        for(let i=0;i<opp.length;i++){ for(let r=0;r<REP;r++){ const x=(r%2) ? runHeadlessMatch(opp[i],d.id,1) : runHeadlessMatch(d.id,opp[i],1); if(x===d.id) w++; n++; }
+      let won=[]; const last=keep ? 0 : 5;
+      for(let it=0; it<=last; it++){
+        BALANCE_HP[d.id]=bal; let w=0, n=0; won=opp.map(()=>0);
+        for(let i=0;i<opp.length;i++){ for(let r=0;r<REP;r++){ const x=(r%2) ? runHeadlessMatch(opp[i],d.id,1) : runHeadlessMatch(d.id,opp[i],1); if(x===d.id){ w++; won[i]++; } n++; }
           if(i%6===5){ prog(L('第 '+(it+1)+' 轮：'+Math.round((i+1)/opp.length*100)+'%','Round '+(it+1)+': '+Math.round((i+1)/opp.length*100)+'%')); await new Promise(r=>setTimeout(r,0)); } }
-        wr=w/n; if(Math.abs(wr-0.5)<=0.04) break;
+        wr=w/n; if(Math.abs(wr-0.5)<=0.04 || it===last) break;
         bal=num(bal*(1+0.9*(0.5-wr)), BAL[0], BAL[1], 1);
       }
+      // 每个对手只打了 4 局，看不准谁克谁：两头各挑 14 个重新打 40 局，只按重打的排
+      const by=opp.map((_,i)=>i).sort((a,b)=>won[a]-won[b]), pick=[...new Set(by.slice(0,14).concat(by.slice(-14)))], res=[];
+      for(let q=0;q<pick.length;q++){ const o=opp[pick[q]]; let w=0; for(let r=0;r<40;r++) if(((r%2) ? runHeadlessMatch(o,d.id,1) : runHeadlessMatch(d.id,o,1))===d.id) w++; res.push([o,w/40]);
+        prog(L('看看克谁怕谁：','Finding matchups: ')+Math.round((q+1)/pick.length*100)+'%'); await new Promise(r=>setTimeout(r,0)); }
+      res.sort((a,b)=>a[1]-b[1]); const done=clean(Object.assign({}, d, {balance:bal}));
+      if(!(CODE_ON && d.code && SCRIPT.err())){ const ks=Object.keys(rates); if(ks.length>200) delete rates[ks[0]];
+        rates[simKey(done)]={ w:Math.round(wr*1000)/1000, k:statKey(), f:res.filter(x=>x[1]<0.4).slice(0,3), g:res.filter(x=>x[1]>0.6).slice(-3).reverse() }; try{ localStorage.setItem(WKEY, JSON.stringify(rates)); }catch(e){} }
     } finally {
       const c=ROSTER.find(x=>x.id===d.id); if(c && c.remote && !defs.some(x=>x.id===d.id)) unregister(d.id); else BALANCE_HP[d.id]=d.balance;
       fighters=[]; teams.L=sT.L; teams.R=sT.R; if(m0) applyMap(m0); renderMaps();
@@ -365,7 +384,7 @@ const CUSTOM=(function(){
   const box=()=>document.getElementById('makerbox');
   let msg='';
   function open(){ document.getElementById('makerpanel').style.display='flex'; dropZone(); msg=''; list(); }
-  function close(){ document.getElementById('makerpanel').style.display='none'; }
+  function close(){ if(testing) return; document.getElementById('makerpanel').style.display='none'; }
 
   function list(){
     const b=box(); b.innerHTML='';
@@ -383,7 +402,9 @@ const CUSTOM=(function(){
     if(!defs.length) b.appendChild(el('div',{className:'note',style:'margin-top:10px',text:L('还没有自制角色。','No custom heroes yet.')}));
     const item=d=>{ const c=ROSTER.find(x=>x.id===d.id), t=builtin().find(x=>x.id===d.base), h=c||build(d);
       return el('div',{className:'item',style:c?'':'opacity:.5'},[ heroAvatar(h,34),
-        el('div',{style:'flex:1;min-width:0'},[ el('div',{className:'nm',text:d.name}), el('div',{className:'sub',text:(d.code ? L('代码角色','Coded hero') : L('模板：','Template: ')+(t?cName(t):d.base))+' · '+L('血量 ','HP ')+Math.round(d.hp*d.balance)}) ]),
+        el('div',{style:'flex:1;min-width:0'},[ el('div',{className:'nm',text:d.name}), el('div',{className:'sub',text:(d.code ? L('代码角色','Coded hero') : L('模板：','Template: ')+(t?cName(t):d.base))+' · '+L('血量 ','HP ')+Math.round(d.hp*d.balance)}), rateOf(d) ? el('div',{className:'sub',text:rateText(d)}) : null ]),
+        rateOf(d) && rateOf(d).k===statKey() ? null : el('button',{text:L('测胜率','Test win rate'),onclick:async e=>{ if(testing) return; testing=true; const b=e.target; for(const x of box().querySelectorAll('button')) x.disabled=true; if(d.code) SCRIPT.clearErr();
+          try{ await autoBalance(d, s=>{ b.textContent=s; }, true); msg=d.code && SCRIPT.err() ? SCRIPT.err() : ''; }catch(x){ msg=L('没跑成','Could not run'); } testing=false; refresh(); if(b.isConnected) list(); }}),
         el('button',{text:L('编辑','Edit'),onclick:()=>d.code?editCode(d):edit(d)}), el('button',{text:L('下载','Download'),onclick:()=>download(d)}), window.SHARE ? el('button',{text:L('分享链接','Share link'),onclick:()=>SHARE.hero(d)}) : null,
         el('button',{text:L('删除','Delete'),onclick:()=>{ if(confirm(L('删除「'+d.name+'」？','Delete "'+d.name+'"?'))){ remove(d.id); msg=''; list(); } }}) ]); };
     for(const d of defs) if(!mods.of[d.id]) b.appendChild(item(d));
@@ -456,7 +477,7 @@ const CUSTOM=(function(){
       const run=async(fn)=>{ const d=check(); note=''; if(!d){ draw(); return; } busy=true; note=L('正在对打…','Running matches…'); draw(); await new Promise(r=>setTimeout(r,20)); try{ await fn(d, s=>{ const e=document.getElementById('mkprog'); if(e) e.textContent=L('正在对打… ','Running matches… ')+s; }); }catch(e){ bad=L('没跑成：','Could not run: ')+e.message; } busy=false; draw(); };
       b.appendChild(el('div',{className:'mrow'},[ el('button',{className:'primary',text:L('检查并试跑','Check and test'),disabled:busy,onclick:()=>run(async(d,p)=>{ const r=await tryCode(d,p); if(r.err) bad=r.err; else note=L('没有问题。试打 '+r.n+' 局赢了 '+r.w+' 局，平均 '+r.t.toFixed(0)+' 秒一局。','No errors. Won '+r.w+' of '+r.n+' test matches, '+r.t.toFixed(0)+'s each on average.'); })}),
         el('button',{text:L('自动平衡','Auto-balance'),disabled:busy,onclick:()=>run(async(d,p)=>{ SCRIPT.clearErr(); const r=await autoBalance({code,balance:bal},p); if(SCRIPT.err()){ bad=SCRIPT.err(); return; } bal=r.balance; note=L('调好了：血量 ×'+r.balance+'（上场 '+Math.round(d.hp*r.balance)+'），对全体内置角色的胜率约 '+Math.round(r.wr*100)+'%。','Done: HP ×'+r.balance+' ('+Math.round(d.hp*r.balance)+' in play), about '+Math.round(r.wr*100)+'% against all built-in heroes.')
-            +(Math.abs(r.wr-0.5)>0.1?L('只调血量拉不平，建议让 AI 改一下伤害或冷却。','HP alone cannot even it out; ask the AI to change the damage or cooldowns.'):''); })}),
+            +L('',' ')+rateText(clean({code,balance:bal}),true)+(Math.abs(r.wr-0.5)>0.1?L('',' ')+L('只调血量拉不平，建议让 AI 改一下伤害或冷却。','HP alone cannot even it out; ask the AI to change the damage or cooldowns.'):''); })}),
         el('button',{text:L('找最合适的打法','Find the best playstyle'),disabled:busy,onclick:()=>run(async(d,p)=>{ SCRIPT.clearErr(); const now=headOf(SCRIPT.compile(code).head).ai, r=await findAI({code,balance:bal},p); if(SCRIPT.err()){ bad=SCRIPT.err(); return; } if(!r){ note=L('没跑成','Could not run'); return; } const best=r.ai||now, w=Math.round(r.wr*100)+'%';
           if(best===now) note=L('现在的「'+aiName(now)+'」已经是最合适的，胜率约 '+w+'。','"'+aiName(now)+'" is already the best fit, about '+w+'.');
           else if(putAi(best)) note=L('换成了「'+aiName(best)+'」，已经写进代码，胜率约 '+w+'（原来的「'+aiName(now)+'」约 '+Math.round(r.own*100)+'%）。打法变了，记得再跑一次自动平衡。','Switched to "'+aiName(best)+'" and wrote it into the code, about '+w+' ("'+aiName(now)+'" was about '+Math.round(r.own*100)+'%). Run auto-balance again after this.');
@@ -530,9 +551,9 @@ const CUSTOM=(function(){
       const need=()=>{ if(!txt(w.name,14)){ note=L('先给角色起个名字','Give the hero a name first'); draw(); return false; } return true; };
       const auto=el('button',{text:L('自动平衡','Auto-balance'),disabled:busy,onclick:async()=>{ named(); busy=true; note=L('正在对打…','Running matches…'); draw();
         const r=await autoBalance(w, s=>{ const e=document.getElementById('mkprog'); if(e) e.textContent=s; }); busy=false;
-        if(r){ w.balance=r.balance; note=L('调好了：倍率 ×'+r.balance+'，对全体内置角色的胜率约 '+Math.round(r.wr*100)+'%','Done: ×'+r.balance+', about '+Math.round(r.wr*100)+'% against all built-in heroes'); } else note=L('没跑成','Could not run'); draw(); }});
+        if(r){ w.balance=r.balance; note=L('调好了：倍率 ×'+r.balance+'，对全体内置角色的胜率约 '+Math.round(r.wr*100)+'%','Done: ×'+r.balance+', about '+Math.round(r.wr*100)+'% against all built-in heroes')+L('。','. ')+rateText(clean(w),true); } else note=L('没跑成','Could not run'); draw(); }});
       b.appendChild(el('div',{className:'sec'},[ el('div',{className:'mrow'},[auto, balTxt, el('span',{className:'note',id:'mkprog'})]),
-        el('div',{className:'note',text:L('自动平衡会让它和每个内置角色各打 4 局，调血量倍率直到整体胜率接近 50%。改了数值之后最好重新跑一次。','Auto-balance plays 4 matches against every built-in hero and adjusts the HP multiplier until the overall win rate is near 50%. Run it again after changing numbers.')}) ]));
+        el('div',{className:'note',text:L('自动平衡会让它和每个内置角色各打 4 局，调血量倍率直到整体胜率接近 50%，再看看它最怕谁、最克谁。改了数值之后最好重新跑一次。','Auto-balance plays 4 matches against every built-in hero and adjusts the HP multiplier until the overall win rate is near 50%, then finds its best and worst matchups. Run it again after changing numbers.')}) ]));
       const saveIt=dl=>{ if(busy || !need()) return; const d=upsert(w, orig?orig.id:null); if(!d){ note=L('保存不了：检查名字和模板','Could not save: check the name and template'); draw(); return; } if(dl) download(d); msg=L('已保存「'+d.name+'」','Saved "'+d.name+'"'); list(); };
       b.appendChild(el('div',{className:'mrow',style:'margin-top:12px'},[ el('button',{className:'primary',text:L('保存','Save'),disabled:busy,onclick:()=>saveIt(false)}),
         el('button',{text:L('保存并下载','Save and download'),disabled:busy,onclick:()=>saveIt(true)}), el('button',{text:L('取消','Cancel'),disabled:busy,onclick:()=>{ msg=''; list(); }}) ]));
@@ -544,6 +565,6 @@ const CUSTOM=(function(){
   const btn=document.getElementById('maker'); if(btn) btn.onclick=open;
   { const _boot=boot; boot=function(){ _boot(); load(); }; }
   const info=d=>d.code ? headOf(SCRIPT.compile(d.code).head) : d;                // 给分享面板看的名字和介绍
-  return { info, load, clean, upsert, remove, download, importText, defsFor, adopt, fair, tourOn, autoBalance, open, close, list:()=>defs.slice(),
+  return { info, rateText:c=>rateText(defs.find(x=>x.id===c.id)||c._def), load, clean, upsert, remove, download, importText, defsFor, adopt, fair, tourOn, autoBalance, open, close, list:()=>defs.slice(),
            draft, firstBase, toText, bounds, strOpts, label:lab, AIS, aiName, findAI, TRAITS, traitOff, traitName, TIER, HP, DODGE, builtin };
 })();

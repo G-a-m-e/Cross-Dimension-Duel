@@ -122,7 +122,7 @@ const CODEX=(function(){
     const b=g('codexbox'), list=el('div',{className:'cxlist'}), all=ROSTER.filter(c=>!c.remote).sort((x,y)=>heroSortKey(x).localeCompare(heroSortKey(y))); b.innerHTML='';
     const fill=()=>{ list.innerHTML=''; const k=q.trim().toLowerCase(), hit=all.filter(c=>heroMatch(c,k));
       for(const c of hit){ const tags=el('div',{className:'badges'}); tags.innerHTML=badgeRow(c);
-        const d=el('div',{className:'cxrow'}, heroAvatar(c,44), el('div',{}, el('div',{}, el('span',{className:'nm',textContent:cName(c)}), el('span',{className:'src',textContent:cSrc(c)})), tags, el('div',{className:'cxd',textContent:cDesc(c).replace(/\*\*/g,'')}), tipLine(c), noteLine(c))); d.dataset.id=c.id; list.append(d); }
+        const d=el('div',{className:'cxrow'}, heroAvatar(c,44), el('div',{}, el('div',{}, el('span',{className:'nm',textContent:cName(c)}), el('span',{className:'src',textContent:cSrc(c)})), tags, el('div',{className:'cxd',textContent:cDesc(c).replace(/\*\*/g,'')}), tipLine(c), noteLine(c), c.custom && line(L('胜率','Win rate'),CUSTOM.rateText(c),'tip'))); d.dataset.id=c.id; list.append(d); }
       if(!hit.length) list.append(el('div',{className:'note',textContent:L('没有找到这个角色','No heroes match')})); };
     const s=el('input',{type:'text', placeholder:L('搜索名字或书名','Search name or source'), oninput:()=>{ q=s.value; fill(); }}); s.onkeydown=e=>e.stopPropagation();
     b.append(el('h2',{className:'sethead'}, el('span',{textContent:L('百科','Codex')}), el('button',{textContent:L('关闭','Close'), onclick:close})), s, list); fill(); }

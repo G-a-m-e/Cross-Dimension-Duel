@@ -177,7 +177,8 @@ function badgeRow(c){
   return parts.map(t=>`<span class="b">${t}</span>`).join('');
 }
 function wrLine(c){
-  const wr = winRate(c.id); const s = stat(c.id);
+  const wr = winRate(c.id); const s = stat(c.id), own = c.custom ? CUSTOM.rateText(c) : '';      // 自制角色：测过胜率就写上
+  if(own) return `<div class="wr">${wr===null ? '' : L(s.games+'场 · 胜率 '+(wr*100).toFixed(0)+'%', s.games+' games · '+(wr*100).toFixed(0)+'% WR')+'<br>'}${own}</div>`;
   if(wr===null) return `<div class="wr">${L('尚无对战数据','No match data yet')}</div>`;
   return `<div class="wr">${L(s.games+'场 · 胜率 '+(wr*100).toFixed(0)+'%', s.games+' games · '+(wr*100).toFixed(0)+'% WR')}</div>`;
 }
